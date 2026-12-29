@@ -14,8 +14,8 @@ flowchart TD
 
 | Part | Job | State |
 |---|---|---|
-| Runner | Sends one input to the program and returns its answer | To write |
-| Prober | Chooses informative inputs and records results | Planned |
+| Runner | Sends one input to the program and returns its answer | Built |
+| Prober | Chooses informative inputs and records results | Built |
 | Rulebook | States each rule with the examples that support it | Planned |
 | Rewrite | Python version built from the rulebook only | Planned |
 | Comparer | Runs both versions and reports differences | Planned |

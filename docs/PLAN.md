@@ -1,7 +1,7 @@
 # One-week plan
 
-- [ ] Wed 30 Dec: run the COBOL program from Python
-- [ ] Thu 31 Dec: agent probes it and records outputs
+- [x] Wed 30 Dec: run the COBOL program from Python
+- [x] Thu 31 Dec: agent probes it and records outputs
 - [ ] Fri 1 Jan: agent writes the rulebook
 - [ ] Sat 2 Jan: Python rewrite and comparison on thousands of inputs
 - [ ] Sun 3 Jan: shadow mode, gradual switch-over, rollback

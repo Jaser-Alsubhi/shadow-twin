@@ -2,9 +2,6 @@ import pytest
 
 from shadowtwin.runner import Parcel, run
 
-# Passes CI until the runner is written. Other errors still fail.
-pytestmark = pytest.mark.xfail(raises=NotImplementedError)
-
 
 def test_program_answers():
     status, price = run(Parcel(1000, 1, False, False, 0, 1))

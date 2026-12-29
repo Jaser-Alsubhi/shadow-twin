@@ -13,7 +13,7 @@
 3. Wait for the first build. It installs Python, GnuCOBOL and the packages in `requirements.txt`.
 4. In the VS Code terminal, run `make test`.
 
-The tests show as `xfailed` (expected to fail) until `shadowtwin/runner.py` is written.
+All tests should pass.
 
 ## Commands
 
@@ -21,6 +21,7 @@ The tests show as `xfailed` (expected to fail) until `shadowtwin/runner.py` is w
 |---|---|
 | `make build` | Compiles the COBOL program into `build/parcel` |
 | `make test` | Compiles, then runs the tests |
+| `make probe` | Probes the program and saves `data/observations.jsonl` |
 | `make web` | Compiles, then starts the website with auto-reload |
 
 ## Secrets
