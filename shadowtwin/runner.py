@@ -1,16 +1,10 @@
-"""Runs the legacy program as a black box. The agent only ever calls run().
+"""Runs the legacy program as a black box.
 
-YOUR FIRST TASK: fill in encode() and run() until `make test` passes.
-
-The program reads one line from stdin, fixed width, no separators:
-    weight_g  6 digits, zero padded
-    zone      1 digit
-    fragile   Y or N
-    member    Y or N
-    value     7 digits, zero padded
-    day       1 digit
-It prints one line: a status word, a space, then the price in halalas.
+The program reads one fixed-width line from stdin:
+    weight_g (6 digits), zone (1), fragile (Y/N), member (Y/N), value (7), day (1)
+and prints a status word and the price in halalas.
 """
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -29,9 +23,19 @@ class Parcel:
 
     def encode(self) -> str:
         """Return the input line. Raise ValueError if a number does not fit its field."""
-        raise NotImplementedError
+        limits = (("weight_g", 999999), ("zone", 9), ("value", 9999999), ("day", 9))
+        for name, top in limits:
+            if not 0 <= getattr(self, name) <= top:
+                raise ValueError(f"{name} must be between 0 and {top}")
+        fragile = "Y" if self.fragile else "N"
+        member = "Y" if self.member else "N"
+        return (f"{self.weight_g:06d}{self.zone}{fragile}{member}"
+                f"{self.value:07d}{self.day}")
 
 
 def run(parcel: Parcel) -> tuple[str, int]:
     """Run BINARY with the encoded parcel and return (status, price)."""
-    raise NotImplementedError
+    done = subprocess.run([str(BINARY)], input=parcel.encode() + "\n",
+                          capture_output=True, text=True, timeout=5, check=True)
+    status, price = done.stdout.split()
+    return status, int(price)

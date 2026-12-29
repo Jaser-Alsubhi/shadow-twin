@@ -2,7 +2,7 @@
 <h1 align="center">Shadow Twin</h1>
 <p align="center">AI reverse engineering of legacy systems</p>
 
-**Status: in development.** The project setup and landing page exist. The agent is not built yet.
+**Status: in development.** The black-box runner and the prober work. The rulebook, rewrite and demo are not built yet.
 
 ## The problem
 
@@ -33,6 +33,7 @@ See [docs/SETUP.md](docs/SETUP.md). In short, open the folder in the provided de
 
 ```bash
 make test   # build the COBOL program and run the tests
+make probe  # probe the program and save observations
 make web    # start the website on http://localhost:8000
 ```
 
@@ -41,7 +42,7 @@ make web    # start the website on http://localhost:8000
 | Path | Purpose |
 |---|---|
 | `legacy/` | The sealed COBOL program |
-| `shadowtwin/` | Python code: the runner now, the agent later |
+| `shadowtwin/` | Python code: runner and prober now, the rest later |
 | `tests/` | Automated tests |
 | `web/` | FastAPI app and landing page |
 | `docs/` | Setup, design, plan and evaluation |
