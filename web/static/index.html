@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shadow Twin | AI Reverse Engineering of Legacy Systems</title>
+<link rel="icon" href="/static/logo.svg">
+<style>
+:root{--ink:#16182B;--bg:#F7F5F2;--indigo:#27327A;--salmon:#CC4F5A}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:24px}
+header{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--indigo)}
+header img{width:40px}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.15;margin:64px 0 16px;color:var(--indigo)}
+.status{color:var(--salmon);font-weight:600}
+ol{padding:0;list-style:none;counter-reset:s;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+li{background:#fff;border-radius:12px;padding:16px;counter-increment:s}
+li b{display:block;color:var(--indigo)}
+li b::before{content:counter(s) ". "}
+footer{margin-top:64px;font-size:.9rem}
+a{color:var(--indigo)}
+</style>
+<main>
+<header><img src="/static/logo.svg" alt="">Shadow Twin</header>
+<h1>Rebuilding old software from the way it behaves</h1>
+<p>An AI agent studies a legacy COBOL program without reading its code, writes down the rules it finds, rebuilds them in Python and tests the two side by side.</p>
+<p class="status">In development. The live demo is not ready yet.</p>
+<h2>How it will work</h2>
+<ol>
+<li><b>Probe</b>Send inputs to the old program and record what comes back.</li>
+<li><b>Explain</b>Write the hidden rules in plain English.</li>
+<li><b>Rebuild</b>Turn those rules into Python.</li>
+<li><b>Compare</b>Run both on the same inputs and report every difference.</li>
+</ol>
+<footer>Built by <a href="https://jaser-alsubhi.vercel.app">Jaser Alsubhi</a></footer>
+</main>
+</html>
