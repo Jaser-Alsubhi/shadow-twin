@@ -1,0 +1,29 @@
+# Setup
+
+## What you need
+
+- VS Code with the **Dev Containers** extension
+- Docker Desktop, running
+- Git
+
+## Steps
+
+1. Clone the repository and open the folder in VS Code.
+2. Press `F1` and choose **Dev Containers: Reopen in Container**.
+3. Wait for the first build. It installs Python, GnuCOBOL and the packages in `requirements.txt`.
+4. In the VS Code terminal, run `make test`.
+
+The tests show as `xfailed` (expected to fail) until `shadowtwin/runner.py` is written.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `make build` | Compiles the COBOL program into `build/parcel` |
+| `make test` | Compiles, then runs the tests |
+| `make web` | Compiles, then starts the website with auto-reload |
+
+## Secrets
+
+Copy `.env.example` to `.env` when the agent needs a model. Put the API key only in `.env`,
+which Git ignores. Set a spending limit with the provider.
