@@ -43,7 +43,8 @@ The high score hides one missed rule. See [rule recovery](docs/RULE_RECOVERY.md)
 | Program | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
 | Baseline exact match | 74.7% | 74.8% | 62.6% | 67.6% | 64.9% |
-| Agent | not run | not run | not run | not run | not run |
+
+The agent's scores on these programs are added to [results](docs/RESULTS.md) as runs finish.
 
 ## Run it
 
