@@ -1,0 +1,23 @@
+{
+  "program": 5,
+  "run": 1,
+  "experiments": false,
+  "baseline": 0.6494,
+  "agent": 0.4417,
+  "no_repair": 0.3749,
+  "history": [
+    0.37633333333333335,
+    0.427,
+    0.2693333333333333,
+    0.44333333333333336,
+    0.321,
+    0.42433333333333334
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 80,
+  "calls": 6,
+  "input_tokens": 116062,
+  "output_tokens": 3435,
+  "rulebook": "1. **Manual Review Threshold**: Parcels with `weight_g > 50000` (greater than 50kg) are routed to `MANUAL` status with a price of 0. (Certainty: High)\n2. **Rejection Rules**:\n   - Parcels with `day == 8` are rejected (`REJECT`, 0). (Certainty: High)\n   - Parcels with `zone == 5` are rejected (`REJECT`, 0). (Certainty: High)\n   - Parcels with `value > 3000000` (strictly greater than 3,000,000 halalas) are rejected (`REJECT`, 0). (Certainty: High)\n3. **Status Precedence**: The evaluation order is `REJECT` first, then `MANUAL`, and finally `OK`. (Certainty: High)\n4. **Base Price Calculation**: The price depends linearly on weight and zone, adjusted by fragile and member flags. (Certainty: High)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    # Rejection rules\n    if zone == 5 or day == 8 or value > 3000000:\n        return \"REJECT\", 0\n        \n    # Manual review threshold\n    if weight_g > 50000:\n        return \"MANUAL\", 0\n\n    # Pricing formula\n    base = 10000 + weight_g * 0.4 + zone * 1500\n    if fragile:\n        base *= 1.2\n    if member:\n        base *= 0.9\n        \n    price = int(round(base))\n    return \"OK\", price\n"
+}
