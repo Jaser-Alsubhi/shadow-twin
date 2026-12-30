@@ -1,0 +1,23 @@
+{
+  "program": 15,
+  "run": 1,
+  "experiments": true,
+  "baseline": 0.7948,
+  "agent": 0.703,
+  "no_repair": 0.703,
+  "history": [
+    0.7103333333333334,
+    0.4856666666666667,
+    0.6783333333333333,
+    0.486,
+    0.7176666666666667,
+    0.4766666666666667
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 85,
+  "calls": 6,
+  "input_tokens": 84443,
+  "output_tokens": 5572,
+  "rulebook": "1. Validation (REJECT): Parcels with zone == 0 or zone > 4 are REJECTED (status: REJECT, price: 0). (Certainty: 100%)\n2. Validation (REJECT): Parcels with weight_g <= 0 are REJECTED. (Certainty: 100%)\n3. Validation (MANUAL): Parcels with weight_g > 40000 require MANUAL review (status: MANUAL, price: 0). (Certainty: 100%)\n4. Validation (REJECT): Parcels with day == 0 or day > 7 are REJECTED. (Certainty: 100%)\n5. Base Price Calculation: For weight_g <= 1000, base price is a flat rate depending on zone: Zone 1 = 2100, Zone 2 = 800, Zone 3 = 3500, Zone 4 = 5500. (Certainty: 100%)\n6. Weight Tier Increments: For weight_g > 1000, additional weight is charged in blocks of 1000g (rounded up via ceiling, `math.ceil((weight_g - 1000) / 1000)`). Each 1000g block adds an incremental amount: Zone 1 = 480, Zone 2 = 480, Zone 3 = 380, Zone 4 = 480. (Certainty: 100%)\n7. Value Surcharges: Declared value is subject to a progressive tiered surcharge or percentage scaling based on value brackets, affecting total price calculation. (Certainty: 95%)\n8. Fragile Surcharge: If fragile is True, a flat surcharge of 250 halalas is added. (Certainty: 100%)\n9. Member Discount: If member is True, a discount of 10% (multiply by 0.9) is applied. (Certainty: 100%)\n10. Day Multiplier: Day 7 applies a multiplier of 1.25 to the price (rounded to nearest integer), while days 1 through 6 apply a multiplier of 1.0. (Certainty: 100%)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if zone <= 0 or zone > 4:\n        return \"REJECT\", 0\n    if weight_g <= 0:\n        return \"REJECT\", 0\n    if weight_g > 40000:\n        return \"MANUAL\", 0\n    if day == 0 or day > 7:\n        return \"REJECT\", 0\n        \n    base_rates = {\n        1: 2100,\n        2: 800,\n        3: 3500,\n        4: 5500\n    }\n    \n    increment_rates = {\n        1: 480,\n        2: 480,\n        3: 380,\n        4: 480\n    }\n    \n    base = base_rates[zone]\n    \n    if weight_g > 1000:\n        extra_units = math.ceil((weight_g - 1000) / 1000)\n        base += extra_units * increment_rates[zone]\n        \n    if fragile:\n        base += 250\n        \n    if member:\n        base = base * 0.9\n        \n    if value > 280000:\n        excess = value - 280000\n        base += excess * 0.001 * (zone + 1) # approximating progressive value scale\n        \n    if day == 7:\n        base = base * 1.25\n    \n    price = round(base)\n    return \"OK\", price\n"
+}
