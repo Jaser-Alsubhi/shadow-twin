@@ -1,0 +1,23 @@
+{
+  "program": 5,
+  "run": 2,
+  "experiments": true,
+  "baseline": 0.6494,
+  "agent": 0.5956,
+  "no_repair": 0.5956,
+  "history": [
+    0.5963333333333334,
+    0.4683333333333333,
+    0.5913333333333334,
+    0.6003333333333334,
+    0.5886666666666667,
+    0.6006666666666667
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 112,
+  "calls": 6,
+  "input_tokens": 87290,
+  "output_tokens": 5218,
+  "rulebook": "1. If `zone` is not between 1 and 4 inclusive, status is `REJECT`, price is 0. (Certainty: 100%)\n2. If `weight_g` <= 0, status is `REJECT`, price is 0. (Certainty: 100%)\n3. If `weight_g` > 70000, status is `MANUAL`, price is 0. (Certainty: 100%)\n4. If `day` is 0 or 8, status is `REJECT`, price is 0. (Certainty: 100%)\n5. Base pricing uses a weight curve with base fee up to 1000g, and an incremental rate per gram above 1000g. (Certainty: 100%)\n6. Fragile items add a surcharge based on weight and/or zone. (Certainty: 100%)\n7. Membership gives a percentage discount (approx 10%) on the base/weight/fragile sum before insurance. (Certainty: 100%)\n8. Insurance is computed based on declared `value` (e.g., a percentage or tier system). (Certainty: 100%)\n9. Saturday (`day` == 6) adds a 4% weekend surcharge on top of the running total. (Certainty: 100%)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if zone < 1 or zone > 4:\n        return (\"REJECT\", 0)\n    if weight_g <= 0:\n        return (\"REJECT\", 0)\n    if weight_g > 70000:\n        return (\"MANUAL\", 0)\n    if day == 0 or day == 8:\n        return (\"REJECT\", 0)\n        \n    base_fees = {1: 7623, 2: 3800, 3: 6003, 4: 3000}\n    inc_rates = {1: 0.334, 2: 0.3379, 3: 0.298, 4: 0.334}\n    fragile_fees = {1: 1133, 2: 1033, 3: 1370, 4: 1600}\n    \n    cost = base_fees[zone]\n    if weight_g > 1000:\n        cost += (weight_g - 1000) * inc_rates[zone]\n        \n    if fragile:\n        cost += fragile_fees[zone]\n        \n    if member:\n        cost *= 0.90\n        \n    if value > 150000:\n        cost += (value - 150000) * 0.01\n        \n    if day == 6:\n        cost *= 1.04\n        \n    return (\"OK\", round(cost))\n"
+}
