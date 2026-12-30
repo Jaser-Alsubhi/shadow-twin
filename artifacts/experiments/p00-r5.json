@@ -1,0 +1,23 @@
+{
+  "program": 0,
+  "run": 5,
+  "experiments": true,
+  "baseline": 0.7706,
+  "agent": 0.9899,
+  "no_repair": 0.8889,
+  "history": [
+    0.9,
+    0.9863333333333333,
+    0.9253333333333333,
+    0.9726666666666667,
+    0.9896666666666667,
+    0.9266666666666666
+  ],
+  "model": "gemini-3.6-flash, gemini-3.8-flash",
+  "seconds": 1125,
+  "calls": 6,
+  "input_tokens": 115609,
+  "output_tokens": 158000,
+  "rulebook": "# Parcel Pricing System Rulebook\n\n1. **Validation & Special Cases**:\n   - If `zone == 4`, `fragile` is True, and `weight_g > 20000`, return status `MANUAL` with price `0` (Certainty: 100%).\n   - If `zone` is not in `{1, 2, 3, 4}`, `day` is not in `{1, 2, 3, 4, 5, 6, 7}`, or `weight_g <= 0` or `weight_g > 70000`, return status `REJECT` with price `0` (Certainty: 100%).\n   - Otherwise, status is `OK` (Certainty: 100%).\n\n2. **Base Shipping Fee**:\n   - Base rate (Zone 1) by weight tier:\n     - `weight_g < 500`: 1200 halalas\n     - `500 <= weight_g <= 2000`: 1850 halalas\n     - `2001 <= weight_g < 5000`: 2700 halalas\n     - `5000 <= weight_g <= 10100`: 3975 halalas\n     - `weight_g > 10100`: `3975 + math.ceil((weight_g - 10100) / 1000) * 235` halalas\n   - Multiply base rate by zone factor (Zone 1: 1.00, Zone 2: 1.15, Zone 3: 1.40, Zone 4: 1.95) and truncate to integer: `shipping_fee = int(base_rate * zone_factor)` (Certainty: 100%).\n\n3. **Fragile Surcharge**:\n   - If `fragile` is True:\n     - If `shipping_fee < 3000`, add a flat surcharge of 750 halalas to `shipping_fee` (Certainty: 100%).\n     - If `shipping_fee >= 3000`, add `int(shipping_fee * 0.18)` (18% surcharge) to `shipping_fee` (Certainty: 100%).\n\n4. **Declared Value Insurance**:\n   - If `value > 50000`, compute insurance as `max(200, round((value - 50000) * 0.015))` (1.5% of excess value rounded to nearest halala, minimum 200) and add to price (Certainty: 100%).\n\n5. **Day Surcharges**:\n   - If `day == 5`, add a flat fee of 425 halalas (Certainty: 100%).\n   - If `day == 6` and `zone in (3, 4)`, add `int(price * 0.05)` (5% surcharge) (Certainty: 100%).\n\n6. **Member Discount & Price Cap**:\n   - If `member` is True and `day != 5`:\n     - If `weight_g < 5000`: apply 10% discount (`price = int(price * 0.90)`).\n     - If `weight_g >= 5000`: apply 7% discount (`price = int(price * 0.93)`).\n   - If `member` is True, cap the final price at maximum 45000 halalas (`price = min(price, 45000)`) (Certainty: 100%).\n\n7. **Zone 3 Floor Rounding**:\n   - If `zone == 3`, floor the final price to the nearest multiple of 25 halalas (`price = (price // 25) * 25`) (Certainty: 100%).\n",
+  "code": "import math\n\ndef price_parcel(weight_g: int, zone: int, fragile: bool, member: bool, value: int, day: int):\n    # Rule 1: Special manual check for heavy fragile items in Zone 4\n    if zone == 4 and fragile and weight_g > 20000:\n        return 'MANUAL', 0\n\n    # Rule 1: Validation\n    if zone not in (1, 2, 3, 4):\n        return 'REJECT', 0\n    if day not in (1, 2, 3, 4, 5, 6, 7):\n        return 'REJECT', 0\n    if weight_g <= 0 or weight_g > 70000:\n        return 'REJECT', 0\n\n    # Rule 2: Base shipping rate by weight tier\n    if weight_g < 500:\n        base_rate = 1200\n    elif weight_g <= 2000:\n        base_rate = 1850\n    elif weight_g < 5000:\n        base_rate = 2700\n    elif weight_g <= 10100:\n        base_rate = 3975\n    else:\n        extra_kg = math.ceil((weight_g - 10100) / 1000)\n        base_rate = 3975 + extra_kg * 235\n\n    zone_multipliers = {1: 1.00, 2: 1.15, 3: 1.40, 4: 1.95}\n    shipping_fee = int(base_rate * zone_multipliers[zone])\n\n    # Rule 3: Fragile surcharge\n    if fragile:\n        if shipping_fee < 3000:\n            shipping_fee += 750\n        else:\n            shipping_fee += int(shipping_fee * 0.18)\n\n    price = shipping_fee\n\n    # Rule 4: Insurance on declared value\n    if value > 50000:\n        insurance = max(200, round((value - 50000) * 0.015))\n        price += insurance\n\n    # Rule 5: Day surcharges\n    if day == 5:\n        price += 425\n    elif day == 6 and zone in (3, 4):\n        price += int(price * 0.05)\n\n    # Rule 6: Member discount\n    if member and day != 5:\n        if weight_g < 5000:\n            price = int(price * 0.90)\n        else:\n            price = int(price * 0.93)\n\n    # Rule 6: Member price cap\n    if member:\n        price = min(price, 45000)\n\n    # Rule 7: Zone 3 rounding (floored to nearest 25 halalas)\n    if zone == 3:\n        price = (price // 25) * 25\n\n    return 'OK', price\n"
+}
