@@ -1,0 +1,18 @@
+{
+  "program": 2,
+  "run": 1,
+  "experiments": true,
+  "baseline": 0.7484,
+  "agent": 1.0,
+  "no_repair": 1.0,
+  "history": [
+    1.0
+  ],
+  "model": "gemini-3.6-flash",
+  "seconds": 141,
+  "calls": 1,
+  "input_tokens": 11489,
+  "output_tokens": 19453,
+  "rulebook": "1. If weight_g <= 0, zone is not between 1 and 4 inclusive, or day is not between 1 and 7 inclusive, return status REJECT and price 0 (100% sure).\n2. If weight_g > 50000, return status MANUAL and price 0 (100% sure).\n3. Base weight charge is 1100 halalas for weight_g <= 3000; for weight_g > 3000, it is 1100 + floor(0.72 * (weight_g - 1)) halalas (100% sure).\n4. Zone surcharges are added to the shipping base: zone 1 adds 0, zone 2 adds 200, zone 3 adds 200, and zone 4 adds 2000 halalas (100% sure).\n5. A fragile item adds a surcharge of 1150 halalas to the shipping base (100% sure).\n6. If member is True, the accumulated shipping cost (weight + zone + fragile) is discounted to floor(cost * 0.81) (100% sure).\n7. If day is 5, the accumulated shipping cost is increased by a peak surcharge to floor(cost * 1.24) (100% sure).\n8. If value > 150000 halalas, an insurance fee of 3000 + floor(0.02 * (value - 150000)) halalas is added to the final price (100% sure).\n9. Otherwise, return status OK and the calculated total price in halalas (100% sure).\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if weight_g <= 0 or zone < 1 or zone > 4 or day < 1 or day > 7:\n        return (\"REJECT\", 0)\n    \n    if weight_g > 50000:\n        return (\"MANUAL\", 0)\n    \n    if weight_g <= 3000:\n        shipping = 1100\n    else:\n        shipping = 1100 + math.floor(0.72 * (weight_g - 1))\n        \n    zone_costs = {1: 0, 2: 200, 3: 200, 4: 2000}\n    shipping += zone_costs[zone]\n    \n    if fragile:\n        shipping += 1150\n        \n    if member:\n        shipping = math.floor(shipping * 0.81)\n        \n    if day == 5:\n        shipping = math.floor(shipping * 1.24)\n        \n    value_fee = 0\n    if value > 150000:\n        value_fee = 3000 + math.floor(0.02 * (value - 150000))\n        \n    return (\"OK\", shipping + value_fee)\n"
+}
