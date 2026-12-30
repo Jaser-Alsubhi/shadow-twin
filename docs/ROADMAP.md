@@ -2,10 +2,10 @@
 
 ## 1. Prove the core
 
-- [ ] **First agent score:** one successful run, with the rulebook published
+- [x] **First agent score:** one successful run, with the rulebook published
 - [ ] **Score on unseen programs:** agent against baseline on at least 20 generated programs
 - [ ] **Repeat runs:** 5 runs per program, report the average and the worst
-- [ ] **Rule recovery:** count how many true rules the rulebook states correctly
+- [x] **Rule recovery:** 12 of 13 on the first run
 - [ ] **Cost and time:** tokens, money and minutes per program
 - [ ] **Ablations:** remove the experiments, then the repair loop, and measure the loss
 
