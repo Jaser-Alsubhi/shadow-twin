@@ -33,9 +33,9 @@ class Parcel:
                 f"{self.value:07d}{self.day}")
 
 
-def run(parcel: Parcel) -> tuple[str, int]:
+def run(parcel: Parcel, binary=None) -> tuple[str, int]:
     """Run BINARY with the encoded parcel and return (status, price)."""
-    done = subprocess.run([str(BINARY)], input=parcel.encode() + "\n",
+    done = subprocess.run([str(binary or BINARY)], input=parcel.encode() + "\n",
                           capture_output=True, text=True, timeout=5, check=True)
     status, price = done.stdout.split()
     return status, int(price)
