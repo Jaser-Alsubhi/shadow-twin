@@ -1,0 +1,18 @@
+{
+  "program": 5,
+  "run": 1,
+  "experiments": true,
+  "baseline": 0.6494,
+  "agent": 1.0,
+  "no_repair": 1.0,
+  "history": [
+    1.0
+  ],
+  "model": "gemini-3.8-flash",
+  "seconds": 175,
+  "calls": 1,
+  "input_tokens": 11463,
+  "output_tokens": 21556,
+  "rulebook": "1. If weight_g is less than or equal to 0, return (\"REJECT\", 0) (Certain).\n2. If zone is not in {1, 2, 3, 4}, return (\"REJECT\", 0) (Certain).\n3. If day is not in {1, 2, 3, 4, 5, 6, 7}, return (\"REJECT\", 0) (Certain).\n4. If weight_g is greater than 70000, return (\"MANUAL\", 0) (Certain).\n5. Determine base price by zone: Zone 1 is 4700 halalas, Zone 2 is 2400 halalas, Zone 3 is 5500 halalas, Zone 4 is 3000 halalas (Certain).\n6. If fragile is true, add a surcharge of 1400 halalas (Certain).\n7. If weight_g is strictly greater than 1000, add a weight surcharge of `math.floor((weight_g - 1) * 0.34)` halalas (Certain).\n8. If value is strictly greater than 150000 halalas, add an insurance surcharge of `1500 + math.floor((value - 150000) / 100)` halalas (Certain).\n9. If member is true, apply a 13% member discount by multiplying the accumulated price by 0.87 and rounding down to the nearest integer (`math.floor(price * 0.87)`) (Certain).\n10. If day is 6, apply a 4% peak surcharge by multiplying the price by 1.04 and rounding down to the nearest integer (`math.floor(price * 1.04)`) (Certain).\n11. Return (\"OK\", price) (Certain).\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if weight_g <= 0:\n        return (\"REJECT\", 0)\n    if zone not in (1, 2, 3, 4):\n        return (\"REJECT\", 0)\n    if day not in (1, 2, 3, 4, 5, 6, 7):\n        return (\"REJECT\", 0)\n    if weight_g > 70000:\n        return (\"MANUAL\", 0)\n\n    base_prices = {\n        1: 4700,\n        2: 2400,\n        3: 5500,\n        4: 3000\n    }\n    price = base_prices[zone]\n\n    if fragile:\n        price += 1400\n\n    if weight_g > 1000:\n        price += (weight_g - 1) * 34 // 100\n\n    if value > 150000:\n        price += 1500 + (value - 150000) // 100\n\n    if member:\n        price = (price * 87) // 100\n\n    if day == 6:\n        price = (price * 104) // 100\n\n    return (\"OK\", price)\n"
+}
