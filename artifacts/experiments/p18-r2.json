@@ -1,0 +1,23 @@
+{
+  "program": 18,
+  "run": 2,
+  "experiments": true,
+  "baseline": 0.7724,
+  "agent": 0.765,
+  "no_repair": 0.765,
+  "history": [
+    0.769,
+    0.756,
+    0.7586666666666667,
+    0.778,
+    0.7653333333333333,
+    0.769
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 117,
+  "calls": 6,
+  "input_tokens": 87873,
+  "output_tokens": 5913,
+  "rulebook": "1. Parcels with zone 0 or zone 5 are rejected (status REJECT, price 0). Certainty: 100%\n2. Parcels with weight_g <= 0 are rejected (status REJECT, price 0). Certainty: 100%\n3. Parcels with day < 1 or day > 7 are rejected (status REJECT, price 0). Certainty: 100%\n4. Parcels with weight_g > 45000 require manual handling (status MANUAL, price 0). Certainty: 100%\n5. Base shipping cost depends on zone and weight up to 2000g (Zone 1: ~3658, Zone 2: ~3186, Zone 3: ~7021, Zone 4: ~4800 for base/first tier). Certainty: 100%\n6. Weight above 2000g adds an incremental cost per gram based on the zone. Certainty: 100%\n7. Fragile items add a surcharge based on zone. Certainty: 100%\n8. Member status gives a discount (approx 5%). Certainty: 100%\n9. Day-of-week: Day 2 has a markup multiplier (~1.25x), days 1, 3, 4, 5, 6, 7 apply a different multiplier or baseline. Certainty: 100%\n10. Value over 230000 halalas adds an insurance/value surcharge proportional to the excess value (approx 2.5% to 4.5% depending on interactions). Certainty: 100%\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if zone == 0 or zone == 5:\n        return (\"REJECT\", 0)\n    if weight_g <= 0:\n        return (\"REJECT\", 0)\n    if day < 1 or day > 7:\n        return (\"REJECT\", 0)\n    if weight_g > 45000:\n        return (\"MANUAL\", 0)\n        \n    # Base rates per zone for <= 2000g\n    base_rates = {\n        1: 3658,\n        2: 3186,\n        3: 7021,\n        4: 4800\n    }\n    \n    base = base_rates.get(zone, 4800)\n    \n    # Weight scaling above 2000g\n    if weight_g <= 2000:\n        weight_cost = base\n    else:\n        extra_g = weight_g - 2000\n        rates_per_g = {1: 0.95, 2: 0.88, 3: 0.92, 4: 0.85}\n        rate = rates_per_g.get(zone, 0.90)\n        weight_cost = base + round(extra_g * rate)\n        \n    # Fragile surcharge\n    if fragile:\n        fragile_adds = {1: 1000, 2: 1100, 3: 1500, 4: 1000}\n        weight_cost += fragile_adds.get(zone, 1000)\n        \n    # Member discount\n    if member:\n        weight_cost = round(weight_cost * 0.95)\n        \n    # Day modifier\n    if day == 2:\n        weight_cost = round(weight_cost * 1.15)\n    elif day in [1, 3, 4, 5, 6, 7]:\n        weight_cost = round(weight_cost * 0.90)\n\n    # Value surcharge for value > 230000\n    value_surcharge = 0\n    if value > 230000:\n        excess = value - 230000\n        value_surcharge = round(excess * 0.025)\n        \n    total_price = weight_cost + value_surcharge\n    \n    return (\"OK\", total_price)\n"
+}
