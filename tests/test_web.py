@@ -10,3 +10,4 @@ def test_website():
     assert client.post("/api/price", json={**body, "zone": 99}).status_code == 422
     assert client.post("/api/rollout").json()["outcome"] in ("switched_over", "rolled_back")
     assert client.get("/").status_code == 200
+    assert len(client.get("/api/status").json()["benchmarks"]["baseline"]) == 5
