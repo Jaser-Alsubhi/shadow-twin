@@ -6,8 +6,8 @@ Exact match means the same status and the same price to the halala.
 
 | Target | Baseline | Agent |
 |---|---|---|
-| Sealed program, 5,000 parcels | 77.1% | not run |
-| Generated programs 1 to 5, 5,000 parcels each | 62.6% to 74.8% | not run |
+| Sealed program | 77.1% | 99.97% (first run, 10,000 parcels) |
+| Generated programs 1 to 5, 5,000 parcels each | 62.6% to 74.8% | see [results](RESULTS.md) |
 
 Reproduce with `make baseline` and `make benchmark`.
 

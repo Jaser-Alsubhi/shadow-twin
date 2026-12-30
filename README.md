@@ -29,12 +29,12 @@ flowchart LR
 | Part | State |
 |---|---|
 | Black-box runner and prober | Working, tested |
-| AI agent (rulebook, rewrite, repair loop) | Code tested with a stand-in model. **Not yet run with a real model** |
+| AI agent (rulebook, rewrite, repair loop) | First run: 99.97% on 10,000 unseen parcels, 12 of 13 rules ([why that matters](docs/RULE_RECOVERY.md)) |
 | Baseline (decision trees, no AI) | Working: 77.1% exact match on 5,000 unseen parcels |
 | Gradual switch-over with rollback | Working, tested |
 | Website | Live |
 
-No AI results are claimed until the agent has run.
+The high score hides one missed rule. See [rule recovery](docs/RULE_RECOVERY.md).
 
 ## Unseen programs
 
@@ -84,5 +84,6 @@ The website itself never needs the key.
   databases and state, which this does not handle.
 - The code check in `sandbox.py` is a guard rail for reviewed code, not protection against hostile code.
 
-More: [setup](docs/SETUP.md), [architecture](docs/ARCHITECTURE.md), [evaluation](docs/EVALUATION.md),
+More: [setup](docs/SETUP.md), [architecture](docs/ARCHITECTURE.md), [evaluation](docs/EVALUATION.md), [results](docs/RESULTS.md),
+[rule recovery](docs/RULE_RECOVERY.md),
 [roadmap](docs/ROADMAP.md), [build log](docs/BUILD_LOG.md), [contributing](docs/CONTRIBUTING.md).
