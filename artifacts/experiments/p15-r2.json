@@ -1,0 +1,23 @@
+{
+  "program": 15,
+  "run": 2,
+  "experiments": true,
+  "baseline": 0.7948,
+  "agent": 0.7054,
+  "no_repair": 0.7054,
+  "history": [
+    0.7036666666666667,
+    0.6966666666666667,
+    0.6673333333333333,
+    0.7173333333333334,
+    0.6566666666666666,
+    0.6026666666666667
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 118,
+  "calls": 6,
+  "input_tokens": 89091,
+  "output_tokens": 6643,
+  "rulebook": "",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if zone < 1 or zone > 4:\n        return (\"REJECT\", 0)\n    if weight_g <= 0:\n        return (\"REJECT\", 0)\n    if weight_g > 40000:\n        return (\"MANUAL\", 0)\n    if day < 1 or day > 6:\n        return (\"REJECT\", 0)\n        \n    # Base rates per zone\n    base_prices = {\n        1: 2350,\n        2: 1050,\n        3: 3694,\n        4: 5500\n    }\n    \n    price = base_prices[zone]\n    \n    if weight_g > 2000:\n        diff = weight_g - 2000\n        if zone == 3:\n            price += int(diff * 403 / 1000)\n        else:\n            price += int(diff * 480 / 1000)\n            \n    if fragile:\n        price += 250\n        \n    if member:\n        discounts = {1: 623, 2: 559, 3: 462, 4: 390}\n        price -= discounts[zone]\n        \n    if value > 280000:\n        price += math.floor((value - 280000) * 0.01)\n        \n    return (\"OK\", int(price))\n"
+}
