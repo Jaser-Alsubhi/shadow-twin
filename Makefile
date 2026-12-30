@@ -1,9 +1,23 @@
-.PHONY: build test web probe
+.PHONY: build test web probe baseline agent benchmark
+
 build:
-	mkdir -p build && cobc -x -free -o build/parcel legacy/parcel.cob
-test: build
-	python3 -m pytest -q
-web: build
-	python3 -m uvicorn web.app:app --reload
+	mkdir -p build
+	cobc -x -free -o build/parcel legacy/parcel.cob
+
+baseline: build
+	python3 -m shadowtwin.baseline
+
 probe: build
 	python3 -m shadowtwin.prober
+
+agent: build
+	python3 -m shadowtwin.agent
+
+test: baseline
+	python3 -m pytest -q
+
+web: baseline
+	python3 -m uvicorn web.app:app --reload
+
+benchmark: build
+	python3 -m shadowtwin.benchmark
