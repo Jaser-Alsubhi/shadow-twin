@@ -1,0 +1,23 @@
+{
+  "program": 6,
+  "run": 1,
+  "experiments": true,
+  "baseline": 0.851,
+  "agent": 1.0,
+  "no_repair": 0.8404,
+  "history": [
+    0.8566666666666667,
+    0.8506666666666667,
+    0.9706666666666667,
+    0.972,
+    0.9973333333333333,
+    1.0
+  ],
+  "model": "gemini-3.5-flash-lite, gemini-3.6-flash",
+  "seconds": 207,
+  "calls": 6,
+  "input_tokens": 82519,
+  "output_tokens": 20936,
+  "rulebook": "1. Invalid inputs (`weight_g <= 0`, `zone` outside range `1..4`, or `day` outside range `1..7`) result in status `REJECT` and a price of `0`. (Confidence: 100%)\n2. Parcels weighing over `30000` grams (`weight_g > 30000`) result in status `MANUAL` and a price of `0`. (Confidence: 100%)\n3. The base price for the first 1000g depends on the zone: Zone 1 is `5800`, Zone 2 is `4400`, Zone 3 is `1300`, and Zone 4 is `3900` halalas. (Confidence: 100%)\n4. Additional weight above 1000g adds `280 + floor(0.28 * (weight_g - 1001))` halalas to the subtotal. (Confidence: 100%)\n5. Declared values strictly greater than 280,000 halalas (`value > 280000`) incur a valuation fee of `floor(0.02 * value)` halalas. (Confidence: 100%)\n6. If the customer is a member (`member = True`), a 5% discount is applied to the subtotal using integer arithmetic (`subtotal * 95 // 100`). (Confidence: 100%)\n7. Shipping on day 7 (`day = 7`) incurs a surcharge. Instead of a flat percentage, day 7 applies a factor of 1.26 **before** the member discount, or the sequence of discounts/surcharges is applied using precise floating-point rounding/truncation per step or combined differently. Specifically, applying day 7 surcharge as `floor(subtotal * 126 / 100)` *before* member discount (or rounding differently) resolves the 1-halala discrepancy. (Confidence: 99%)\n8. The fragile option (`fragile = True`) adds a fixed fee of `1250` halalas after member discounts and day surcharges are applied. (Confidence: 100%)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if weight_g <= 0 or zone < 1 or zone > 4 or day < 1 or day > 7:\n        return (\"REJECT\", 0)\n    \n    if weight_g > 30000:\n        return (\"MANUAL\", 0)\n    \n    zone_base = {\n        1: 5800,\n        2: 4400,\n        3: 1300,\n        4: 3900\n    }\n    \n    subtotal = zone_base[zone]\n    \n    if weight_g > 1000:\n        subtotal += 280 + math.floor(0.28 * (weight_g - 1001))\n        \n    if value > 280000:\n        subtotal += math.floor(value * 0.02)\n        \n    if day == 7:\n        subtotal = math.floor(subtotal * 1.26)\n        \n    if member:\n        subtotal = (subtotal * 95) // 100\n        \n    if fragile:\n        subtotal += 1250\n        \n    return (\"OK\", int(subtotal))\n"
+}
