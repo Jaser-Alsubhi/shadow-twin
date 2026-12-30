@@ -1,0 +1,9 @@
+1. **Manual Handling Rule**: If `zone == 4`, `fragile` is true, and `weight_g > 20000`, return status `MANUAL` with price `0` (certainty: very high).
+2. **Rejection Rules**: Return status `REJECT` with price `0` if `weight_g <= 0` or `weight_g > 70000`, or if `zone` is not in `{1, 2, 3, 4}`, or if `day` is not in `{1, 2, 3, 4, 5, 6, 7}` (certainty: very high).
+3. **Base Tier Cost**: Calculated from weight tiers: `< 500g`: 1200 halalas; `500g–2000g`: 1850 halalas; `2001g–4999g`: 2700 halalas; `5000g–10100g`: 3975 halalas; `> 10100g`: `3975 + math.ceil((weight_g - 10100) / 1000) * 235` halalas (certainty: very high).
+4. **Zone Multiplier**: Multiply base tier cost by zone factor using integer truncation: Zone 1 = 1.00 (cost * 1), Zone 2 = 1.15 (`cost * 115 // 100`), Zone 3 = 1.40 (`cost * 140 // 100`), Zone 4 = 1.95 (`cost * 195 // 100`) (certainty: very high).
+5. **Fragile Fee**: If `fragile` is true, add 750 halalas if base cost is `< 3000`, otherwise add `(base_cost * 18) // 100` halalas (certainty: very high).
+6. **Insurance (Declared Value) Fee**: If `value > 50000`, insurance fee is 1.5% of declared value above 50000 rounded to the nearest integer: `((value - 50000) * 15 + 500) // 1000`; otherwise 0 (certainty: very high).
+7. **Day Surcharges**: On day 5, add flat 425 halalas to subtotal. On day 6 for zones 3 and 4, multiply subtotal by 1.05 with integer truncation: `(subtotal * 105) // 100` (certainty: very high).
+8. **Member Discount & Price Cap**: If `member` is true: if `day != 5`, apply a 10% discount (`(price * 90) // 100`) if `weight_g < 5000` or a 7% discount (`(price * 93) // 100`) if `weight_g >= 5000`. Finally, cap member price at 45000 halalas maximum (certainty: very high).
+9. **Zone 3 Rounding**: If `zone == 3`, round the final price down to the nearest multiple of 25 halalas: `final_price = (final_price // 25) * 25` (certainty: very high).
