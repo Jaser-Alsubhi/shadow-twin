@@ -1,37 +1,131 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shadow Twin | AI Reverse Engineering of Legacy Systems</title>
+<meta name="description" content="Rebuilding old software from the way it behaves, and checking the rebuild before it takes over.">
 <link rel="icon" href="/static/logo.svg">
 <style>
-:root{--ink:#16182B;--bg:#F7F5F2;--indigo:#27327A;--salmon:#CC4F5A}
+:root{--ink:#1b1f3a;--indigo:#27327A;--salmon:#CC4F5A;--paper:#faf8f6;--line:#e4ded9}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
-main{max-width:760px;margin:0 auto;padding:24px}
-header{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--indigo)}
-header img{width:40px}
-h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.15;margin:64px 0 16px;color:var(--indigo)}
-.status{color:var(--salmon);font-weight:600}
-ol{padding:0;list-style:none;counter-reset:s;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-li{background:#fff;border-radius:12px;padding:16px;counter-increment:s}
-li b{display:block;color:var(--indigo)}
-li b::before{content:counter(s) ". "}
-footer{margin-top:64px;font-size:.9rem}
-a{color:var(--indigo)}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 20px}
+header{display:flex;gap:14px;align-items:center}
+header img{width:52px;height:52px}
+h1{font-size:2rem;line-height:1.2;margin:28px 0 10px;color:var(--indigo)}
+h2{font-size:1.25rem;margin:40px 0 8px;color:var(--indigo)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{font-size:.85rem;display:block}
+input,select{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit}
+button{background:var(--indigo);color:#fff;border:0;border-radius:6px;padding:10px 16px;font:inherit;cursor:pointer}
+button.alt{background:var(--salmon)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.pair>div{border:1px solid var(--line);border-radius:8px;padding:12px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}
+td,th{text-align:left;padding:6px;border-bottom:1px solid var(--line)}
+pre{white-space:pre-wrap;font:14px/1.55 ui-monospace,monospace}
+.bad{color:var(--salmon);font-weight:600}.good{color:var(--indigo);font-weight:600}
+footer{margin-top:48px;font-size:.9rem}a{color:var(--indigo)}
 </style>
+</head>
+<body>
 <main>
-<header><img src="/static/logo.svg" alt="">Shadow Twin</header>
+<header><img src="/static/logo.svg" alt=""><strong>Shadow Twin</strong></header>
 <h1>Rebuilding old software from the way it behaves</h1>
-<p>An AI agent studies a legacy COBOL program without reading its code, writes down the rules it finds, rebuilds them in Python and tests the two side by side.</p>
-<p class="status">In development. The live demo is not ready yet.</p>
-<h2>How it will work</h2>
-<ol>
-<li><b>Probe</b>Send inputs to the old program and record what comes back.</li>
-<li><b>Explain</b>Write the hidden rules in plain English.</li>
-<li><b>Rebuild</b>Turn those rules into Python.</li>
-<li><b>Compare</b>Run both on the same inputs and report every difference.</li>
-</ol>
-<footer>Built by <a href="https://jaser-alsubhi.vercel.app">Jaser Alsubhi</a></footer>
+<p>An old COBOL program prices parcels. Nobody reads its code. Shadow Twin probes it,
+rebuilds it in Python, and checks every answer before the new version takes over.</p>
+<p id="kind" class="card">Loading…</p>
+
+<h2>Price a parcel on both systems</h2>
+<div class="card">
+<form id="form">
+<label>Weight (grams)<input name="weight_g" type="number" min="0" max="999999" value="2500" required></label>
+<label>Zone<input name="zone" type="number" min="0" max="9" value="2" required></label>
+<label>Declared value (SAR)<input name="value" type="number" min="0" max="99999" step="0.01" value="300" required></label>
+<label>Day (1 to 7)<input name="day" type="number" min="0" max="9" value="1" required></label>
+<label>Fragile<select name="fragile"><option value="">No</option><option value="1">Yes</option></select></label>
+<label>Member<select name="member"><option value="">No</option><option value="1">Yes</option></select></label>
+<button>Price it</button>
+</form>
+<div id="answer" aria-live="polite"></div>
+</div>
+
+<h2>Try the switch-over</h2>
+<div class="card">
+<p>The twin takes 1%, then 10%, 50% and 100% of the traffic. One stage with too many wrong
+answers sends everything back to the old program.</p>
+<button id="go">Start switch-over</button>
+<button id="bug" class="alt">Plant a bug and try again</button>
+<div id="rollout" aria-live="polite"></div>
+</div>
+
+<h2>The rulebook</h2>
+<div class="card"><pre id="rulebook">Loading…</pre></div>
+
+<footer>Built by <a href="https://jaser-alsubhi.vercel.app">Jaser Alsubhi</a>.</footer>
 </main>
+<script>
+const $ = id => document.getElementById(id);
+const money = a => a.status === "OK" ? "SAR " + (a.price / 100).toFixed(2) : a.status;
+function element(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+async function get(url, options) {
+  const reply = await fetch(url, options);
+  if (!reply.ok) throw new Error(reply.status === 429 ? "Too many requests. Wait a minute." : "Request failed. Check the values.");
+  return reply.json();
+}
+get("/api/status").then(s => {
+  $("kind").textContent = s.twin === "agent"
+    ? `Running the AI agent's rewrite. It matched ${(s.result.holdout_rate * 100).toFixed(2)}% of ${s.result.holdout_total} parcels it never saw.`
+    : "Running the baseline (decision trees, no AI). The AI agent's rewrite is not published yet.";
+  $("rulebook").textContent = s.rulebook || "The agent has not written its rulebook yet.";
+}).catch(e => $("kind").textContent = e.message);
+
+$("form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const f = new FormData(event.target);
+  const body = {weight_g:+f.get("weight_g"), zone:+f.get("zone"), day:+f.get("day"),
+    value:Math.round(+f.get("value") * 100), fragile:!!f.get("fragile"), member:!!f.get("member")};
+  const out = $("answer");
+  try {
+    const r = await get("/api/price", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)});
+    const pair = element("div", undefined, "pair");
+    for (const [name, a] of [["Old program", r.legacy], ["Twin", r.twin]]) {
+      const box = element("div");
+      box.append(element("div", name), element("strong", money(a)));
+      pair.append(box);
+    }
+    out.replaceChildren(pair, element("p", r.match ? "Same answer" : "Different answer", r.match ? "good" : "bad"));
+  } catch (e) { out.replaceChildren(element("p", e.message, "bad")); }
+});
+
+async function rollout(bug) {
+  const out = $("rollout");
+  out.replaceChildren(element("p", "Running…"));
+  try {
+    const r = await get("/api/rollout?bug=" + bug, {method:"POST"});
+    const table = element("table");
+    const head = element("tr");
+    ["Twin's share", "Requests", "Wrong", "Result"].forEach(t => head.append(element("th", t)));
+    table.append(head);
+    for (const s of r.stages) {
+      const tr = element("tr");
+      tr.append(element("td", s.share * 100 + "%"), element("td", s.requests), element("td", s.mismatches),
+        element("td", s.passed ? "Passed" : "Stopped", s.passed ? "good" : "bad"));
+      table.append(tr);
+    }
+    const done = r.outcome === "switched_over";
+    out.replaceChildren(table, element("p", done ? "Switched over to the twin." : "Rolled back to the old program.", done ? "good" : "bad"));
+  } catch (e) { out.replaceChildren(element("p", e.message, "bad")); }
+}
+$("go").onclick = () => rollout(false);
+$("bug").onclick = () => rollout(true);
+</script>
+</body>
 </html>
