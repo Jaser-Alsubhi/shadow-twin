@@ -37,12 +37,12 @@ def row(parcel, answer) -> str:
             f"{parcel.value},{parcel.day} -> {answer[0]} {answer[1]}")
 
 
-def evidence(record, seed: int) -> str:
+def evidence(record, seed: int, experiments: bool = True) -> str:
     """Controlled experiments: change one thing at a time, and show where answers jump."""
     rng = random.Random(seed)
     lines = ["Columns: weight_g,zone,fragile,member,value,day -> status price", "",
              "Experiments (same parcel, one field changed at a time):"]
-    for number in range(8):
+    for number in range(8 if experiments else 0):
         base = replace(random_parcel(rng), weight_g=rng.randint(500, 20_000),
                        zone=rng.randint(1, 4), value=rng.randint(0, 200_000),
                        day=rng.randint(1, 4))
@@ -57,7 +57,8 @@ def evidence(record, seed: int) -> str:
                 lines.append(f"# {field} jumps at {at}")
                 lines += [row(p, record(p)) for p in pair]
     lines += ["", "Random parcels:"]
-    lines += [row(p, record(p)) for p in (random_parcel(rng) for _ in range(150))]
+    count = 150 if experiments else 600
+    lines += [row(p, record(p)) for p in (random_parcel(rng) for _ in range(count))]
     return "\n".join(lines)
 
 
@@ -68,10 +69,11 @@ def blocks(reply: str) -> tuple[str, str]:
     return found.get("markdown", ""), found["python"]
 
 
-def run_agent(record, ask, rounds: int = 6, seed: int = 1, log=print) -> dict:
-    seen = evidence(record, seed)
+def run_agent(record, ask, rounds: int = 6, seed: int = 1, log=print,
+              experiments: bool = True) -> dict:
+    seen = evidence(record, seed, experiments)
     prompt = f"{TASK}\n{seen}"
-    best = None
+    best = first = None
     history = []
     for number in range(1, rounds + 1):
         try:
@@ -83,6 +85,7 @@ def run_agent(record, ask, rounds: int = 6, seed: int = 1, log=print) -> dict:
             continue
         report = compare(record, twin, sample(seed + number, 3000))
         history.append(report.rate)
+        first = first or code
         log(f"round {number}: {report.rate:.2%} match, {len(report.mismatches)} mismatches")
         if best is None or report.rate > best["rate"]:
             best = {"rate": report.rate, "rulebook": rulebook, "code": code}
@@ -97,7 +100,10 @@ def run_agent(record, ask, rounds: int = 6, seed: int = 1, log=print) -> dict:
     if best is None:
         raise SystemExit("the model never produced usable code")
     final = compare(record, load(best["code"]), sample(90_000 + seed, 10_000))
-    best.update(history=history, holdout_rate=final.rate, holdout_total=final.total)
+    # What the first usable attempt scored: the result without the repair loop.
+    unrepaired = compare(record, load(first), sample(90_000 + seed, 10_000))
+    best.update(history=history, holdout_rate=final.rate, holdout_total=final.total,
+                first_holdout_rate=unrepaired.rate)
     return best
 
 
