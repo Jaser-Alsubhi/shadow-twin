@@ -1,0 +1,23 @@
+{
+  "program": 0,
+  "run": 1,
+  "experiments": false,
+  "baseline": 0.7706,
+  "agent": 0.7742,
+  "no_repair": 0.7488,
+  "history": [
+    0.7533333333333333,
+    0.7723333333333333,
+    0.763,
+    0.7716666666666666,
+    0.7806666666666666,
+    0.393
+  ],
+  "model": "gemini-3.5-flash-lite, gemini-3.6-flash, gemini-3.8-flash",
+  "seconds": 804,
+  "calls": 6,
+  "input_tokens": 118678,
+  "output_tokens": 135885,
+  "rulebook": "",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    # Rule 1: Manual processing override\n    if zone == 4 and fragile and weight_g > 20000:\n        return (\"MANUAL\", 0)\n\n    # Rule 2: Rejection checks\n    if zone not in (1, 2, 3, 4) or day not in range(1, 8) or weight_g > 70000 or weight_g <= 0:\n        return (\"REJECT\", 0)\n\n    # Rule 3: Billable weight in kg\n    w_kg = max(1, math.ceil(weight_g / 1000))\n\n    # Rule 4: Base cost and weight rate by zone\n    base_costs = {1: 875, 2: 1125, 3: 1625, 4: 2125}\n    weight_rates = {1: 235, 2: 270, 3: 325, 4: 465}\n\n    shipping_fee = base_costs[zone] + w_kg * weight_rates[zone]\n    if zone == 1:\n        shipping_fee = max(shipping_fee, 1950)\n\n    # Rule 5: Fragile handling surcharge\n    if fragile:\n        shipping_fee = math.floor(shipping_fee * 1.20 + 0.5)\n\n    # Rule 6: Declared value fee\n    value_fee = math.floor(value * 0.015 + 0.5)\n\n    total_price = shipping_fee + value_fee\n\n    # Rule 7: Member discount and cap\n    if member:\n        total_price = math.floor(total_price * 0.90 + 0.5)\n        total_price = min(total_price, 45000)\n\n    # Rule 8: Zone 3 rounding to nearest 25 halalas\n    if zone == 3:\n        total_price = round(total_price / 25) * 25\n\n    return (\"OK\", total_price)\n"
+}
