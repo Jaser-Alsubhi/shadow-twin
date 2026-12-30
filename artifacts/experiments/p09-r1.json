@@ -1,0 +1,23 @@
+{
+  "program": 9,
+  "run": 1,
+  "experiments": true,
+  "baseline": 0.7946,
+  "agent": 0.7134,
+  "no_repair": 0.7037,
+  "history": [
+    0.711,
+    0.6286666666666667,
+    0.6966666666666667,
+    0.6996666666666667,
+    0.681,
+    0.7176666666666667
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 125,
+  "calls": 6,
+  "input_tokens": 86249,
+  "output_tokens": 5862,
+  "rulebook": "1. **Zone Validation (Certainty: 100%)**: Valid zones are integers 1 through 4. If `zone` < 1 or `zone` > 4, status is `REJECT` and price is 0.\n2. **Weight Validation (Certainty: 100%)**: Valid weights are between 1 and 40000 grams inclusive. If `weight_g` <= 0, status is `REJECT` and price is 0. If `weight_g` > 40000, status is `MANUAL` and price is 0.\n3. **Day Validation (Certainty: 100%)**: Valid days are integers 1 through 7. If `day` < 1 or `day` > 7, status is `REJECT` and price is 0.\n4. **Base Price Calculation by Zone (Certainty: 100%)**:\n   - Zone 1: base = 3700 halalas\n   - Zone 2: base = 4700 halalas\n   - Zone 3: base = 4100 halalas\n   - Zone 4: base = 2500 halalas\n5. **Weight Surcharge (Certainty: 100%)**: \n   - For weights <= 1000g, weight surcharge is 0.\n   - For weights > 1000g, surcharge is `ceil((weight_g - 1000) / 1000) * 1040` halalas.\n6. **Fragile Surcharge (Certainty: 100%)**: If `fragile` is True, add 1000 halalas.\n7. **Member Discount (Certainty: 100%)**: If `member` is True, apply a 10% discount (multiply base + weight + fragile components by 0.9, then integer round).\n8. **Value / Insurance Surcharge (Certainty: 100%)**: Insurance is added based on declared value according to: `floor(value * 0.03)`.\n9. **Day-based Surcharge (Certainty: 100%)**: On Day 5, a 5% surcharge is added: total price so far is multiplied by 1.05 and rounded. On all other days (1-4, 6-7), multiplier is 1.0.\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    # Validate Zone\n    if zone < 1 or zone > 4:\n        return (\"REJECT\", 0)\n    \n    # Validate Weight\n    if weight_g <= 0:\n        return (\"REJECT\", 0)\n    if weight_g > 40000:\n        return (\"MANUAL\", 0)\n        \n    # Validate Day\n    if day < 1 or day > 7:\n        return (\"REJECT\", 0)\n        \n    # Base price by zone\n    base_prices = {\n        1: 3700,\n        2: 4700,\n        3: 4100,\n        4: 2500\n    }\n    price = base_prices[zone]\n    \n    # Weight surcharge\n    if weight_g > 1000:\n        extra_units = math.ceil((weight_g - 1000) / 1000)\n        price += extra_units * 1040\n        \n    # Fragile surcharge\n    if fragile:\n        price += 1000\n        \n    # Member discount\n    if member:\n        price = round(price * 0.9)\n        \n    # Value / insurance surcharge\n    price += math.floor(value * 0.03)\n        \n    # Day surcharge\n    if day == 5:\n        price = round(price * 1.05)\n        \n    return (\"OK\", int(price))\n"
+}
