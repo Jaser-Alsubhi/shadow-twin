@@ -1,0 +1,18 @@
+{
+  "program": 1,
+  "run": 1,
+  "experiments": true,
+  "baseline": 0.7474,
+  "agent": 0.9997,
+  "no_repair": 0.9997,
+  "history": [
+    1.0
+  ],
+  "model": "gemini-3.8-flash",
+  "seconds": 211,
+  "calls": 1,
+  "input_tokens": 11482,
+  "output_tokens": 28341,
+  "rulebook": "1. Validation: If `zone` is not an integer in {1, 2, 3, 4}, or `day` is not an integer in {1, 2, 3, 4, 5, 6, 7}, or `weight_g` <= 0, the parcel is rejected with status \"REJECT\" and price 0 (confidence: 100%).\n2. Weight Limit: If validation passes and `weight_g` > 50000, the parcel requires manual inspection, returning status \"MANUAL\" and price 0 (confidence: 100%).\n3. Base Price by Zone: The initial base price covers parcels up to 1000g and is 1600 halalas for Zone 1, 4400 halalas for Zone 2, 5900 halalas for Zone 3, and 5600 halalas for Zone 4 (confidence: 100%).\n4. Overweight Surcharge: If `weight_g` > 1000, an additional fee of `math.floor((weight_g - 1) * 1.44)` halalas is added to the base price (confidence: 100%).\n5. Day Surge: If `day` == 4 (Wednesday), the subtotal of base price plus overweight surcharge is multiplied by 1.23 and floored using `math.floor(subtotal * 1.23)` (confidence: 100%).\n6. Declared Value Fee: If `value` > 290000 halalas, a valuation fee equal to 1% of the declared value (`value // 100`) is added to the subtotal (confidence: 100%).\n7. Member Discount: If `member` is True, a 6% discount is applied to the subtotal (including base, weight fee, day surge, and valuation fee) using `math.floor(subtotal * 0.94)` (confidence: 100%).\n8. Fragile Surcharge: If `fragile` is True, a flat surcharge of 1400 halalas is added at the end; this surcharge is not subject to day surge or member discount (confidence: 100%).\n9. Final Status: If the parcel passes validation and is not marked manual, return status \"OK\" and the final calculated price in halalas (confidence: 100%).\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    # Rule 1: Validation\n    if zone not in (1, 2, 3, 4) or day not in (1, 2, 3, 4, 5, 6, 7) or weight_g <= 0:\n        return 'REJECT', 0\n\n    # Rule 2: Manual weight check\n    if weight_g > 50000:\n        return 'MANUAL', 0\n\n    # Rule 3: Base price by zone\n    zone_base_prices = {\n        1: 1600,\n        2: 4400,\n        3: 5900,\n        4: 5600\n    }\n    price = zone_base_prices[zone]\n\n    # Rule 4: Overweight surcharge\n    if weight_g > 1000:\n        price += math.floor((weight_g - 1) * 1.44)\n\n    # Rule 5: Day 4 surge\n    if day == 4:\n        price = math.floor(price * 1.23)\n\n    # Rule 6: Declared value fee\n    if value > 290000:\n        price += value // 100\n\n    # Rule 7: Member discount\n    if member:\n        price = math.floor(price * 0.94)\n\n    # Rule 8: Fragile surcharge\n    if fragile:\n        price += 1400\n\n    return 'OK', price\n"
+}
