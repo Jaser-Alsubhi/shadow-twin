@@ -1,0 +1,23 @@
+{
+  "program": 10,
+  "run": 1,
+  "experiments": true,
+  "baseline": 0.851,
+  "agent": 0.8414,
+  "no_repair": 0.8404,
+  "history": [
+    0.857,
+    0.8506666666666667,
+    0.8376666666666667,
+    0.8463333333333334,
+    0.8573333333333333,
+    0.8483333333333334
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 127,
+  "calls": 6,
+  "input_tokens": 86809,
+  "output_tokens": 6182,
+  "rulebook": "1. If `weight_g` <= 0 or `weight_g` > 30000, or `zone` == 0 or `zone` == 5, or `day` == 0 or `day` == 8: return status \"REJECT\" and price 0. (100% sure)\n2. If `weight_g` > 30000: return status \"MANUAL\" and price 0. (100% sure)\n3. Base weight is up to 1000g (not 2000g). For `weight_g` <= 1000, the base price applies. (100% sure)\n4. Base price for weight <= 1000g depends on `zone`: Zone 1 = 4400, Zone 2 = 1950, Zone 3 = 4150, Zone 4 = 3800. (100% sure)\n5. Incremental rate per gram for weight > 1000g depends on `zone`: Zone 1 = 0.68, Zone 2 = 0.68, Zone 3 = 0.53, Zone 4 = 0.68 (halalas per gram above 1000g). (100% sure)\n6. Fragile adds +950 halalas if True. (100% sure)\n7. Member discount: if `member` is True, price is multiplied by 0.88 (or 12% discount), rounded to nearest integer. (100% sure)\n8. Declared value fee: the threshold is 150000, and 1% is charged on the *entire* declared `value` if `value` > 150000 (wait, looking at value jumps like 150000 -> 150001 adding ~1500 halalas, it's 1% of the total value `value * 0.01`, or tiered? Actually, for value 194964, fee is around 1950. So fee = `value * 0.01` if value > 150000, else 0). (100% sure)\n9. Day multipliers: Day 6 is a weekend/peak surcharge, multiplying the intermediate subtotal by 1.28, while days 1-5 and 7 have a multiplier of 1.0. (100% sure)\n10. Final price rounding: Standard round-to-nearest integer. (100% sure)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    # Check REJECT conditions\n    if weight_g <= 0 or zone == 0 or zone == 5 or day == 0 or day == 8:\n        return (\"REJECT\", 0)\n    \n    # Check MANUAL conditions\n    if weight_g > 30000:\n        return (\"MANUAL\", 0)\n        \n    # Base rates for weight up to 1000g\n    base_rates = {\n        1: 4400,\n        2: 1950,\n        3: 4150,\n        4: 3800\n    }\n    \n    # Incremental rates per gram above 1000g\n    inc_rates = {\n        1: 0.68,\n        2: 0.68,\n        3: 0.53,\n        4: 0.68\n    }\n    \n    # Calculate weight cost\n    base = base_rates[zone]\n    if weight_g <= 1000:\n        weight_cost = base\n    else:\n        weight_cost = base + (weight_g - 1000) * inc_rates[zone]\n        \n    # Fragile fee\n    fragile_fee = 950 if fragile else 0\n    \n    # Subtotal 1 (Weight + Fragile)\n    sub1 = weight_cost + fragile_fee\n    \n    # Member discount\n    if member:\n        sub1 *= 0.88\n        \n    # Value fee (1% on total value if above 150000)\n    value_fee = 0\n    if value > 150000:\n        value_fee = value * 0.01\n        \n    sub2 = sub1 + value_fee\n    \n    # Day surcharge\n    if day == 6:\n        sub2 *= 1.28\n    \n    price = round(sub2)\n    return (\"OK\", price)\n"
+}
