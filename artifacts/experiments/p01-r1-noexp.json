@@ -1,0 +1,23 @@
+{
+  "program": 1,
+  "run": 1,
+  "experiments": false,
+  "baseline": 0.7474,
+  "agent": 0.8029,
+  "no_repair": 0.4242,
+  "history": [
+    0.42,
+    0.3883333333333333,
+    0.41833333333333333,
+    0.4036666666666667,
+    0.508,
+    0.7943333333333333
+  ],
+  "model": "gemini-3.5-flash-lite, gemini-3.6-flash",
+  "seconds": 330,
+  "calls": 6,
+  "input_tokens": 116121,
+  "output_tokens": 58028,
+  "rulebook": "1. A parcel is REJECTED if its zone is not in the valid range of 1 to 4 (i.e. zone 0 or 5) or if the day is not a valid operating day from 1 to 7 (i.e. day 0 or 8) (100% sure).\n2. A parcel requires MANUAL processing if its weight exceeds 50,000 grams (50 kg) while having a valid zone and day (100% sure).\n3. The base cost depends on the destination zone: Zone 1 costs 1598 halalas, Zone 2 costs 4398 halalas, Zone 3 costs 5898 halalas, and Zone 4 costs 5598 halalas (98% sure).\n4. A weight-based fee of 1.44 halalas per gram is added to the base price (99% sure).\n5. An insurance fee of 1% (0.01) of the declared value in halalas is added to the price (99% sure).\n6. A fixed surcharge of 1400 halalas is added if the parcel is marked as fragile (98% sure).\n7. A peak day surcharge of 15% (multiplier 1.15) is applied to the parcel cost on Day 4 (95% sure).\n8. A member discount of 6% (multiplier 0.94) is applied to the total price if the sender is a member (98% sure).\n9. Final price for OK parcels is rounded to the nearest integer halala (99% sure).\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    # Rule 1: Validate zone (1-4) and day (1-7)\n    if zone < 1 or zone > 4 or day < 1 or day > 7:\n        return (\"REJECT\", 0)\n    \n    # Rule 2: Overweight parcels require manual handling\n    if weight_g > 50000:\n        return (\"MANUAL\", 0)\n    \n    # Rule 3: Base price per zone\n    zone_bases = {\n        1: 1598,\n        2: 4398,\n        3: 5898,\n        4: 5598\n    }\n    \n    price = zone_bases[zone]\n    \n    # Rule 4 & 5: Weight and Value charges\n    price += 1.44 * weight_g\n    price += 0.01 * value\n    \n    # Rule 6: Fragile fee\n    if fragile:\n        price += 1400\n        \n    # Rule 7: Day 4 surcharge\n    if day == 4:\n        price *= 1.15\n        \n    # Rule 8: Member discount\n    if member:\n        price *= 0.94\n        \n    # Rule 9: Round to nearest integer halala\n    final_price = int(round(price))\n    \n    return (\"OK\", final_price)\n"
+}
