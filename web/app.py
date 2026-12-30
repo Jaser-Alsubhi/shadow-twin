@@ -70,7 +70,13 @@ def health():
 def status():
     result = ARTIFACTS / "result.json"
     rulebook = ARTIFACTS / "rulebook.md"
+    benchmarks = {}
+    for name in ("baseline", "agent"):
+        path = ARTIFACTS / f"benchmark_{name}.json"
+        if path.exists():
+            benchmarks[name] = json.loads(path.read_text())
     return {
+        "benchmarks": benchmarks,
         "twin": twin()[1],
         "result": json.loads(result.read_text()) if result.exists() else None,
         "rulebook": rulebook.read_text(encoding="utf-8") if rulebook.exists() else None,

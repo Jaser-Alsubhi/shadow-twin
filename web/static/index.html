@@ -38,6 +38,16 @@ footer{margin-top:48px;font-size:.9rem}a{color:var(--indigo)}
 rebuilds it in Python, and checks every answer before the new version takes over.</p>
 <p id="kind" class="card">Loading…</p>
 
+<h2>How it works</h2>
+<div class="card">
+<ol>
+<li><strong>Probe.</strong> Send thousands of parcels to the old program and narrow in on the points where its answer jumps.</li>
+<li><strong>Explain.</strong> An AI model writes the rules in plain English, from inputs and outputs only.</li>
+<li><strong>Rebuild.</strong> It writes the rules as Python and repairs them wherever the two systems disagree.</li>
+<li><strong>Switch over.</strong> The new version takes a growing share of traffic, with rollback.</li>
+</ol>
+</div>
+
 <h2>Price a parcel on both systems</h2>
 <div class="card">
 <form id="form">
@@ -64,7 +74,14 @@ answers sends everything back to the old program.</p>
 <h2>The rulebook</h2>
 <div class="card"><pre id="rulebook">Loading…</pre></div>
 
-<footer>Built by <a href="https://jaser-alsubhi.vercel.app">Jaser Alsubhi</a>.</footer>
+<h2>Programs nobody wrote by hand</h2>
+<div class="card">
+<p>A generator makes pricing programs with random rules. The score is the share of 5,000
+parcels answered exactly right.</p>
+<div id="bench"></div>
+</div>
+
+<footer>Built by <a href="https://jaser-alsubhi.vercel.app">Jaser Alsubhi</a>. <a href="https://github.com/Jaser-Alsubhi/shadow-twin">Source code</a>.</footer>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -84,6 +101,17 @@ get("/api/status").then(s => {
   $("kind").textContent = s.twin === "agent"
     ? `Running the AI agent's rewrite. It matched ${(s.result.holdout_rate * 100).toFixed(2)}% of ${s.result.holdout_total} parcels it never saw.`
     : "Running the baseline (decision trees, no AI). The AI agent's rewrite is not published yet.";
+  const table = element("table"), head = element("tr");
+  ["Program", "Baseline (no AI)", "AI agent"].forEach(t => head.append(element("th", t)));
+  table.append(head);
+  const percent = v => v === undefined ? "Not run" : (v * 100).toFixed(1) + "%";
+  for (const row of s.benchmarks.baseline || []) {
+    const ai = (s.benchmarks.agent || []).find(a => a.program === row.program);
+    const tr = element("tr");
+    tr.append(element("td", row.program), element("td", percent(row.baseline)), element("td", percent(ai && ai.agent)));
+    table.append(tr);
+  }
+  $("bench").replaceChildren(table);
   $("rulebook").textContent = s.rulebook || "The agent has not written its rulebook yet.";
 }).catch(e => $("kind").textContent = e.message);
 
