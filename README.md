@@ -2,6 +2,10 @@
 
 # Shadow Twin | AI Reverse Engineering of Legacy Systems
 
+[![CI](https://github.com/Jaser-Alsubhi/shadow-twin/actions/workflows/ci.yml/badge.svg)](https://github.com/Jaser-Alsubhi/shadow-twin/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-27327A)
+![COBOL](https://img.shields.io/badge/COBOL-GnuCOBOL-CC4F5A)
+
 Rebuilding old software from the way it behaves, and checking the rebuild before it takes over.
 
 **Live demo:** https://shadow-twin-jcz4.onrender.com (free hosting, the first load can take a minute)
@@ -9,6 +13,16 @@ Rebuilding old software from the way it behaves, and checking the rebuild before
 An old COBOL program prices parcels. The agent never reads its code. It probes the program,
 writes down the rules, rewrites them in Python, tests the rewrite against the original,
 and only then switches traffic across, rolling back if answers differ.
+
+![The website](docs/website.png)
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Old COBOL program] --> B[Probe] --> C[Rulebook] --> D[Python rewrite] --> E[Compare] --> F[Switch over]
+  E -- mismatches --> C
+```
 
 ## Status
 
@@ -70,4 +84,5 @@ The website itself never needs the key.
   databases and state, which this does not handle.
 - The code check in `sandbox.py` is a guard rail for reviewed code, not protection against hostile code.
 
-More: [setup](docs/SETUP.md), [architecture](docs/ARCHITECTURE.md), [evaluation](docs/EVALUATION.md).
+More: [setup](docs/SETUP.md), [architecture](docs/ARCHITECTURE.md), [evaluation](docs/EVALUATION.md),
+[roadmap](docs/ROADMAP.md), [build log](docs/BUILD_LOG.md), [contributing](docs/CONTRIBUTING.md).
