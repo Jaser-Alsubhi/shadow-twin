@@ -1,7 +1,7 @@
 """Runs the evaluation one agent run at a time, and can be stopped and resumed.
 
 Each finished run is one file in artifacts/experiments, so nothing is ever repeated.
-Exit codes: 0 one run finished, 3 nothing left to do.
+Exit codes: 0 one run finished, 3 nothing left to do, 4 no model available for now.
 """
 import argparse
 import json
@@ -109,7 +109,13 @@ def main() -> None:
         sys.exit(3)
     task = todo[0]
     print(f"running {name(*task)} ({len(todo)} left)", flush=True)
-    outcome = one(*task, llm.complete)
+    try:
+        outcome = one(*task, llm.complete)
+    except SystemExit as stop:
+        if "no model answered" not in str(stop):
+            raise
+        print(stop)
+        sys.exit(4)
     (FOLDER / name(*task)).write_text(json.dumps(outcome, indent=2), encoding="utf-8")
     write_report()
     print(f"agent {outcome['agent']:.2%}, baseline {outcome['baseline']:.2%}")

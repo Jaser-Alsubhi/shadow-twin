@@ -2,6 +2,8 @@ name: Evaluate
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "17 */4 * * *"  # resume every 4 hours until every run is done
 
 permissions:
   contents: write
@@ -33,7 +35,8 @@ jobs:
           while [ $SECONDS -lt $end ]; do
             code=0
             python3 -m shadowtwin.experiments || code=$?
-            [ $code = 3 ] && break
+            [ $code = 3 ] && break  # everything is done
+            [ $code = 4 ] && break  # out of quota: the next scheduled run continues
             [ $code = 0 ] || exit $code
             git add artifacts docs/RESULTS.md
             git commit -m "Add an evaluation run"
