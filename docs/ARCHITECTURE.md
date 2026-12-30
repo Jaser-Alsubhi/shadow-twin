@@ -16,10 +16,10 @@ flowchart TD
 |---|---|---|
 | Runner | Sends one input to the program and returns its answer | Built |
 | Prober | Chooses informative inputs and records results | Built |
-| Rulebook | States each rule with the examples that support it | Planned |
-| Rewrite | Python version built from the rulebook only | Planned |
-| Comparer | Runs both versions and reports differences | Planned |
-| Switch-over | Sends 1%, 10%, then 100% of traffic to Python, with rollback | Planned |
+| Rulebook | The model states each rule and how sure it is | Built, not yet run with a model |
+| Rewrite | The model writes Python, then repairs it from mismatches | Built, not yet run with a model |
+| Comparer | Runs both versions and reports differences | Built |
+| Switch-over | Sends 1%, 10%, 50%, then 100% of traffic to Python, with rollback | Built |
 
 ## Rules that keep the result honest
 
@@ -29,5 +29,5 @@ flowchart TD
 
 ## Website safety
 
-Visitors pick a sample and a planted bug from a fixed list. The site never runs uploaded code.
-The live demo needs rate limits and a spending cap before it is public.
+Visitors send parcel values only, checked against fixed ranges. The site never runs uploaded
+code, holds no API key and limits requests per visitor.
