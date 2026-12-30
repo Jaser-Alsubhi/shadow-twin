@@ -4,6 +4,8 @@
 
 Rebuilding old software from the way it behaves, and checking the rebuild before it takes over.
 
+**Live demo:** https://shadow-twin-jcz4.onrender.com (free hosting, the first load can take a minute)
+
 An old COBOL program prices parcels. The agent never reads its code. It probes the program,
 writes down the rules, rewrites them in Python, tests the rewrite against the original,
 and only then switches traffic across, rolling back if answers differ.
@@ -16,7 +18,7 @@ and only then switches traffic across, rolling back if answers differ.
 | AI agent (rulebook, rewrite, repair loop) | Code tested with a stand-in model. **Not yet run with a real model** |
 | Baseline (decision trees, no AI) | Working: 77.1% exact match on 5,000 unseen parcels |
 | Gradual switch-over with rollback | Working, tested |
-| Website | Working locally |
+| Website | Live |
 
 No AI results are claimed until the agent has run.
 
