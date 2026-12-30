@@ -1,0 +1,23 @@
+{
+  "program": 14,
+  "run": 2,
+  "experiments": true,
+  "baseline": 0.6492,
+  "agent": 0.6397,
+  "no_repair": 0.6397,
+  "history": [
+    0.643,
+    0.6326666666666667,
+    0.6363333333333333,
+    0.647,
+    0.5036666666666667,
+    0.641
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 113,
+  "calls": 6,
+  "input_tokens": 91344,
+  "output_tokens": 7255,
+  "rulebook": "1. **Zone Validity**: Parcels with `zone` equal to 0 or greater than 4 are rejected (`REJECT`, 0). (100% sure)\n2. **Day Validity**: Parcels with `day` equal to 0 or greater than 7 are rejected (`REJECT`, 0). (100% sure)\n3. **Weight Minimum Validity**: Parcels with `weight_g` <= 0 are rejected (`REJECT`, 0). (100% sure)\n4. **Weight Maximum Validity**: Parcels with `weight_g` > 70000 require manual processing (`MANUAL`, 0). (100% sure)\n5. **Base Price & Weight Fee**: \n   - Base weight up to 1000g varies by zone (Zone 1: 7320, Zone 2: 10458, Zone 3: 9804, Zone 4: 12705).\n   - Additional weight above 1000g is charged at a linear per-gram rate depending on zone (Zone 1: ~0.44 halalas/g, Zone 2: ~0.444 halalas/g, Zone 3: ~0.387 halalas/g, Zone 4: ~0.279 halalas/g). (100% sure)\n6. **Fragile Fee**: Adds a fixed fee depending on the zone (Zone 1: 1350, Zone 2: 1595, Zone 3: 1500, Zone 4: 1650) if `fragile` is True. (100% sure)\n7. **Member Discount**: Subtracts a fixed amount depending on the zone if `member` is True. (100% sure)\n8. **Value Fee / Insurance**: Calculated as a percentage of declared `value`. Values above 90000 use a different tiered rate (e.g. ~3% for the value portion above 90000). (100% sure)\n9. **Day Surcharge**: Day 3 (Wednesday) applies a specific multiplier/surcharge to the subtotal (~1.2225x). (100% sure)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    # Validation rules\n    if zone < 1 or zone > 4:\n        return (\"REJECT\", 0)\n    if day < 1 or day > 7:\n        return (\"REJECT\", 0)\n    if weight_g <= 0:\n        return (\"REJECT\", 0)\n    if weight_g > 70000:\n        return (\"MANUAL\", 0)\n\n    # Base weight and marginal rates per zone\n    if zone == 1:\n        base_weight_price = 7320\n        marginal_rate = 0.4400035\n        fragile_fee = 1350\n        member_discount = 888\n    elif zone == 2:\n        base_weight_price = 10458\n        marginal_rate = 0.4440035\n        fragile_fee = 1595\n        member_discount = 1195\n    elif zone == 3:\n        base_weight_price = 9804\n        marginal_rate = 0.3870035\n        fragile_fee = 1500\n        member_discount = 1188\n    else:  # zone 4\n        base_weight_price = 12705\n        marginal_rate = 0.2790035\n        fragile_fee = 1650\n        member_discount = 1386\n\n    # Weight cost calculation\n    w_excess = max(0, weight_g - 1000)\n    weight_cost = base_weight_price + int(round(w_excess * marginal_rate))\n\n    # Options additions/discounts\n    f_cost = fragile_fee if fragile else 0\n    m_disc = member_discount if member else 0\n\n    # Value fee calculation\n    if value <= 90000:\n        val_fee = int(round(value * 0.04876))\n    else:\n        val_fee = int(round(90000 * 0.04876)) + int(round((value - 90000) * 0.03000))\n\n    subtotal = weight_cost + f_cost - m_disc + val_fee\n\n    # Day surcharge\n    day_mult = 1.2225 if day == 3 else 1.0\n    final_price = int(round(subtotal * day_mult))\n\n    return (\"OK\", final_price)\n"
+}
