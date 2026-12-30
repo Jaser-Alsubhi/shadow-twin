@@ -1,0 +1,23 @@
+{
+  "program": 2,
+  "run": 1,
+  "experiments": false,
+  "baseline": 0.7484,
+  "agent": 0.7627,
+  "no_repair": 0.4376,
+  "history": [
+    0.43666666666666665,
+    0.5873333333333334,
+    0.7533333333333333,
+    0.419,
+    0.41333333333333333,
+    0.38133333333333336
+  ],
+  "model": "gemini-3.5-flash-lite, gemini-3.6-flash",
+  "seconds": 843,
+  "calls": 6,
+  "input_tokens": 116445,
+  "output_tokens": 55236,
+  "rulebook": "1. Parcels with a `zone` not in {1, 2, 3, 4} are invalid and returned as (\"REJECT\", 0) (Confidence: 100%).\n2. Parcels with a `day` outside 1 through 7 are invalid operating days and returned as (\"REJECT\", 0) (Confidence: 100%).\n3. Parcels with `weight_g > 50000` exceed standard weight limits and are returned as (\"MANUAL\", 0) (Confidence: 100%).\n4. The base shipping cost starts with a zone base fee of 1098 halalas for Zone 1 increasing linearly by ~666.67 halalas per zone tier up to 3098 halalas for Zone 4 (Confidence: 95%).\n5. A weight charge of 0.72 halalas per gram is added to the base cost (Confidence: 98%).\n6. A declared value fee equal to 2% (0.02) of the parcel's declared value in halalas is added to the total (Confidence: 98%).\n7. Fragile parcels incur a fixed surcharge of 1150 halalas (Confidence: 98%).\n8. Member account holders receive a discount factor of approximately 0.924 on the calculated cost (Confidence: 90%).\n9. Parcels processed on Day 5 incur a peak day surcharge multiplier of 1.045 (Confidence: 90%).\n10. The final calculated price is rounded to the nearest integer halala (Confidence: 100%).\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    # Rule 1 & 2: Valid operating days are 1..7 and valid zones are 1..4\n    if day < 1 or day > 7 or zone not in (1, 2, 3, 4):\n        return (\"REJECT\", 0)\n    \n    # Rule 3: Parcels over 50kg require manual processing\n    if weight_g > 50000:\n        return (\"MANUAL\", 0)\n    \n    # Base fee per zone: Zone 1=1098, Zone 2=1764.67, Zone 3=2431.33, Zone 4=3098\n    base_fee = 1098.0 + (zone - 1) * (2000.0 / 3.0)\n    \n    # Pricing formula components\n    cost = base_fee + (weight_g * 0.72) + (value * 0.02)\n    \n    # Fragile handling surcharge\n    if fragile:\n        cost += 1150.0\n        \n    # Membership discount\n    if member:\n        cost *= 0.924\n        \n    # Day 5 peak surcharge\n    if day == 5:\n        cost *= 1.045\n        \n    price = int(round(cost))\n    return (\"OK\", price)\n"
+}
