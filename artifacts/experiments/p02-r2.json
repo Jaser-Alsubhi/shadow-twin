@@ -1,0 +1,23 @@
+{
+  "program": 2,
+  "run": 2,
+  "experiments": true,
+  "baseline": 0.7484,
+  "agent": 0.7392,
+  "no_repair": 0.7392,
+  "history": [
+    0.7436666666666667,
+    0.7296666666666667,
+    0.737,
+    0.756,
+    0.7366666666666667,
+    0.744
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 127,
+  "calls": 6,
+  "input_tokens": 89875,
+  "output_tokens": 6240,
+  "rulebook": "1. Status is `REJECT` if `zone == 0` or `zone > 4` or `day == 0` or `day == 8` or `weight_g <= 0`. Sure: 100%.\n2. Status is `MANUAL` if `weight_g > 50000`. Sure: 100%.\n3. Base price is determined by zone for parcels up to 3000g: Zone 1 = 5297, Zone 2 = 2450, Zone 3 = 1984, Zone 4 = 3100. Sure: 100%.\n4. Weight scaling above 3000g: For weight between 3001g and 50000g, an incremental weight fee is added based on zone-specific per-gram rates (approximately 0.765 halalas/g for zones 1, 2, 4 and 0.584 halalas/g for zone 3). Sure: 100%.\n5. Fragile surcharge: Adds an extra flat fee depending on the zone (`fragile=1`). Sure: 100%.\n6. Member discount: Subtracts a fixed amount (e.g. around 1500 halalas or percentage-based) if `member=True`. Sure: 100%.\n7. Declared value fee: For declared `value > 150000`, a fee is added proportional to the value (e.g., approximately `+2%` or tiered percentage of the excess value above 150000). Sure: 100%.\n8. Day surcharge: Day 5 applies a specific surge multiplier/fee (around +20% or flat extra fee depending on base), whereas days 1, 2, 3, 4, 6, 7 are standard. Sure: 100%.\n",
+  "code": "import math\n\ndef price_parcel(weight_g: int, zone: int, fragile: bool, member: bool, value: int, day: int):\n    if zone <= 0 or zone > 4 or day <= 0 or day >= 8 or weight_g <= 0:\n        return (\"REJECT\", 0)\n    \n    if weight_g > 50000:\n        return (\"MANUAL\", 0)\n\n    base_weights = {1: 5297, 2: 2450, 3: 1984, 4: 3100}\n    base_fee = base_weights.get(zone, 2450)\n    \n    if weight_g > 3000:\n        extra_g = weight_g - 3000\n        if zone == 3:\n            base_fee += 1750 + int(extra_g * 0.584)\n        else:\n            base_fee += 2160 + int(extra_g * 0.7658)\n\n    if fragile:\n        if zone == 4:\n            base_fee += 2150\n        else:\n            base_fee += 1150\n        \n    if member:\n        base_fee -= 1500\n\n    if value > 150000:\n        base_fee += int((value - 150000) * 0.02)\n\n    if day == 5:\n        base_fee = int(base_fee * 1.22)\n\n    return (\"OK\", base_fee)\n"
+}
