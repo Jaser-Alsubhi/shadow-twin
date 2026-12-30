@@ -1,0 +1,22 @@
+[
+  {
+    "program": 1,
+    "baseline": 0.7474
+  },
+  {
+    "program": 2,
+    "baseline": 0.7484
+  },
+  {
+    "program": 3,
+    "baseline": 0.6258
+  },
+  {
+    "program": 4,
+    "baseline": 0.6764
+  },
+  {
+    "program": 5,
+    "baseline": 0.6494
+  }
+]
