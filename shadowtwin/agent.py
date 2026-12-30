@@ -114,8 +114,7 @@ def main() -> None:
     args.add_argument("--rounds", type=int, default=6)
     opts = args.parse_args()
     result = run_agent(Recorder(), llm.complete, rounds=opts.rounds)
-    import os
-    result["model"] = os.environ.get("LLM_MODEL", "")
+    result["model"] = ", ".join(sorted(llm.used))
     save(result)
     print(f"final score on parcels it never saw: {result['holdout_rate']:.2%}")
 
