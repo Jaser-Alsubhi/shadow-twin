@@ -22,5 +22,9 @@
   {
     "program": 6,
     "agent": 1.0
+  },
+  {
+    "program": 7,
+    "agent": 0.8151
   }
 ]
