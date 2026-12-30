@@ -1,5 +1,6 @@
 """One function, complete(prompt), for Gemini, Anthropic or OpenAI."""
 import os
+import time
 
 import httpx
 
@@ -35,7 +36,12 @@ def complete(prompt: str) -> str:
         headers, body = {"authorization": f"Bearer {key}"}, {"model": model, "messages": messages}
     else:
         raise SystemExit("LLM_PROVIDER must be gemini, anthropic or openai")
-    reply = httpx.post(url, headers=headers, json=body, timeout=300)
+    for wait in (20, 60, 120, None):
+        reply = httpx.post(url, headers=headers, json=body, timeout=300)
+        if reply.status_code not in (429, 500, 503) or wait is None:
+            break
+        print(f"{provider} is busy ({reply.status_code}), trying again in {wait}s")
+        time.sleep(wait)
     if reply.status_code != 200:
         raise SystemExit(f"{provider} returned {reply.status_code}: {reply.text[:400]}")
     data = reply.json()
