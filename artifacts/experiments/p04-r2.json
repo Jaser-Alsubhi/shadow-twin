@@ -1,0 +1,23 @@
+{
+  "program": 4,
+  "run": 2,
+  "experiments": true,
+  "baseline": 0.6764,
+  "agent": 0.663,
+  "no_repair": 0.663,
+  "history": [
+    0.671,
+    0.6556666666666666,
+    0.665,
+    0.67,
+    0.6626666666666666,
+    0.669
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 83,
+  "calls": 6,
+  "input_tokens": 86130,
+  "output_tokens": 4728,
+  "rulebook": "1. If weight_g <= 0 or zone < 1 or zone > 4 or day < 1 or day > 7, status is REJECT and price is 0. (100% sure)\n2. If weight_g > 65000, status is MANUAL and price is 0. (100% sure)\n3. If declared value > 230000, add 2300 halalas to the base price calculation. (100% sure)\n4. Base weight cost: first 1000g is a flat rate depending on zone; each additional block of 1000g (rounded up) adds a zone-specific increment. (100% sure)\n5. Zone 1: base 2600 for <=1000g, +400 per 1000g. Zone 2: base 3000 for <=1000g, +400 per 1000g. Zone 3: base 1360 for <=1000g, +320 per 1000g. Zone 4: base 5700 for <=1000g, +480 per 1000g. (100% sure)\n6. Fragile surcharge: if fragile is true, add 10% to the running subtotal. (100% sure)\n7. Member discount: if member is true, subtract 10% from the running subtotal. (100% sure)\n8. Day multiplier: Day 4 (Thursday) applies a 20% surcharge (multiply subtotal by 1.2). (100% sure)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if weight_g <= 0 or zone < 1 or zone > 4 or day < 1 or day > 7:\n        return ('REJECT', 0)\n    \n    if weight_g > 65000:\n        return ('MANUAL', 0)\n        \n    # Base weight pricing\n    if zone == 1:\n        base = 2600\n        rate = 400\n    elif zone == 2:\n        base = 3000\n        rate = 400\n    elif zone == 3:\n        base = 1360\n        rate = 320\n    elif zone == 4:\n        base = 5700\n        rate = 480\n    else:\n        return ('REJECT', 0)\n        \n    if weight_g <= 1000:\n        weight_price = base\n    else:\n        extra_g = weight_g - 1000\n        extra_blocks = math.ceil(extra_g / 1000.0)\n        weight_price = base + extra_blocks * rate\n        \n    price = float(weight_price)\n    \n    if value > 230000:\n        price += 2300\n        \n    if fragile:\n        price *= 1.10\n        \n    if member:\n        price *= 0.90\n        \n    if day == 4:\n        price *= 1.20\n        \n    return ('OK', round(price))\n"
+}
