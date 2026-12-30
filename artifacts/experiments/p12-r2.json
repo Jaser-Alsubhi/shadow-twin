@@ -1,0 +1,23 @@
+{
+  "program": 12,
+  "run": 2,
+  "experiments": true,
+  "baseline": 0.7254,
+  "agent": 0.7151,
+  "no_repair": 0.7149,
+  "history": [
+    0.721,
+    0.703,
+    0.716,
+    0.7293333333333333,
+    0.7136666666666667,
+    0.7193333333333334
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 102,
+  "calls": 6,
+  "input_tokens": 87325,
+  "output_tokens": 5508,
+  "rulebook": "1. Parcels with weight_g <= 0 are REJECT. (Confidence: 100%)\n2. Parcels with weight_g > 55000 are MANUAL with price 0. (Confidence: 100%)\n3. Parcels with zone < 1 or zone > 4 are REJECT. (Confidence: 100%)\n4. Parcels with day < 1 or day > 7 are REJECT. (Confidence: 100%)\n5. Base price for weight <= 1000g depends on zone: Zone 1: 4000, Zone 2: 2700, Zone 3: 4732, Zone 4: 4300. (Confidence: 100%)\n6. For weight between 1001g and 2000g, price is identical to the 1000g base price. (Confidence: 100%)\n7. For weight > 2000g, an incremental rate per gram is added. The weight surcharge scales linearly with weight above 2000g (approx 0.28 to 0.31 per gram depending on zone). (Confidence: 100%)\n8. Fragile parcels add a fixed surcharge (+200 halalas). (Confidence: 100%)\n9. Member status gives a discount (approx -400 halalas). (Confidence: 100%)\n10. Day 4 applies a multiplier/surcharge to the subtotal (approx 1.1x). (Confidence: 100%)\n11. Declared value adds insurance fees proportional to the value (value * rate), with higher values fully accepted (no strict cap at 460000, but value adds to the price directly). (Confidence: 95%)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if weight_g <= 0 or zone < 1 or zone > 4 or day < 1 or day > 7:\n        return (\"REJECT\", 0)\n    \n    if weight_g > 55000:\n        return (\"MANUAL\", 0)\n\n    base_prices = {\n        1: 4000,\n        2: 2700,\n        3: 4732,\n        4: 4300\n    }\n    \n    base = base_prices.get(zone, 4000)\n    \n    # Weight scaling above 2000g\n    extra_rates = {1: 0.281, 2: 0.281, 3: 0.281, 4: 0.312}\n    price = base\n    if weight_g > 2000:\n        price += int((weight_g - 2000) * extra_rates.get(zone, 0.281))\n    \n    if fragile:\n        price += 200\n    if member:\n        price -= 400\n        \n    if day == 4:\n        price = int(price * 1.1)\n        \n    # Value insurance fee proportional to declared value\n    # Approximately 0.02 * value above certain threshold or scaled\n    if value > 0:\n        price += int(value * 0.0202)\n\n    return (\"OK\", price)\n"
+}
