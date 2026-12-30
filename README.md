@@ -1,57 +1,71 @@
-<p align="center"><img src="web/static/logo.svg" width="140" alt="Shadow Twin logo"></p>
-<h1 align="center">Shadow Twin</h1>
-<p align="center">AI reverse engineering of legacy systems</p>
+<p align="center"><img src="web/static/logo.png" alt="Shadow Twin logo" width="140"></p>
 
-**Status: in development.** The black-box runner and the prober work. The rulebook, rewrite and demo are not built yet.
+# Shadow Twin | AI Reverse Engineering of Legacy Systems
 
-## The problem
+Rebuilding old software from the way it behaves, and checking the rebuild before it takes over.
 
-Organisations run old programs whose rules nobody fully remembers. Replacing them is risky because
-a rewrite that looks right can still behave differently in rare cases.
+An old COBOL program prices parcels. The agent never reads its code. It probes the program,
+writes down the rules, rewrites them in Python, tests the rewrite against the original,
+and only then switches traffic across, rolling back if answers differ.
 
-## The approach
+## Status
 
-An agent studies a COBOL program only through its inputs and outputs:
+| Part | State |
+|---|---|
+| Black-box runner and prober | Working, tested |
+| AI agent (rulebook, rewrite, repair loop) | Code tested with a stand-in model. **Not yet run with a real model** |
+| Baseline (decision trees, no AI) | Working: 77.1% exact match on 5,000 unseen parcels |
+| Gradual switch-over with rollback | Working, tested |
+| Website | Working locally |
 
-1. **Probe** the program and record what comes back.
-2. **Explain** the rules it finds in plain English.
-3. **Rebuild** them in Python.
-4. **Compare** both versions on thousands of inputs.
-5. **Switch over** gradually, rolling back if they disagree.
+No AI results are claimed until the agent has run.
 
-Testing can show that two programs differ. It cannot prove they are identical, so results are
-reported as "no differences found in N tests".
+## Unseen programs
 
-## The legacy program
+`make benchmark` generates programs with random rules that nobody wrote by hand.
 
-`legacy/parcel.cob` is a small parcel pricing program written for this project, with rules hidden in it.
-The agent must never see its source. Neither should you until the rulebook is written.
+| Program | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Baseline exact match | 74.7% | 74.8% | 62.6% | 67.6% | 64.9% |
+| Agent | not run | not run | not run | not run | not run |
 
-## Quick start
+## Run it
 
-See [docs/SETUP.md](docs/SETUP.md). In short, open the folder in the provided dev container, then:
+Needs Python 3.12 and GnuCOBOL, or open the folder in the included Dev Container.
 
 ```bash
-make test   # build the COBOL program and run the tests
-make probe  # probe the program and save observations
-make web    # start the website on http://localhost:8000
+pip install -r requirements.txt
+make test        # build, train the baseline, run the tests
+make web         # website on http://127.0.0.1:8000
 ```
 
-## Project layout
+## Run the AI agent
 
-| Path | Purpose |
+Copy `.env.example` to `.env`, fill in your provider, key and model, then:
+
+```bash
+make agent
+python3 -m shadowtwin.benchmark --agent   # optional, costs more
+```
+
+`make agent` writes `artifacts/rulebook.md`, `artifacts/twin.py` and `artifacts/result.json`.
+Read `twin.py`, commit all three, and the website switches from the baseline to the agent's twin.
+The website itself never needs the key.
+
+## Layout
+
+| Path | What it is |
 |---|---|
-| `legacy/` | The sealed COBOL program |
-| `shadowtwin/` | Python code: runner and prober now, the rest later |
-| `tests/` | Automated tests |
-| `web/` | FastAPI app and landing page |
-| `docs/` | Setup, design, plan and evaluation |
-| `.devcontainer/` | Ready-made development environment |
-| `Dockerfile` | Image used to deploy the website |
+| `legacy/parcel.cob` | The sealed program |
+| `shadowtwin/` | Runner, prober, agent, comparison, switch-over, benchmark |
+| `web/` | Website and API |
+| `tests/` | Tests |
 
-## Documentation
+## Limits
 
-- [Setup](docs/SETUP.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Plan](docs/PLAN.md)
-- [Evaluation](docs/EVALUATION.md)
+- Matching on tested inputs is not proof that two programs are identical.
+- The sealed program and the generated ones are small. Real legacy systems have files,
+  databases and state, which this does not handle.
+- The code check in `sandbox.py` is a guard rail for reviewed code, not protection against hostile code.
+
+More: [setup](docs/SETUP.md), [architecture](docs/ARCHITECTURE.md), [evaluation](docs/EVALUATION.md).

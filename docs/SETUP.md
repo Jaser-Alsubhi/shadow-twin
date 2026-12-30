@@ -22,9 +22,11 @@ All tests should pass.
 | `make build` | Compiles the COBOL program into `build/parcel` |
 | `make test` | Compiles, then runs the tests |
 | `make probe` | Probes the program and saves `data/observations.jsonl` |
-| `make web` | Compiles, then starts the website with auto-reload |
+| `make web` | Trains the baseline, then starts the website with auto-reload |
+| `make benchmark` | Scores the baseline on generated programs |
+| `make agent` | Runs the AI agent (needs a key, costs money) |
 
 ## Secrets
 
-Copy `.env.example` to `.env` when the agent needs a model. Put the API key only in `.env`,
+Copy `.env.example` to `.env` before running the agent. Put the API key only in `.env`,
 which Git ignores. Set a spending limit with the provider.

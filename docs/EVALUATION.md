@@ -1,21 +1,23 @@
 # Evaluation
 
-No results yet. Fill this in only with measured numbers.
+## Measured
 
-| Measure | Result |
-|---|---|
-| Inputs used for probing | |
-| Held-out inputs compared | |
-| Differences found | |
-| Hidden rules recovered, out of the total | |
-| Planted bugs caught, out of the total | |
-| Model cost per run | |
+Exact match means the same status and the same price to the halala.
 
-## Baseline
+| Target | Baseline | Agent |
+|---|---|---|
+| Sealed program, 5,000 parcels | 77.1% | not run |
+| Generated programs 1 to 5, 5,000 parcels each | 62.6% to 74.8% | not run |
 
-Compare against one model prompt with the same input and output examples and no probing loop.
+Reproduce with `make baseline` and `make benchmark`.
+
+## How the agent is scored
+
+It gets feedback from 3,000 parcels per round. The final score uses 10,000 other parcels
+that the model is never shown.
 
 ## Limits
 
-A score on one small program written for this project does not show that the method works on
-large real systems.
+Half of the test parcels sit on round numbers, so these scores are not the share of real traffic
+that would match. All programs here are small. A good score does not show that the method works
+on large real systems.
