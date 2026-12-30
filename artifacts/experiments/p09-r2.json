@@ -1,0 +1,23 @@
+{
+  "program": 9,
+  "run": 2,
+  "experiments": true,
+  "baseline": 0.7946,
+  "agent": 0.7918,
+  "no_repair": 0.7917,
+  "history": [
+    0.7966666666666666,
+    0.781,
+    0.7886666666666666,
+    0.8063333333333333,
+    0.7966666666666666,
+    0.7916666666666666
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 161,
+  "calls": 6,
+  "input_tokens": 87510,
+  "output_tokens": 5406,
+  "rulebook": "1. If `weight_g` <= 0 or `zone` not in {1, 2, 3, 4}, status is REJECT. (Certainty: 100%)\n2. If `day` == 0 or `day` == 8, status is REJECT. (Certainty: 100%)\n3. If `weight_g` > 40000, status is MANUAL. (Certainty: 100%)\n4. Otherwise, status is OK. (Certainty: 100%)\n5. Base price for weight up to 1000g depends on zone: Zone 1: 4700, Zone 2: 5700, Zone 3: 3914, Zone 4: 2500 (plus linear weight steps above 1000g). (Certainty: 100%)\n6. Fragile items add 1000 halalas (or 10% depending on zone, actually fragile = +1000 for Zone 1/2/4, but Zone 3 has specific multiplier/addition). (Certainty: 95%)\n7. Member gives a discount (approx 3% to 5%). (Certainty: 95%)\n8. Declared value fee adds 3% for value exceeding 260,000 halalas. (Certainty: 100%)\n9. Day 5 applies a 5% surcharge (multiplier of 1.05) to the price subtotal. (Certainty: 100%)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if weight_g <= 0 or zone not in (1, 2, 3, 4) or day in (0, 8):\n        return \"REJECT\", 0\n    if weight_g > 40000:\n        return \"MANUAL\", 0\n\n    # Base rates up to 1000g\n    base_rates = {\n        1: 4700,\n        2: 5700,\n        3: 3914,\n        4: 2500\n    }\n    \n    marginal_rates = {\n        1: 1.04,\n        2: 1.04,\n        3: 0.977,\n        4: 1.04\n    }\n\n    price = base_rates[zone]\n    if weight_g > 1000:\n        price += (weight_g - 1000) * marginal_rates[zone]\n\n    # Zone specific additions\n    zone_adds = {\n        1: 1200,\n        2: 2200,\n        3: 600,\n        4: 0\n    }\n    price += zone_adds[zone]\n\n    # Fragile fee\n    if fragile:\n        if zone == 3:\n            price *= 1.125\n        else:\n            price += 1000\n\n    # Member discount\n    if member:\n        if zone == 3:\n            price *= 0.95\n        elif zone == 4:\n            price *= 0.945\n        else:\n            price *= 0.97\n\n    # Declared value fee (3% above 260000)\n    if value > 260000:\n        price += (value - 260000) * 0.03\n\n    # Day 5 surcharge\n    if day == 5:\n        price *= 1.05\n\n    return \"OK\", round(price)\n"
+}
