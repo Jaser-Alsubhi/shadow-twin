@@ -1,0 +1,23 @@
+{
+  "program": 3,
+  "run": 1,
+  "experiments": false,
+  "baseline": 0.6258,
+  "agent": 0.6106,
+  "no_repair": 0.3893,
+  "history": [
+    0.3973333333333333,
+    0.409,
+    0.38766666666666666,
+    0.31533333333333335,
+    0.6193333333333333,
+    0.6016666666666667
+  ],
+  "model": "gemini-3.5-flash-lite, gemini-3.6-flash",
+  "seconds": 239,
+  "calls": 6,
+  "input_tokens": 118686,
+  "output_tokens": 41297,
+  "rulebook": "1. Parcels with zone < 1 or zone > 4 are categorized as REJECT and priced at 0 halalas. (Certainty: High)\n2. Parcels with day < 1 or day > 7 are categorized as REJECT and priced at 0 halalas. (Certainty: High)\n3. Parcels with weight_g strictly greater than 75,000 are categorized as MANUAL and priced at 0 halalas. (Certainty: High)\n4. Base price for valid parcels is calculated based on weight, declared value, and destination zone. (Certainty: High)\n5. If fragile is True, a surcharge multiplier is applied to the base price. (Certainty: High)\n6. If member is True, a discount multiplier is applied to the final price. (Certainty: High)\n7. Valid parcels return status OK with the calculated price rounded to the nearest integer halala. (Certainty: High)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    # Validation checks\n    if zone < 1 or zone > 4:\n        return \"REJECT\", 0\n    if day < 1 or day > 7:\n        return \"REJECT\", 0\n    if weight_g > 75000:\n        return \"MANUAL\", 0\n\n    # Pricing formula\n    zone_weight_mult = [0, 0.4, 0.8, 1.2, 1.6]\n    base = weight_g * zone_weight_mult[zone] + value * 0.025 + zone * 1000\n\n    if fragile:\n        base *= 1.15\n    if member:\n        base *= 0.88\n\n    return \"OK\", int(round(base))\n"
+}
