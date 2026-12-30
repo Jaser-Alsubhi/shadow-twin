@@ -1,0 +1,23 @@
+{
+  "program": 20,
+  "run": 1,
+  "experiments": true,
+  "baseline": 0.7478,
+  "agent": 0.7416,
+  "no_repair": 0.7416,
+  "history": [
+    0.744,
+    0.7463333333333333,
+    0.7313333333333333,
+    0.7376666666666667,
+    0.757,
+    0.7376666666666667
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 95,
+  "calls": 6,
+  "input_tokens": 86685,
+  "output_tokens": 5712,
+  "rulebook": "1. REJECTION RULE (Zone): If `zone` < 1 or `zone` > 4, status is REJECT, price is 0. (Sure: 100%)\n2. REJECTION RULE (Day): If `day` < 1 or `day` > 7, status is REJECT, price is 0. (Sure: 100%)\n3. REJECTION RULE (Weight): If `weight_g` <= 0, status is REJECT, price is 0. (Sure: 100%)\n4. MANUAL RULE (Weight): If `weight_g` > 50000, status is MANUAL, price is 0. (Sure: 100%)\n5. BASE RATE (Weight <= 1000g): For weight <= 1000g, base fee is 6500 for Zone 1, 6200 for Zone 2, 6900 for Zone 3, and 6800 for Zone 4 (wait, these are with fragile/zone offsets? No, base is 5400 for 1/4, 5100 for 2, 5700 for 3). Let's use base table: Zone 1: 5400, Zone 2: 5100, Zone 3: 5700, Zone 4: 5400. (Sure: 100%)\n6. INCREMENTAL WEIGHT RATE: For weight > 1000g, each gram adds approximately 1.0 halala for Zone 1 and 4, 0.9 for Zone 2, 1.1 for Zone 3. (Wait, let's look closer: scaling factor of weight or percentage). Actually, looking at the errors, weight cost scales slightly differently or has a tier, OR the percentages/discounts interact differently. Let's model exact weight cost as `base + weight_cost`. (Sure: 90%)\n7. FRAGILE SURCHARGE: If `fragile` is True, adds 1100 halalas. (Sure: 100%)\n8. MEMBER DISCOUNT: If `member` is True, applies 15% discount (`* 0.85`). (Sure: 100%)\n9. DECLARED VALUE FEE: Adds 1% (`0.01`) of declared value. (Sure: 100%)\n10. DAY SURCHARGE: Day 1 multiplies the subtotal (or components) by 1.15 and adds 200 halalas. (Sure: 100%)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if zone < 1 or zone > 4:\n        return (\"REJECT\", 0)\n    if day < 1 or day > 7:\n        return (\"REJECT\", 0)\n    if weight_g <= 0:\n        return (\"REJECT\", 0)\n    if weight_g > 50000:\n        return (\"MANUAL\", 0)\n\n    base_costs = {1: 5400, 2: 5100, 3: 5700, 4: 5400}\n    per_g_rates = {1: 1.0, 2: 0.9, 3: 1.1, 4: 1.0}\n\n    cost = base_costs[zone]\n    if weight_g > 1000:\n        cost += (weight_g - 1000) * per_g_rates[zone]\n\n    if fragile:\n        cost += 1100\n\n    if member:\n        cost *= 0.85\n\n    cost += value * 0.01\n\n    if day == 1:\n        cost *= 1.15\n        cost += 200\n\n    return (\"OK\", round(cost))\n"
+}
