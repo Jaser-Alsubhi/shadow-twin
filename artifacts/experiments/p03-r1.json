@@ -1,0 +1,20 @@
+{
+  "program": 3,
+  "run": 1,
+  "experiments": true,
+  "baseline": 0.6258,
+  "agent": 1.0,
+  "no_repair": 0.9914,
+  "history": [
+    0.995,
+    0.9366666666666666,
+    1.0
+  ],
+  "model": "gemini-3.5-flash-lite, gemini-3.6-flash, gemini-3.8-flash",
+  "seconds": 501,
+  "calls": 3,
+  "input_tokens": 39273,
+  "output_tokens": 57473,
+  "rulebook": "### Rulebook for Parcel Pricing\n\n1. **Input Validation (100% sure):** If `zone` is not in `{1, 2, 3, 4}`, `day` is not in `{1, 2, 3, 4, 5, 6, 7}`, or `weight_g <= 0`, return `(\"REJECT\", 0)`.\n2. **Weight Limit Check (100% sure):** If `weight_g > 75000`, return `(\"MANUAL\", 0)`.\n3. **Base Zone Pricing (100% sure):** Initial base shipping fees by zone are:\n   - Zone 1: 2300 halalas\n   - Zone 2: 4500 halalas\n   - Zone 3: 4200 halalas\n   - Zone 4: 1600 halalas\n4. **Overweight Surcharge (100% sure):** If `weight_g > 4000`, an additional overweight fee of `floor((weight_g - 1) * 0.18)` halalas is added to the base zone fee, yielding the total `weight_cost`.\n5. **Fragile Handling Fee (100% sure):** If `fragile` is `True`, add a flat handling fee of 1150 halalas.\n6. **Insurance Fee (100% sure):** If declared `value > 210000` halalas, add an insurance fee of `floor(value * 0.03)` halalas.\n7. **Weekend Surcharge (100% sure):** If `day == 7` (Sunday), a weekend surcharge of `floor(weight_cost * 0.18)` halalas is added to the subtotal before any membership discount.\n8. **Member Discount (100% sure):** If `member` is `True`, apply a 20% discount to the total bill (subtotal including weight, fragile, insurance, and weekend surcharge) by calculating `floor(subtotal * 0.8)`.\n9. **Final Output (100% sure):** Return `(\"OK\", final_price)`.\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if zone not in (1, 2, 3, 4) or day not in range(1, 8) or weight_g <= 0:\n        return (\"REJECT\", 0)\n    \n    if weight_g > 75000:\n        return (\"MANUAL\", 0)\n    \n    zone_base = {1: 2300, 2: 4500, 3: 4200, 4: 1600}\n    weight_cost = zone_base[zone]\n    \n    if weight_g > 4000:\n        weight_cost += math.floor((weight_g - 1) * 0.18)\n    \n    fragile_fee = 1150 if fragile else 0\n    insurance_fee = math.floor(value * 0.03) if value > 210000 else 0\n    \n    subtotal = weight_cost + fragile_fee + insurance_fee\n    \n    if day == 7:\n        weekend_surcharge = math.floor(weight_cost * 0.18)\n        subtotal += weekend_surcharge\n        \n    if member:\n        subtotal = math.floor(subtotal * 0.8)\n        \n    return (\"OK\", subtotal)\n"
+}

@@ -6,5 +6,9 @@
   {
     "program": 2,
     "agent": 1.0
+  },
+  {
+    "program": 3,
+    "agent": 1.0
   }
 ]
