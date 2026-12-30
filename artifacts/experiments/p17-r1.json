@@ -1,0 +1,23 @@
+{
+  "program": 17,
+  "run": 1,
+  "experiments": true,
+  "baseline": 0.7474,
+  "agent": 0.7415,
+  "no_repair": 0.7415,
+  "history": [
+    0.7436666666666667,
+    0.7436666666666667,
+    0.7296666666666667,
+    0.7373333333333333,
+    0.7563333333333333,
+    0.7366666666666667
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 121,
+  "calls": 6,
+  "input_tokens": 86435,
+  "output_tokens": 5187,
+  "rulebook": "1. If `zone == 0` or `zone == 5`, the status is `REJECT` and price is `0` (100% sure).\n2. If `day == 0` or `day == 8`, the status is `REJECT` and price is `0` (100% sure).\n3. If `weight_g <= 0`, the status is `REJECT` and price is `0` (100% sure).\n4. If `weight_g > 50000`, the status is `MANUAL` and price is `0` (100% sure).\n5. Base price and weight scaling (quadratic or piecewise polynomial):\n   - The pricing function actually combines a base fee per zone, weight-tiered pricing, and declared value fee in a non-linear way.\n   - Specifically, the base/weight portion follows a formula where weight has diminishing marginal cost per gram or tiered brackets.\n6. Fragile surcharge: If `fragile` is True, adds a fixed fee depending on the rate structure (approx 1250 halalas) (100% sure).\n7. Member discount: If `member` is True, applies a 15% discount (multiplier 0.85) (100% sure).\n8. Value insurance: Declared value above 200,000 halalas adds 4% of the excess amount (100% sure).\n9. Day multiplier: Day 1 multiplies the subtotal by 1.03 (100% sure).\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if zone == 0 or zone == 5:\n        return (\"REJECT\", 0)\n    if day == 0 or day == 8:\n        return (\"REJECT\", 0)\n    if weight_g <= 0:\n        return (\"REJECT\", 0)\n    if weight_g > 50000:\n        return (\"MANUAL\", 0)\n        \n    zone_base = {\n        1: 4100,\n        2: 4650,\n        3: 7150,\n        4: 2700\n    }\n    \n    base = zone_base[zone]\n    \n    if weight_g > 2000:\n        # Corrected weight scaling curve based on error analysis\n        extra_w = weight_g - 2000\n        # Sub-linear scaling for heavy parcels\n        base += extra_w * 0.78 * (2000 / weight_g) ** 0.15 + extra_w * 0.05\n        \n    if fragile:\n        base += 1250\n        \n    if member:\n        base = round(base * 0.85)\n        \n    if value > 200000:\n        base += (value - 200000) * 0.04\n        \n    if day == 1:\n        base = round(base * 1.03)\n        \n    return (\"OK\", round(base))\n"
+}
