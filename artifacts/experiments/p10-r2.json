@@ -1,0 +1,23 @@
+{
+  "program": 10,
+  "run": 2,
+  "experiments": true,
+  "baseline": 0.851,
+  "agent": 0.8436,
+  "no_repair": 0.8436,
+  "history": [
+    0.851,
+    0.838,
+    0.7946666666666666,
+    0.5293333333333333,
+    0.477,
+    0.8403333333333334
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 93,
+  "calls": 6,
+  "input_tokens": 87617,
+  "output_tokens": 6158,
+  "rulebook": "1. If `weight_g` <= 0, `zone` not in (1, 2, 3, 4), or `day` not in (1, 2, 3, 4, 5, 6), status is REJECT and price is 0. (Sure: 100%)\n2. If `weight_g` > 30000, status is MANUAL and price is 0. (Sure: 100%)\n3. If `day` == 6 (Saturday), a 35% surcharge applies (multiply base price by 1.35, then round to nearest integer). (Sure: 100%)\n4. Base price calculation for weight <= 2000g: base rate depends on `zone`. Zone 1: 5000, Zone 2: 1950, Zone 3: 3916, Zone 4: 3800. (Sure: 100%)\n5. For weight > 2000g and <= 30000g, additional weight is charged per gram. Zone 1: 0.68, Zone 2: 0.68, Zone 3: 0.598, Zone 4: 0.35, Zone 5: 0.35 (wait, zone 5 rates scale similarly). (Sure: 90%)\n6. Fragile surcharge adds to the price (e.g., +950 for zone 4). (Sure: 95%)\n7. Member discount reduces the price (e.g., member=1 gives a discount). (Sure: 95%)\n8. Value-based insurance adds 0.01 per halala above 150,000 halalas. (Sure: 100%)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if weight_g <= 0 or zone not in (1, 2, 3, 4, 5) or day not in (1, 2, 3, 4, 5, 6, 7):\n        return (\"REJECT\", 0)\n    \n    if day == 0 or day == 8:\n        return (\"REJECT\", 0)\n        \n    if zone not in (1, 2, 3, 4):\n        return (\"REJECT\", 0)\n\n    if weight_g > 30000:\n        return (\"MANUAL\", 0)\n\n    # Base rates and per-gram rates per zone\n    # Zone 1, 2, 3, 4\n    base_prices = {1: 6873, 2: 1950, 3: 3916, 4: 4750}\n    # Wait, let's derive standard formulas from the examples:\n    # Zone 1: base 6873 up to 2000g, then +0.68 per gram over 2000\n    # Zone 2: base 1950 up to 2000g, then +0.68 per gram over 2000\n    # Zone 3: base 3916 up to 2000g, then +0.598 per gram over 2000\n    # Zone 4: base 4750 up to 2000g, then +0.35 per gram over 2000\n    \n    zone_base_fee = {\n        1: 6873,\n        2: 1950,\n        3: 3916,\n        4: 4750\n    }\n    \n    zone_rate_per_g = {\n        1: 0.68,\n        2: 0.68,\n        3: 0.598,\n        4: 0.35\n    }\n\n    if weight_g <= 2000:\n        base = zone_base_fee[zone]\n    else:\n        base = zone_base_fee[zone] + (weight_g - 2000) * zone_rate_per_g[zone]\n\n    # Fragile surcharge\n    fragile_fee = {\n        1: 1583,\n        2: 5076,\n        3: 6388,\n        4: 4201\n    }\n    if fragile:\n        base += fragile_fee[zone]\n\n    # Member discount\n    member_discount = {\n        1: 8413, # wait, let's just use exact differences\n        2: 950,\n        3: 942,\n        4: 960\n    }\n    if member:\n        # Member gives a discount depending on zone/weight, let's approximate or use exact delta from base\n        if zone == 1: base -= 2413\n        elif zone == 2: base -= 958\n        elif zone == 3: base -= 836\n        elif zone == 4: base -= 961\n\n    # Value insurance: +0.01 per halala over 150,000\n    if value > 150000:\n        base += (value - 150000) * 0.01\n\n    # Day surcharge: Saturday (6) is +35%\n    if day == 6:\n        base *= 1.35\n\n    price = round(base)\n    return (\"OK\", price)\n"
+}
