@@ -41,6 +41,20 @@ def text_of(provider: str, data: dict) -> str:
 
 
 used: set[str] = set()
+usage = {"calls": 0, "input_tokens": 0, "output_tokens": 0}
+
+
+def count(provider: str, data: dict) -> None:
+    usage["calls"] += 1
+    if provider == "gemini":
+        meta = data.get("usageMetadata", {})
+        usage["input_tokens"] += meta.get("promptTokenCount", 0)
+        output = meta.get("candidatesTokenCount", 0) + meta.get("thoughtsTokenCount", 0)
+    else:
+        meta = data.get("usage", {})
+        usage["input_tokens"] += meta.get("input_tokens", meta.get("prompt_tokens", 0))
+        output = meta.get("output_tokens", meta.get("completion_tokens", 0))
+    usage["output_tokens"] += output
 
 
 def complete(prompt: str) -> str:
@@ -61,6 +75,7 @@ def complete(prompt: str) -> str:
                 continue
             if reply.status_code == 200:
                 used.add(model)
+                count(provider, reply.json())
                 return text_of(provider, reply.json())
             print(f"{model} returned {reply.status_code}: {reply.text[:200]}")
             if reply.status_code not in (404, 429, 500, 503):
