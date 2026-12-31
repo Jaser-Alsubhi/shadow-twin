@@ -1,0 +1,23 @@
+{
+  "program": 19,
+  "run": 3,
+  "experiments": true,
+  "baseline": 0.6492,
+  "agent": 1.0,
+  "no_repair": 0.6374,
+  "history": [
+    0.631,
+    0.64,
+    0.649,
+    0.633,
+    0.641,
+    1.0
+  ],
+  "model": "gemini-3.5-flash-lite, gemini-3.6-flash",
+  "seconds": 770,
+  "calls": 6,
+  "input_tokens": 87146,
+  "output_tokens": 47965,
+  "rulebook": "1. If `zone` is not in {1, 2, 3, 4}, or `day` is not in {1, 2, 3, 4, 5, 6, 7}, or `weight_g` <= 0, return status REJECT and price 0. (100% sure)\n2. If `weight_g` > 70000, return status MANUAL and price 0. (100% sure)\n3. Base price is determined by zone: Zone 1 is 5100 halalas, Zone 2 is 1000 halalas, Zone 3 is 5800 halalas, Zone 4 is 4100 halalas. (100% sure)\n4. If `weight_g` > 2000, an overweight surcharge is added equal to 2400 halalas plus 1.2 halalas per gram exceeding 2001 grams (truncated to integer). (100% sure)\n5. If `value` > 140000 halalas, an insurance fee is added equal to 4200 halalas plus 3% of the value exceeding 140000 halalas (truncated to integer). (100% sure)\n6. If `member` is True, a 4% discount (0.96 multiplier) is applied to the sum of the weight price and insurance fee (truncated to integer). (100% sure)\n7. If `fragile` is True, a 750 halalas surcharge is added after member discount calculation. (100% sure)\n8. If `day` is 3, a peak day multiplier of 1.21 (21% surge) is applied to the running total (truncated to integer). (100% sure)\n9. Otherwise, return status OK and the calculated price in halalas. (100% sure)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if zone not in (1, 2, 3, 4) or day not in (1, 2, 3, 4, 5, 6, 7) or weight_g <= 0:\n        return (\"REJECT\", 0)\n    if weight_g > 70000:\n        return (\"MANUAL\", 0)\n\n    # Base price by zone\n    if zone == 1:\n        base_weight = 5100\n    elif zone == 2:\n        base_weight = 1000\n    elif zone == 3:\n        base_weight = 5800\n    else:  # zone == 4\n        base_weight = 4100\n\n    # Overweight charge\n    if weight_g > 2000:\n        base_weight += 2400 + int((weight_g - 2001) * 1.2)\n\n    # Value insurance fee\n    insurance = 0\n    if value > 140000:\n        insurance = 4200 + int((value - 140000) * 0.03)\n\n    # Discountable total (weight cost + insurance)\n    discountable = base_weight + insurance\n\n    # Member discount (4%)\n    if member:\n        cost = int(discountable * 0.96)\n    else:\n        cost = discountable\n\n    # Fragile surcharge\n    if fragile:\n        cost += 750\n\n    # Day peak multiplier (Day 3)\n    if day == 3:\n        cost = int(cost * 1.21)\n\n    return (\"OK\", cost)\n"
+}
