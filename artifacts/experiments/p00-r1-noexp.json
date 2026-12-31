@@ -1,0 +1,23 @@
+{
+  "program": 0,
+  "run": 1,
+  "experiments": false,
+  "baseline": 0.7706,
+  "agent": 0.7578,
+  "no_repair": 0.7556,
+  "history": [
+    0.7556666666666667,
+    0.756,
+    0.7466666666666667,
+    0.7596666666666667,
+    0.7666666666666667,
+    0.755
+  ],
+  "model": "gemini-3.6-flash, gemini-3.8-flash",
+  "seconds": 1777,
+  "calls": 6,
+  "input_tokens": 118424,
+  "output_tokens": 230015,
+  "rulebook": "1. Parcels with zone equal to 4, marked fragile, and weight exceeding 20,000 g (20 kg) require manual handling, returning status \"MANUAL\" and price 0. (Confidence: High)\n2. Parcels are rejected (status \"REJECT\", price 0) if zone is not between 1 and 4 inclusive, day is not between 1 and 7 inclusive, or weight is less than or equal to 0 g or greater than 70,000 g (70 kg). (Confidence: High)\n3. Base shipping fee depends on zone: Zone 1 is 1500 halalas, Zone 2 is 2000 halalas, Zone 3 is 2500 halalas, and Zone 4 is 3000 halalas (1000 + 500 * zone). (Confidence: High)\n4. Weight shipping fee is calculated per kilogram based on zone rate: Zone 1 is 200 halalas/kg, Zone 2 is 250 halalas/kg, Zone 3 is 300 halalas/kg, and Zone 4 is 350 halalas/kg (150 + 50 * zone). (Confidence: High)\n5. Parcels exceeding 25,000 g (25 kg) incur a heavy parcel surcharge of 25% of the zone weight rate on the excess weight above 25 kg. (Confidence: High)\n6. Fragile items incur a 15% surcharge on the combined base and weight shipping fee. (Confidence: High)\n7. Declared value fee is 1.5% of the declared value in halalas, rounded up to the nearest multiple of 25 halalas. (Confidence: High)\n8. Registered members receive a 10% discount on the total price, and the final price for members is capped at a maximum of 45,000 halalas. (Confidence: High)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    # Rule 1: Manual handling check\n    if zone == 4 and fragile and weight_g > 20000:\n        return (\"MANUAL\", 0)\n    \n    # Rule 2: Validation check\n    if zone not in (1, 2, 3, 4) or day not in range(1, 8) or weight_g <= 0 or weight_g > 70000:\n        return (\"REJECT\", 0)\n    \n    # Rule 3 & 4: Base fee and weight rate by zone\n    base_fee = 1000 + 500 * zone\n    weight_rate = 150 + 50 * zone\n    \n    # Weight shipping fee\n    shipping_fee = base_fee + (weight_g / 1000.0) * weight_rate\n    \n    # Rule 5: Heavy parcel surcharge for weight > 25 kg\n    if weight_g > 25000:\n        excess_kg = (weight_g - 25000) / 1000.0\n        shipping_fee += excess_kg * (weight_rate * 0.25)\n    \n    # Rule 6: Fragile surcharge (15% on shipping fee)\n    if fragile:\n        shipping_fee *= 1.15\n        \n    # Rule 7: Declared value fee (1.5% rounded up to nearest 25 halalas)\n    val_fee = 0\n    if value > 0:\n        val_fee = math.ceil((value * 0.015) / 25.0) * 25\n        \n    total_price = shipping_fee + val_fee\n    \n    # Rule 8: Member discount (10%) and price cap (45000)\n    if member:\n        total_price = min(45000, int(total_price * 0.9 + 0.5))\n    else:\n        total_price = int(total_price + 0.5)\n        \n    return (\"OK\", int(total_price))\n"
+}
