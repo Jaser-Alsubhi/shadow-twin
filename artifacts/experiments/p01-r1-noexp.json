@@ -1,0 +1,23 @@
+{
+  "program": 1,
+  "run": 1,
+  "experiments": false,
+  "baseline": 0.7474,
+  "agent": 0.9989,
+  "no_repair": 0.8613,
+  "history": [
+    0.8606666666666667,
+    0.946,
+    0.948,
+    0.9993333333333333,
+    0.9993333333333333,
+    0.9996666666666667
+  ],
+  "model": "gemini-3.6-flash, gemini-3.8-flash",
+  "seconds": 1362,
+  "calls": 6,
+  "input_tokens": 112703,
+  "output_tokens": 167204,
+  "rulebook": "1. If `zone` is not in {1, 2, 3, 4}, or `day` is not in {1, 2, 3, 4, 5, 6, 7}, or `weight_g` <= 0, the parcel is rejected with status \"REJECT\" and price 0 (certainty: 100%).\n2. If `weight_g` is strictly greater than 50,000 g, the parcel requires manual inspection with status \"MANUAL\" and price 0 (certainty: 100%).\n3. Base price depends on the zone: Zone 1 is 1,600 halalas, Zone 2 is 4,400 halalas, Zone 3 is 5,900 halalas, and Zone 4 is 5,600 halalas (certainty: 100%).\n4. If `weight_g` is less than or equal to 1,000 g, the weight fee is 0 halalas; if `weight_g` exceeds 1,000 g, the weight fee is `math.floor((weight_g - 1) * 1.44)` halalas (certainty: 100%).\n5. On day 4 (Thursday), a 23% surcharge is added to the combined base price and weight fee: `math.floor((base + weight_fee) * 0.23)` (certainty: 100%).\n6. If declared `value` is strictly greater than 275,000 halalas, a value fee of 1% is charged, calculated as integer division `value // 100`; otherwise, it is 0 (certainty: 100%).\n7. The subtotal is the sum of the (possibly surcharged) base and weight fees plus the value fee (certainty: 100%).\n8. If `member` is True, a 6% discount is applied to the subtotal, yielding `math.floor(subtotal * 0.94)` (certainty: 100%).\n9. If `fragile` is True, a flat fragile handling fee of 1,400 halalas is added at the end (certainty: 100%).\n10. The resulting integer price is returned with status \"OK\" (certainty: 100%).\n",
+  "code": "import math\n\n\ndef price_parcel(\n    weight_g: int, zone: int, fragile: bool, member: bool, value: int, day: int\n):\n    # Rule 1: Validation of zone, day, and positive weight\n    if zone not in (1, 2, 3, 4) or day not in (1, 2, 3, 4, 5, 6, 7) or weight_g <= 0:\n        return \"REJECT\", 0\n\n    # Rule 2: Weight limit for automatic processing\n    if weight_g > 50000:\n        return \"MANUAL\", 0\n\n    # Rule 3: Base price by zone\n    zone_bases = {\n        1: 1600,\n        2: 4400,\n        3: 5900,\n        4: 5600,\n    }\n    base = zone_bases[zone]\n\n    # Rule 4: Weight fee (free up to 1000g, floor((weight - 1) * 1.44) otherwise)\n    if weight_g > 1000:\n        weight_fee = math.floor((weight_g - 1) * 1.44)\n    else:\n        weight_fee = 0\n\n    # Rule 5: Day 4 surcharge (23%) on base and weight fee\n    base_and_weight = base + weight_fee\n    if day == 4:\n        base_and_weight += math.floor(base_and_weight * 0.23)\n\n    # Rule 6: Declared value fee (1% for value > 275,000 halalas)\n    value_fee = (value // 100) if value > 275000 else 0\n\n    # Rule 7 & 8: Subtotal and Member discount (6%)\n    subtotal = base_and_weight + value_fee\n    if member:\n        subtotal = math.floor(subtotal * 0.94)\n\n    # Rule 9: Fragile handling fee\n    if fragile:\n        subtotal += 1400\n\n    return \"OK\", int(subtotal)\n"
+}
