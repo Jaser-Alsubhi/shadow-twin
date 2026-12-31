@@ -1,0 +1,23 @@
+{
+  "program": 9,
+  "run": 4,
+  "experiments": true,
+  "baseline": 0.7946,
+  "agent": 0.7928,
+  "no_repair": 0.7928,
+  "history": [
+    0.7883333333333333,
+    0.8063333333333333,
+    0.7966666666666666,
+    0.7916666666666666,
+    0.782,
+    0.7973333333333333
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 106,
+  "calls": 6,
+  "input_tokens": 85639,
+  "output_tokens": 5299,
+  "rulebook": "1. Parcels with `zone == 0` or `zone == 5` are rejected with price 0. (Certainty: 100%)\n2. Parcels with `day == 0` or `day == 8` are rejected with price 0. (Certainty: 100%)\n3. Parcels with `weight_g <= 0` are rejected with price 0. (Certainty: 100%)\n4. Parcels with `weight_g > 40000` return status `MANUAL` with price 0. (Certainty: 100%)\n5. All other parcels return status `OK`. (Certainty: 100%)\n6. Base pricing for weight up to 1000g depends on the zone: Zone 1 base is 3500, Zone 2 is 4440, Zone 3 is 2930, Zone 4 is 2370. (Certainty: 100%)\n7. Weight above 1000g adds a marginal cost per gram (approximately 0.977 halalas/g). (Certainty: 100%)\n8. Fragile parcels add 1000 halalas, and member parcels receive a 1000 halalas discount. (Certainty: 100%)\n9. Day 5 (Thursday) applies a multiplier of approximately 1.045 to the cost before value surcharges. (Certainty: 95%)\n10. Declared value above 260,000 halalas adds a 3% surcharge on the excess amount (`value - 260000`), plus a base value surcharge tier. (Certainty: 100%)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if zone == 0 or zone == 5:\n        return (\"REJECT\", 0)\n    if day == 0 or day == 8:\n        return (\"REJECT\", 0)\n    if weight_g <= 0:\n        return (\"REJECT\", 0)\n    if weight_g > 40000:\n        return (\"MANUAL\", 0)\n\n    zone_base = {1: 3500, 2: 4440, 3: 2930, 4: 2370}\n    base = zone_base.get(zone, 3000)\n    \n    if weight_g <= 1000:\n        w_cost = base\n    else:\n        w_cost = base + (weight_g - 1000) * 0.97737\n        \n    if fragile:\n        w_cost += 1000\n        \n    if member:\n        w_cost -= 1000\n        \n    if day == 5:\n        w_cost *= 1.045\n    \n    v_cost = 0\n    if value > 260000:\n        v_cost = (value - 260000) * 0.03 + 7332\n        \n    total = int(round(w_cost + v_cost))\n    \n    return (\"OK\", total)\n"
+}
