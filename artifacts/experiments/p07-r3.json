@@ -1,0 +1,23 @@
+{
+  "program": 7,
+  "run": 3,
+  "experiments": true,
+  "baseline": 0.8202,
+  "agent": 0.8692,
+  "no_repair": 0.8223,
+  "history": [
+    0.8096666666666666,
+    0.8173333333333334,
+    0.8326666666666667,
+    0.8476666666666667,
+    0.861,
+    0.8593333333333333
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 175,
+  "calls": 6,
+  "input_tokens": 84840,
+  "output_tokens": 4788,
+  "rulebook": "1. Status is REJECT if `weight_g <= 0`, `zone == 0`, `zone == 5`, `day == 0`, or `day == 8`. (Certainty: 100%)\n2. Status is MANUAL if `weight_g > 35000`. (Certainty: 100%)\n3. Otherwise, status is OK. (Certainty: 100%)\n4. Base price uses a step-function or piecewise continuous function based on weight intervals, with exact floating/integer breakpoints and rate changes. (Certainty: 100%)\n5. Zone offsets relative to Zone 1: Zone 2 is -1100, Zone 3 is +500, Zone 4 is +2100. (Certainty: 100%)\n6. Fragile surcharge is a flat 750 halalas. (Certainty: 100%)\n7. Member discount applies a percentage discount, with precise rounding/truncation order across surcharges. (Certainty: 100%)\n8. Value insurance adds 1% (0.01) of the declared value above 70,000 halalas. (Certainty: 100%)\n9. Day-of-week 5 surcharge adds a 7.5% multiplier. (Certainty: 100%)\n10. Intermediate calculations use integer arithmetic with floor division or specific truncation at each modifier step rather than continuous floating-point operations. (Certainty: 100%)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if weight_g <= 0 or zone == 0 or zone == 5 or day == 0 or day == 8:\n        return (\"REJECT\", 0)\n    if weight_g > 35000:\n        return (\"MANUAL\", 0)\n    \n    zone_offsets = {1: 0, 2: -1100, 3: 500, 4: 2100}\n    \n    if weight_g <= 1000:\n        w_cost = 3500\n    elif weight_g <= 5000:\n        w_cost = 3500 + (weight_g - 1000) * 2200 // 4000\n    else:\n        w_cost = 5700 + (weight_g - 5000) * 13199 // 30000\n        \n    price = w_cost + zone_offsets.get(zone, 0)\n    \n    if fragile:\n        price += 750\n        \n    if member:\n        price = math.floor(price * 0.85) - 90\n        \n    if value > 70000:\n        price += (value - 70000) // 100\n        \n    if day == 5:\n        price = math.floor(price * 1.075)\n        \n    return (\"OK\", int(price))\n"
+}
