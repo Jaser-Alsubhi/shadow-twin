@@ -33,20 +33,20 @@ def check(source: str) -> None:
             raise UnsafeCode(f"attribute not allowed: {node.attr}")
 
 
-def load(source: str):
-    """Return the function price_parcel defined by source."""
+def load(source: str, name: str = "price_parcel"):
+    """Return the function called name defined by source."""
     check(source)
     import builtins
 
-    def only_math(name, *args, **kwargs):
-        if name not in ALLOWED_IMPORTS:
-            raise UnsafeCode(f"import not allowed: {name}")
+    def only_math(module, *args, **kwargs):
+        if module not in ALLOWED_IMPORTS:
+            raise UnsafeCode(f"import not allowed: {module}")
         return math
 
-    safe = {name: getattr(builtins, name) for name in SAFE}
+    safe = {n: getattr(builtins, n) for n in SAFE}
     safe["__import__"] = only_math
     space = {"__builtins__": safe}
     exec(compile(source, "<twin>", "exec"), space)
-    if not callable(space.get("price_parcel")):
-        raise UnsafeCode("code must define price_parcel")
-    return space["price_parcel"]
+    if not callable(space.get(name)):
+        raise UnsafeCode(f"code must define {name}")
+    return space[name]
