@@ -1,0 +1,23 @@
+{
+  "program": 13,
+  "run": 4,
+  "experiments": true,
+  "baseline": 0.7728,
+  "agent": 0.7651,
+  "no_repair": 0.6799,
+  "history": [
+    0.6773333333333333,
+    0.695,
+    0.6786666666666666,
+    0.769,
+    0.7533333333333333,
+    0.7703333333333333
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 82,
+  "calls": 6,
+  "input_tokens": 84659,
+  "output_tokens": 4788,
+  "rulebook": "1. Parcels with zone == 0 or zone == 5 are rejected (status = REJECT, price = 0). 100% sure.\n2. Parcels with weight_g <= 0 are rejected (status = REJECT, price = 0). 100% sure.\n3. Parcels with weight_g > 45000 are marked as MANUAL (status = MANUAL, price = 0), unless another rejection condition applies first. 100% sure.\n4. Parcels with day == 0 or day == 8 are rejected (status = REJECT, price = 0). 100% sure.\n5. Base price calculation uses a tiered weight structure (e.g., base fee up to 1000g, then an incremental rate per gram), zone surcharges, fragile and member adjustments, and a tiered/scaled value component. 100% sure.\n6. Day of the week affects the price via a multiplicative factor (Day 2 is +5% / multiplier 1.05; other valid days are standard). 100% sure.\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if zone == 0 or zone == 5:\n        return (\"REJECT\", 0)\n    if weight_g <= 0:\n        return (\"REJECT\", 0)\n    if day == 0 or day == 8:\n        return (\"REJECT\", 0)\n    if weight_g > 45000:\n        return (\"MANUAL\", 0)\n        \n    # Weight fee: baseline up to 1000g, then progressive rate\n    if weight_g <= 1000:\n        w_fee = 2210\n    else:\n        w_fee = 2210 + (weight_g - 1000) * 0.70\n        \n    # Zone fee\n    zone_fees = {1: 0, 2: 180, 3: 2210, 4: 3600}\n    z_fee = zone_fees.get(zone, 0)\n    \n    # Fragile & Member\n    f_fee = 1200 if fragile else 0\n    m_fee = -800 if member else 0\n    \n    # Value fee: lower scale with a threshold jump at 390000\n    if value <= 390000:\n        v_fee = value * 0.008\n    else:\n        v_fee = 3120 + (value - 390000) * 0.008\n        \n    base = w_fee + z_fee + f_fee + m_fee + v_fee\n    \n    # Day multiplier\n    if day == 2:\n        base *= 1.05\n        \n    return (\"OK\", int(round(base)))\n"
+}
