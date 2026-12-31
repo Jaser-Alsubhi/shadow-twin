@@ -28,3 +28,11 @@ def rollout(legacy, twin, parcels, max_error_rate: float = 0.001, seed: int = 0)
         if not passed:
             return {"outcome": "rolled_back", "stages": stages}
     return {"outcome": "switched_over", "stages": stages}
+
+
+def audit(result: dict) -> list[str]:
+    """One line for every decision the switch-over took, in order."""
+    lines = [f"stage {s['share']:.0%}: {s['requests']} requests checked, "
+             f"{s['mismatches']} wrong, {'continue' if s['passed'] else 'stop'}"
+             for s in result["stages"]]
+    return [*lines, "decision: " + result["outcome"].replace("_", " ")]
