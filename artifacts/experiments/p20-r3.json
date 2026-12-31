@@ -1,0 +1,19 @@
+{
+  "program": 20,
+  "run": 3,
+  "experiments": true,
+  "baseline": 0.7478,
+  "agent": 1.0,
+  "no_repair": 0.9968,
+  "history": [
+    0.995,
+    1.0
+  ],
+  "model": "gemini-3.6-flash, gemini-3.8-flash",
+  "seconds": 358,
+  "calls": 2,
+  "input_tokens": 24246,
+  "output_tokens": 22222,
+  "rulebook": "1. Validation Check: If `zone` is not in {1, 2, 3, 4}, `day` is not in {1, 2, 3, 4, 5, 6, 7}, or `weight_g` <= 0, return status \"REJECT\" and price 0 (100% confidence).\n2. Manual Handling Check: If valid but `weight_g` > 50000, return status \"MANUAL\" and price 0 (100% confidence).\n3. Base Zone Rate: For status \"OK\", initialize the running price with the base zone rate: Zone 1 = 5400, Zone 2 = 5100, Zone 3 = 5800, Zone 4 = 5700 halalas (100% confidence).\n4. Weight Surcharge: If `weight_g` > 1000, add `weight_g - 1` halalas to the running price (100% confidence).\n5. Day Surcharge: If `day` == 1, apply a 16% surcharge using integer arithmetic: `price = (price * 116) // 100` (100% confidence).\n6. Member Discount: If `member` is True, apply a 15% discount using integer arithmetic: `price = (price * 85) // 100` (100% confidence).\n7. Fragile Surcharge: If `fragile` is True, add a flat handling fee of 1100 halalas to the running price (100% confidence).\n8. Value Surcharge: If `value` > 310000 halalas, add `value // 100` halalas to the running price (100% confidence).\n",
+  "code": "import math\n\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if zone not in (1, 2, 3, 4) or day not in (1, 2, 3, 4, 5, 6, 7) or weight_g <= 0:\n        return (\"REJECT\", 0)\n\n    if weight_g > 50000:\n        return (\"MANUAL\", 0)\n\n    base_rates = {1: 5400, 2: 5100, 3: 5800, 4: 5700}\n    price = base_rates[zone]\n\n    if weight_g > 1000:\n        price += weight_g - 1\n\n    if day == 1:\n        price = (price * 116) // 100\n\n    if member:\n        price = (price * 85) // 100\n\n    if fragile:\n        price += 1100\n\n    if value > 310000:\n        price += value // 100\n\n    return (\"OK\", price)\n"
+}
