@@ -1,0 +1,23 @@
+{
+  "program": 2,
+  "run": 3,
+  "experiments": true,
+  "baseline": 0.7484,
+  "agent": 0.6737,
+  "no_repair": 0.6737,
+  "history": [
+    0.657,
+    0.663,
+    0.6803333333333333,
+    0.657,
+    0.492,
+    0.656
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 104,
+  "calls": 6,
+  "input_tokens": 88334,
+  "output_tokens": 8478,
+  "rulebook": "1. Reject Rule (Zone): If `zone` is 0 or greater than 4, status is `REJECT` and price is 0. (Certain)\n2. Reject Rule (Weight): If `weight_g` <= 0, status is `REJECT` and price is 0. (Certain)\n3. Manual Rule (Weight): If `weight_g` > 50000, status is `MANUAL` and price is 0. (Certain)\n4. Reject Rule (Day): If `day` is 0 or greater than 7, status is `REJECT` and price is 0. (Certain)\n5. Weight tiers & base price: Rates vary by weight segments (0-1000g, 1001-3000g, 3001-50000g) with specific linear slopes per zone. (Certain)\n6. Zone Pricing: Zones 1 through 4 have distinct base pricing formulas. (Certain)\n7. Fragile Surcharge: Fragile items incur a proportional or fixed addition depending on zone and weight. (High)\n8. Member Discount: Members receive a percentage discount. (High)\n9. Value Surcharge: Declared values above 150,000 halalas add a fixed increment per block. (Certain)\n10. Day Surcharge: Day 5 (Thursday) applies a percentage surcharge. (Certain)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if zone <= 0 or zone > 4:\n        return (\"REJECT\", 0)\n    if weight_g <= 0:\n        return (\"REJECT\", 0)\n    if weight_g > 50000:\n        return (\"MANUAL\", 0)\n    if day <= 0 or day > 7:\n        return (\"REJECT\", 0)\n        \n    # Precise base pricing per zone based on weight brackets\n    if zone == 1:\n        if weight_g <= 1000:\n            base = 1100\n        elif weight_g <= 3000:\n            base = 1100 + (weight_g - 1000) * 1.08\n        else:\n            base = 3260 + (weight_g - 3000) * 0.7417999\n    elif zone == 2:\n        if weight_g <= 1000:\n            base = 1300\n        elif weight_g <= 3000:\n            base = 1300 + (weight_g - 1000) * 1.234\n        else:\n            base = 3768 + (weight_g - 3000) * 0.7802\n    elif zone == 3:\n        if weight_g <= 1000:\n            base = 1300\n        elif weight_g <= 3000:\n            base = 1300 + (weight_g - 1000) * 1.234\n        else:\n            base = 3768 + (weight_g - 3000) * 0.7802\n    elif zone == 4:\n        if weight_g <= 1000:\n            base = 3100\n        elif weight_g <= 3000:\n            base = 3100 + (weight_g - 1000) * 1.08\n        else:\n            base = 5260 + (weight_g - 3000) * 0.6122\n            \n    price = base\n    \n    # Fragile surcharge\n    if fragile:\n        if zone in [1, 2, 3]:\n            price += 1150 if weight_g <= 1000 else (1150 + (weight_g - 1000) * 0.35)\n        else:\n            price *= 1.35\n            \n    # Member discount\n    if member:\n        price *= 0.90\n        \n    # Value surcharge (+3000 per 150000 over 150000)\n    if value > 150000:\n        blocks = (value - 1) // 150000\n        price += blocks * 3000\n        \n    # Day surcharge (day 5 is +25%)\n    if day == 5:\n        price *= 1.25\n        \n    return (\"OK\", round(price))\n"
+}
