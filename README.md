@@ -16,6 +16,14 @@ and only then switches traffic across, rolling back if answers differ.
 
 ![The website](docs/website.png)
 
+## Evidence, not claims
+
+- **Self-attack:** tests just below, on and above every number in the rebuilt code. It found the minimum insurance charge the agent had missed.
+- **Go or no go:** money impact, a risk score and a verdict, from `python3 -m shadowtwin.assess`.
+- **Not sure:** inputs near known mistakes are flagged.
+- **Regression cases:** [artifacts/regression.csv](artifacts/regression.csv).
+- **Website:** rules behind each price, audit log, round by round replay, Beat the AI and a [case study](https://shadow-twin-jcz4.onrender.com/case).
+
 ## How it works
 
 ```mermaid
