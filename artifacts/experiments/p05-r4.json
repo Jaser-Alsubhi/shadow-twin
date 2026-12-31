@@ -1,0 +1,23 @@
+{
+  "program": 5,
+  "run": 4,
+  "experiments": true,
+  "baseline": 0.6494,
+  "agent": 0.9918,
+  "no_repair": 0.6095,
+  "history": [
+    0.6143333333333333,
+    0.6253333333333333,
+    0.633,
+    0.641,
+    0.6303333333333333,
+    0.9903333333333333
+  ],
+  "model": "gemini-3.5-flash-lite, gemini-3.6-flash",
+  "seconds": 230,
+  "calls": 6,
+  "input_tokens": 86372,
+  "output_tokens": 39087,
+  "rulebook": "1. Parcels with `weight_g <= 0`, `zone` not in (1, 2, 3, 4), or `day` not in (1, 2, 3, 4, 5, 6, 7) are REJECTed with a price of 0. (Confidence: 100%)\n2. Parcels with `weight_g > 70000` require MANUAL handling with a price of 0. (Confidence: 100%)\n3. Otherwise, the status is OK. (Confidence: 100%)\n4. The base zone price is 4700 halalas for Zone 1, 2400 for Zone 2, 5500 for Zone 3, and 3000 for Zone 4. (Confidence: 100%)\n5. Fragile items incur an additional flat charge of 1400 halalas. (Confidence: 100%)\n6. Weight up to 1000g incurs no extra weight fee; for weight > 1000g, an extra weight fee of 340 + floor((weight_g - 1001) * 0.34) halalas is added. (Confidence: 100%)\n7. Declared value <= 150000 halalas incurs no value fee; declared value > 150000 halalas adds a fee equal to floor(value * 0.01) halalas (value // 100). (Confidence: 100%)\n8. The subtotal is the sum of the base zone price, fragile fee, weight fee, and value fee. (Confidence: 100%)\n9. On day 6 (Saturday), a 4% surcharge is applied to the subtotal: subtotal = floor(subtotal * 1.04). (Confidence: 100%)\n10. Member packages receive a 13% discount applied after day surcharge: price = floor(subtotal * 0.87). (Confidence: 100%)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if weight_g <= 0 or zone not in (1, 2, 3, 4) or day not in (1, 2, 3, 4, 5, 6, 7):\n        return (\"REJECT\", 0)\n    if weight_g > 70000:\n        return (\"MANUAL\", 0)\n    \n    zone_bases = {1: 4700, 2: 2400, 3: 5500, 4: 3000}\n    base = zone_bases[zone]\n    \n    fragile_fee = 1400 if fragile else 0\n    \n    if weight_g <= 1000:\n        weight_fee = 0\n    else:\n        weight_fee = 340 + math.floor((weight_g - 1001) * 0.34)\n        \n    value_fee = value // 100 if value > 150000 else 0\n    \n    subtotal = base + fragile_fee + weight_fee + value_fee\n    \n    if day == 6:\n        subtotal = math.floor(subtotal * 1.04)\n        \n    if member:\n        subtotal = math.floor(subtotal * 0.87)\n        \n    return (\"OK\", int(subtotal))\n"
+}
