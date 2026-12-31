@@ -121,7 +121,7 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:36px 0 40px;font
 </ol></section>
 <section><h2>Risks</h2><ul>
 <li>A rare rule that no test reaches.</li>
-<li>Programs that keep files, databases or memory between requests. This method does not handle them yet.</li>
+<li>Programs that keep files, databases or memory between requests. Support for memory between requests is built but not yet tested, and files and databases are not handled.</li>
 <li>Test parcels are generated, not real customer traffic.</li>
 </ul></section>
 <section><h2>When not to use it</h2><p>Do not use this method if the program cannot be run safely many times, if its answers depend on stored state, or if a single wrong answer is unacceptable and the rules cannot be checked by a person.</p></section>
