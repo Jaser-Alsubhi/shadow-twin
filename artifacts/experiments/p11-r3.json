@@ -1,0 +1,23 @@
+{
+  "program": 11,
+  "run": 3,
+  "experiments": true,
+  "baseline": 0.6522,
+  "agent": 0.6396,
+  "no_repair": 0.5969,
+  "history": [
+    0.5853333333333334,
+    0.48,
+    0.647,
+    0.634,
+    0.641,
+    0.6303333333333333
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 189,
+  "calls": 6,
+  "input_tokens": 86580,
+  "output_tokens": 5823,
+  "rulebook": "1. Parcels with zone 0 or zone 5 are rejected (status REJECT, price 0). (Certainty: 100%)\n2. Parcels with weight_g <= 0 are rejected (status REJECT, price 0). (Certainty: 100%)\n3. Parcels with weight_g > 70000 require manual processing (status MANUAL, price 0). However, REJECTION rules (like invalid zone or invalid day) take precedence over MANUAL processing if both conditions are met. (Certainty: 100%)\n4. Parcels with day == 0 or day == 8 are rejected (status REJECT, price 0). (Certainty: 100%)\n5. Value surcharge: If declared value exceeds 440,000 halalas, an additional surcharge of 1% (0.01) of the amount exceeding 440,000 is added, rounded to the nearest integer. (Certainty: 100%)\n6. Base price calculation depends on weight_g:\n   - For 1 <= weight_g <= 1000: base price is 3600 halalas.\n   - For weight_g > 1000: base price is 3600 + 0.36 * (weight_g - 1000), rounded to the nearest integer. (Certainty: 100%)\n7. Zone multiplier applies to the base price:\n   - Zone 1: 1.0x\n   - Zone 2: 1.07x\n   - Zone 3: 1.21x\n   - Zone 4: 1.01x\n   (Certainty: 100%)\n8. Fragile surcharge adds a fixed amount depending on the zone (approximately 450 to 550 halalas base, scaling slightly with zone). (Certainty: 100%)\n9. Member discount: If member is true, a discount is applied (approximately 5.5%). (Certainty: 100%)\n10. Day surcharge: Day 4 applies a multiplier (approx 1.24x) to the running total. (Certainty: 100%)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    # Rejection rules take precedence over everything, including weight > 70000\n    if zone == 0 or zone == 5:\n        return (\"REJECT\", 0)\n    if day == 0 or day == 8:\n        return (\"REJECT\", 0)\n    if weight_g <= 0:\n        return (\"REJECT\", 0)\n        \n    # Manual processing rule\n    if weight_g > 70000:\n        return (\"MANUAL\", 0)\n        \n    # Base price calculation\n    if weight_g <= 1000:\n        base = 3600.0\n    else:\n        base = 3600.0 + 0.36 * (weight_g - 1000)\n        \n    # Zone multipliers\n    zone_mults = {1: 1.0, 2: 1.07, 3: 1.21, 4: 1.01}\n    m = zone_mults.get(zone, 1.0)\n    \n    price = base * m\n    \n    # Fragile surcharge\n    if fragile:\n        fragile_add = {1: 450.0, 2: 481.5, 3: 544.5, 4: 454.5}\n        price += fragile_add.get(zone, 450.0 * m)\n        \n    # Member discount\n    if member:\n        price *= 0.945\n        \n    # Day surcharge\n    if day == 4:\n        price *= 1.24\n        \n    # Value surcharge\n    if value > 440000:\n        price += (value - 440000) * 0.01\n        \n    return (\"OK\", round(price))\n"
+}
