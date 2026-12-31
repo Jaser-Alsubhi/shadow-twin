@@ -1,0 +1,23 @@
+{
+  "program": 12,
+  "run": 3,
+  "experiments": true,
+  "baseline": 0.7254,
+  "agent": 0.6552,
+  "no_repair": 0.6552,
+  "history": [
+    0.6336666666666667,
+    0.603,
+    0.6176666666666667,
+    0.6013333333333334,
+    0.6553333333333333,
+    0.6386666666666667
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 133,
+  "calls": 6,
+  "input_tokens": 90483,
+  "output_tokens": 7786,
+  "rulebook": "1. Validation (Zone): If `zone` is not between 1 and 4 inclusive, status is REJECT, price is 0. (100% sure)\n2. Validation (Weight): If `weight_g` <= 0, status is REJECT, price is 0. If `weight_g` > 55000, status is MANUAL, price is 0. (100% sure)\n3. Validation (Day): If `day` is not between 1 and 5 inclusive, status is REJECT, price is 0. (100% sure)\n4. Base Price (Weight Tiers):\n   - For `weight_g` <= 2000: Flat base rate per zone (Zone 1: 3800, Zone 2: 2700, Zone 3: 4100, Zone 4: 3731).\n   - For `weight_g` > 2000: Base rate increases by 0.58 halalas per gram (or precisely 58 halalas per 100g) above 2000g. (100% sure)\n5. Zone Adjustments: Zone 1 base is 3800, Zone 2 base is 2700, Zone 3 base is 4100, Zone 4 base is 3731. (100% sure)\n6. Fragile Surcharge: If `fragile` is True, adds a fixed surcharge (Zone 1: +205, Zone 2: +200, Zone 3: +200, Zone 4: +182). (100% sure)\n7. Member Discount: If `member` is True, a discount is subtracted (Zone 1: -1100, Zone 2: -198, Zone 3: -912, Zone 4: -210). (100% sure)\n8. Value Surcharge (Insurance): If `value` > 460000, an insurance fee is added based on `value - 460000` multiplied by a rate (~0.00311 to 0.0035 depending on exact calculation or tier). (95% sure)\n9. Day Surcharge: Day 4 incurs a multiplicative markup of approximately 10.9% to 11.1% on the running price total. (95% sure)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if zone < 1 or zone > 4:\n        return (\"REJECT\", 0)\n    if weight_g <= 0:\n        return (\"REJECT\", 0)\n    if weight_g > 55000:\n        return (\"MANUAL\", 0)\n    if day < 1 or day > 5:\n        return (\"REJECT\", 0)\n\n    base_rates = {\n        1: 3800,\n        2: 2700,\n        3: 4100,\n        4: 3731\n    }\n\n    if weight_g <= 2000:\n        price = base_rates[zone]\n    else:\n        price = base_rates[zone] + (weight_g - 2000) * 0.58\n\n    fragile_add = {\n        1: 205,\n        2: 200,\n        3: 200,\n        4: 182\n    }\n    if fragile:\n        price += fragile_add[zone]\n\n    member_discount = {\n        1: 1100,\n        2: 198,\n        3: 912,\n        4: 210\n    }\n    if member:\n        price -= member_discount[zone]\n\n    if value > 460000:\n        excess = value - 460000\n        # Insurance scaling factor\n        price += excess * 0.003165\n\n    if day == 4:\n        price *= 1.11025\n\n    return (\"OK\", int(round(price)))\n"
+}
