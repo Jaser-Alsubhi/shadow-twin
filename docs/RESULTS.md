@@ -2,12 +2,12 @@
 
 Written by `python3 -m shadowtwin.experiments --report`.
 
-71 of 111 planned runs finished.
+72 of 111 planned runs finished.
 
 | Program | Runs | Baseline | Agent average | Agent worst |
 |---|---|---|---|---|
 | sealed | 5 | 77.06% | 94.69% | 86.29% |
-| 1 | 3 | 74.74% | 82.90% | 73.91% |
+| 1 | 4 | 74.74% | 85.84% | 73.91% |
 | 2 | 3 | 74.84% | 80.43% | 67.37% |
 | 3 | 3 | 62.58% | 70.10% | 49.29% |
 | 4 | 3 | 67.64% | 72.02% | 49.75% |
@@ -32,8 +32,8 @@ Written by `python3 -m shadowtwin.experiments --report`.
 
 | Setup | Average |
 |---|---|
-| Full agent | 77.77% |
-| No repair loop (first attempt) | 74.58% |
+| Full agent | 78.03% |
+| No repair loop (first attempt) | 74.73% |
 | No experiments, on 6 paired programs | 72.25% against 100.00% |
 
 ## Cost per run
@@ -41,7 +41,7 @@ Written by `python3 -m shadowtwin.experiments --report`.
 | Measure | Average |
 |---|---|
 | Model calls | 5.5 |
-| Input tokens | 83,927 |
-| Output tokens | 20,440 |
+| Input tokens | 83,952 |
+| Output tokens | 20,826 |
 | Minutes | 3.8 |
 | Money | 0 on the free tier |
