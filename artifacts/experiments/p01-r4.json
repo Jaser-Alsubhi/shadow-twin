@@ -1,0 +1,23 @@
+{
+  "program": 1,
+  "run": 4,
+  "experiments": true,
+  "baseline": 0.7474,
+  "agent": 0.9464,
+  "no_repair": 0.8448,
+  "history": [
+    0.8443333333333334,
+    0.9553333333333334,
+    0.904,
+    0.8516666666666667,
+    0.7306666666666667,
+    0.9546666666666667
+  ],
+  "model": "gemini-3.5-flash-lite, gemini-3.6-flash",
+  "seconds": 315,
+  "calls": 6,
+  "input_tokens": 85778,
+  "output_tokens": 48229,
+  "rulebook": "1. Input Validation (Confidence: High): If `weight_g` <= 0, `zone` is not in {1, 2, 3, 4}, or `day` is not in {1, 2, 3, 4, 5, 6, 7}, return status (\"REJECT\", 0).\n2. Weight Limit (Confidence: High): If `weight_g` > 50000, return status (\"MANUAL\", 0).\n3. Base Zone Cost (Confidence: High): For the first 1000g, the base cost depends on `zone`: Zone 1 is 1600 halalas, Zone 2 is 4400 halalas, Zone 3 is 5900 halalas, and Zone 4 is 5600 halalas.\n4. Excess Weight Surcharge (Confidence: High): If `weight_g` > 1000, add a surcharge of 1438 halalas plus 1.44 halalas per gram over 1000g rounded up to the nearest integer (`1438 + math.ceil((weight_g - 1000) * 1.44)`).\n5. Day Surcharge (Confidence: High): On day 4, add a 23% surcharge on the base shipping cost including weight surcharge (`math.floor(base_cost * 0.23)`).\n6. Declared Value Surcharge (Confidence: High): If `value` > 290000 halalas, add a surcharge equal to 1% of the total declared value (`value // 100`).\n7. Member Discount (Confidence: High): If `member` is True, apply a 6% discount to the subtotal of shipping cost and value surcharge, rounded down to the nearest integer (`math.floor(subtotal * 0.94)`).\n8. Fragile Surcharge (Confidence: High): If `fragile` is True, add a flat surcharge of 1400 halalas to the final price.\n",
+  "code": "import math\n\ndef price_parcel(weight_g: int, zone: int, fragile: bool, member: bool, value: int, day: int):\n    # Rule 1: Validation\n    if weight_g <= 0 or zone not in (1, 2, 3, 4) or day not in (1, 2, 3, 4, 5, 6, 7):\n        return (\"REJECT\", 0)\n    \n    # Rule 2: Weight limit / Manual handling\n    if weight_g > 50000:\n        return (\"MANUAL\", 0)\n    \n    # Rule 3: Base Zone Cost\n    zone_prices = {1: 1600, 2: 4400, 3: 5900, 4: 5600}\n    base_cost = zone_prices[zone]\n    \n    # Rule 4: Excess Weight Surcharge\n    if weight_g > 1000:\n        base_cost += 1438 + math.ceil((weight_g - 1000) * 1.44)\n        \n    # Rule 5: Day 4 Surcharge\n    if day == 4:\n        base_cost += math.floor(base_cost * 0.23)\n        \n    # Rule 6: Declared Value Surcharge\n    value_surcharge = (value // 100) if value > 290000 else 0\n    \n    # Rule 7: Member Discount\n    subtotal = base_cost + value_surcharge\n    if member:\n        subtotal = math.floor(subtotal * 0.94)\n        \n    # Rule 8: Fragile Surcharge\n    if fragile:\n        subtotal += 1400\n        \n    return (\"OK\", subtotal)\n"
+}
