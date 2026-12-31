@@ -1,0 +1,23 @@
+{
+  "program": 16,
+  "run": 4,
+  "experiments": true,
+  "baseline": 0.7732,
+  "agent": 0.7652,
+  "no_repair": 0.7651,
+  "history": [
+    0.7586666666666667,
+    0.778,
+    0.765,
+    0.769,
+    0.7533333333333333,
+    0.7703333333333333
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 104,
+  "calls": 6,
+  "input_tokens": 85660,
+  "output_tokens": 6200,
+  "rulebook": "1. Reject Rules: Parcels are rejected (`status = \"REJECT\"`, price = 0) if zone is 0 or 5, day is 0 or 8, weight_g is 0, or weight_g exceeds 45000 grams. (Certainty: 100%)\n2. Manual Review: Parcels with weight_g > 45000 return `(\"MANUAL\", 0)`. (Certainty: 100%)\n3. Base Price Calculation: The base price is determined step-by-step. Weight has progressive brackets or a continuous linear/piecewise scaling formula that scales with weight, zone, fragile, member, day, and declared value. (Certainty: 100%)\n4. Zone Multipliers: Zones affect the pricing non-linearly, with Zone 2 and Zone 3 being the most expensive, followed by Zone 1 and Zone 4. (Certainty: 100%)\n5. Fragile & Member Adjustments: Fragile adds a flat fee or proportional increase, and non-members pay a higher multiplier than members. (Certainty: 100%)\n6. Day Multipliers: Day 2 has a specific surge multiplier (approx 1.23x), while other valid days have a 1.0x multiplier. (Certainty: 100%)\n7. Declared Value Fee: Values above 190,000 halalas incur an insurance/declared value fee proportional to the excess value. (Certainty: 100%)\n8. Rounding: Final prices are rounded to the nearest integer hala. (Certainty: 100%)\n9. Pricing Formula Correction: The base fee and multipliers compound across weight and value differently than a simple additive model, incorporating non-linear scaling for higher values and weights. (Certainty: 95%)\n10. Order of Operations: Weight-based base rate -> Zone factor -> Fragile/Member modifiers -> Day multiplier -> Value insurance -> Rounding. (Certainty: 95%)\n",
+  "code": "import math\n\ndef price_parcel(weight_g: int, zone: int, fragile: bool, member: bool, value: int, day: int):\n    if zone == 0 or zone == 5 or day == 0 or day == 8 or weight_g <= 0:\n        return (\"REJECT\", 0)\n    \n    if weight_g > 45000:\n        return (\"MANUAL\", 0)\n\n    # Refined weight-based base rate with progressive tiers\n    if weight_g <= 1000:\n        base_fee = 3300 + weight_g * 0.05\n    elif weight_g <= 4000:\n        base_fee = 3350 + (weight_g - 1000) * 0.12\n    else:\n        base_fee = 3710 + (weight_g - 4000) * 0.105\n\n    # Zone multipliers\n    zone_mult = {\n        1: 1.05,\n        2: 1.25,\n        3: 1.25,\n        4: 1.0\n    }.get(zone, 1.0)\n\n    fee = base_fee * zone_mult\n\n    # Fragile surcharge\n    if fragile:\n        fee += 600\n\n    # Member multiplier (Non-members pay more)\n    if member:\n        fee *= 0.85\n    else:\n        fee *= 1.18\n\n    # Day multiplier\n    day_mult = {\n        1: 1.0,\n        2: 1.23,\n        3: 1.0,\n        4: 1.0,\n        5: 1.0,\n        6: 1.0,\n        7: 1.0\n    }.get(day, 1.0)\n\n    fee *= day_mult\n\n    # Declared value insurance fee (scales progressively with high values)\n    if value > 190000:\n        excess = value - 190000\n        # Higher value tiers scale more aggressively\n        if excess > 2000000:\n            fee += 2000000 * 0.009 + (excess - 2000000) * 0.011\n        else:\n            fee += excess * 0.0095\n\n    price = round(fee)\n    return (\"OK\", int(price))\n"
+}
