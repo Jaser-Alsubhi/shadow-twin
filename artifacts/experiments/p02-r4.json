@@ -1,0 +1,20 @@
+{
+  "program": 2,
+  "run": 4,
+  "experiments": true,
+  "baseline": 0.7484,
+  "agent": 1.0,
+  "no_repair": 0.6604,
+  "history": [
+    0.663,
+    0.756,
+    1.0
+  ],
+  "model": "gemini-3.5-flash-lite, gemini-3.6-flash",
+  "seconds": 158,
+  "calls": 3,
+  "input_tokens": 41091,
+  "output_tokens": 18762,
+  "rulebook": "1. If weight_g is less than or equal to 0, or zone is not in {1, 2, 3, 4}, or day is not in {1, 2, 3, 4, 5, 6, 7}, status is REJECT and price is 0. (Certainty: 100%)\n2. If weight_g is greater than 50000, status is MANUAL and price is 0. (Certainty: 100%)\n3. Non-member base zone shipping cost for weight up to 3000g is 1100 halalas for Zone 1, 1300 halalas for Zone 2 and Zone 3, and 3100 halalas for Zone 4. (Certainty: 100%)\n4. Fragile handling adds a non-member surcharge of 1150 halalas. (Certainty: 100%)\n5. Parcels weighing over 3000g incur a non-member weight surcharge of 2160 + floor(0.72 * (weight_g - 3001)) halalas. (Certainty: 100%)\n6. Members receive a 19% discount on the total shipping fee (base + fragile + weight surcharge), calculated by multiplying by 81/100 using integer truncation. (Certainty: 100%)\n7. Shipments on peak day (day 5) incur a 24% surcharge on the shipping fee, calculated by multiplying by 1.24 (or 124/100) using integer truncation. (Certainty: 100%)\n8. Declared value over 150000 halalas adds a value/insurance fee of 3000 + floor(0.02 * (value - 150000)) halalas. (Certainty: 100%)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if weight_g <= 0 or zone not in (1, 2, 3, 4) or day not in range(1, 8):\n        return (\"REJECT\", 0)\n    if weight_g > 50000:\n        return (\"MANUAL\", 0)\n\n    # Base zone fee (non-member)\n    zone_base = {1: 1100, 2: 1300, 3: 1300, 4: 3100}[zone]\n\n    # Fragile surcharge (non-member)\n    fragile_fee = 1150 if fragile else 0\n\n    # Weight surcharge (non-member)\n    if weight_g > 3000:\n        weight_fee = 2160 + ((weight_g - 3001) * 72) // 100\n    else:\n        weight_fee = 0\n\n    shipping_nonmember = zone_base + fragile_fee + weight_fee\n\n    # Member discount\n    if member:\n        shipping_cost = (shipping_nonmember * 81) // 100\n    else:\n        shipping_cost = shipping_nonmember\n\n    # Day 5 peak surcharge\n    if day == 5:\n        shipping_cost = (shipping_cost * 124) // 100\n\n    # Declared value insurance fee\n    if value > 150000:\n        value_fee = 3000 + ((value - 150000) * 2) // 100\n    else:\n        value_fee = 0\n\n    total_price = shipping_cost + value_fee\n    return (\"OK\", total_price)\n"
+}
