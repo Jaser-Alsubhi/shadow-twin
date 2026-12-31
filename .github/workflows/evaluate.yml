@@ -44,15 +44,16 @@ jobs:
             git pull --rebase
             git push
           done
-          # Phase two, only after every planned run: repair the twin and reassess.
-          if [ $done = 1 ] && [ ! -f artifacts/repaired/result.json ]; then
+          # Phase two, only after every planned run: the queued work, one step at a time.
+          while [ $done = 1 ] && [ $SECONDS -lt $end ]; do
             code=0
-            python3 -m shadowtwin.repair || code=$?
-            [ $code = 4 ] && exit 0
+            python3 -m shadowtwin.queue || code=$?
+            [ $code = 3 ] && break
+            [ $code = 4 ] && break
             [ $code = 0 ] || exit $code
             python3 -m shadowtwin.assess
             git add artifacts
-            git commit -m "test: repair the twin from the attack results"
+            git commit -m "test: add a queued evaluation step"
             git pull --rebase
             git push
-          fi
+          done
