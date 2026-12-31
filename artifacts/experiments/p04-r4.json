@@ -1,0 +1,23 @@
+{
+  "program": 4,
+  "run": 4,
+  "experiments": true,
+  "baseline": 0.6764,
+  "agent": 0.6567,
+  "no_repair": 0.6567,
+  "history": [
+    0.6656666666666666,
+    0.67,
+    0.6626666666666666,
+    0.669,
+    0.655,
+    0.6586666666666666
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 93,
+  "calls": 6,
+  "input_tokens": 85570,
+  "output_tokens": 5219,
+  "rulebook": "1. **Rejection and Manual Handling Rules**:\n   - If `zone < 1` or `zone > 4`, status is `REJECT` (100% sure).\n   - If `weight_g <= 0`, status is `REJECT` (100% sure).\n   - If `weight_g > 65000`, status is `MANUAL` (100% sure).\n   - If `day < 1` or `day > 7`, status is `REJECT` (100% sure).\n   - Otherwise, status is `OK` (100% sure).\n\n2. **Base Rate Structure**:\n   - Base rates depend on `zone`: Zone 1 = 2080, Zone 2 = 2160, Zone 3 = 1360, Zone 4 = 4560 halalas. (100% sure)\n   - Increments for weight over 2000g are 320 halalas per 500g for Zones 1, 2, 3, and 400 halalas per 500g for Zone 4. (100% sure)\n\n3. **Fragile and Member Multipliers / Surcharges**:\n   - Fragile adds a fixed surcharge per zone or scales in a specific way.\n   - Member vs Non-member affects the pricing calculation.\n\n4. **Value / Insurance Fee**:\n   - Declared value above 230,000 halalas triggers an insurance fee component that scales with value. (100% sure)\n\n5. **Day-of-Week Factor**:\n   - Day 4 applies a 1.2 multiplier to the running subtotal. (100% sure)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if zone < 1 or zone > 4 or weight_g <= 0 or day < 1 or day > 7:\n        return \"REJECT\", 0\n    if weight_g > 65000:\n        return \"MANUAL\", 0\n\n    base_rates = {1: 2080, 2: 2160, 3: 1360, 4: 4560}\n    inc_rates = {1: 320, 2: 320, 3: 320, 4: 400}\n    fragile_fees = {1: 240, 2: 240, 3: 240, 4: 300}\n\n    price = base_rates[zone]\n    if weight_g > 2000:\n        extra_g = weight_g - 2000\n        increments = math.ceil(extra_g / 500.0)\n        price += increments * inc_rates[zone]\n\n    if fragile:\n        price += fragile_fees[zone]\n\n    if not member:\n        price = round(price * 1.25)\n\n    if value > 230000:\n        excess = value - 230000\n        insurance_adds = {1: 1840, 2: 1840, 3: 1840, 4: 1840}\n        price += insurance_adds[zone] + math.floor(excess * 0.001)\n\n    if day == 4:\n        price = round(price * 1.2)\n\n    return \"OK\", int(price)\n"
+}
