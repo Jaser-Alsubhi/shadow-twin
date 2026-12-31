@@ -1,0 +1,824 @@
+{
+ "unsure": {
+  "cuts": [
+   10100,
+   20000,
+   45000,
+   50000,
+   70000
+  ],
+  "cells": [
+   "2:4",
+   "3:4",
+   "4:4"
+  ],
+  "flagged": 17,
+  "of": 10000,
+  "caught": 4,
+  "mismatches": 4
+ },
+ "random": {
+  "rate": 0.9989,
+  "total": 10000,
+  "money": {
+   "undercharged": 804,
+   "overcharged": 0,
+   "wrong_status": 0
+  }
+ },
+ "edges": {
+  "rate": 0.99595,
+  "total": 20000,
+  "money": {
+   "undercharged": 7771,
+   "overcharged": 0,
+   "wrong_status": 0
+  }
+ },
+ "risk": 30,
+ "verdict": "No go",
+ "rules": [
+  {
+   "number": 1,
+   "text": "Manual Handling Rule: If `zone == 4`, `fragile` is true, and `weight_g > 20000`, return status `MANUAL` with price `0` (certainty: very high).",
+   "examples": [
+    {
+     "weight_g": 69821,
+     "zone": 4,
+     "fragile": true,
+     "member": true,
+     "value": 4273502,
+     "day": 8,
+     "answer": [
+      "MANUAL",
+      0
+     ]
+    },
+    {
+     "weight_g": 54756,
+     "zone": 4,
+     "fragile": true,
+     "member": false,
+     "value": 3994535,
+     "day": 8,
+     "answer": [
+      "MANUAL",
+      0
+     ]
+    },
+    {
+     "weight_g": 40325,
+     "zone": 4,
+     "fragile": true,
+     "member": true,
+     "value": 104230,
+     "day": 4,
+     "answer": [
+      "MANUAL",
+      0
+     ]
+    }
+   ],
+   "mismatches_on_route": 0
+  },
+  {
+   "number": 2,
+   "text": "Rejection Rules: Return status `REJECT` with price `0` if `weight_g <= 0` or `weight_g > 70000`, or if `zone` is not in `{1, 2, 3, 4}`, or if `day` is not in `{1, 2, 3, 4, 5, 6, 7}` (certainty: very high).",
+   "examples": [
+    {
+     "weight_g": 22798,
+     "zone": 2,
+     "fragile": true,
+     "member": true,
+     "value": 1123618,
+     "day": 0,
+     "answer": [
+      "REJECT",
+      0
+     ]
+    },
+    {
+     "weight_g": 44147,
+     "zone": 2,
+     "fragile": true,
+     "member": false,
+     "value": 2763695,
+     "day": 0,
+     "answer": [
+      "REJECT",
+      0
+     ]
+    },
+    {
+     "weight_g": 12001,
+     "zone": 5,
+     "fragile": true,
+     "member": false,
+     "value": 4820001,
+     "day": 4,
+     "answer": [
+      "REJECT",
+      0
+     ]
+    }
+   ],
+   "mismatches_on_route": 0
+  },
+  {
+   "number": 3,
+   "text": "Base Tier Cost: Calculated from weight tiers: `< 500g`: 1200 halalas; `500g\u20132000g`: 1850 halalas; `2001g\u20134999g`: 2700 halalas; `5000g\u201310100g`: 3975 halalas; `> 10100g`: `3975 + math.ceil((weight_g - 10100) / 1000) * 235` halalas (certainty: very high).",
+   "examples": [
+    {
+     "weight_g": 49000,
+     "zone": 2,
+     "fragile": false,
+     "member": false,
+     "value": 3770000,
+     "day": 6,
+     "answer": [
+      "OK",
+      70911
+     ]
+    },
+    {
+     "weight_g": 33999,
+     "zone": 1,
+     "fragile": true,
+     "member": true,
+     "value": 2089999,
+     "day": 3,
+     "answer": [
+      "OK",
+      39008
+     ]
+    },
+    {
+     "weight_g": 52660,
+     "zone": 1,
+     "fragile": true,
+     "member": false,
+     "value": 58069,
+     "day": 3,
+     "answer": [
+      "OK",
+      16735
+     ]
+    }
+   ],
+   "mismatches_on_route": 81
+  },
+  {
+   "number": 4,
+   "text": "Zone Multiplier: Multiply base tier cost by zone factor using integer truncation: Zone 1 = 1.00 (cost * 1), Zone 2 = 1.15 (`cost * 115 // 100`), Zone 3 = 1.40 (`cost * 140 // 100`), Zone 4 = 1.95 (`cost * 195 // 100`) (certainty: very high).",
+   "examples": [
+    {
+     "weight_g": 49000,
+     "zone": 2,
+     "fragile": false,
+     "member": false,
+     "value": 3770000,
+     "day": 6,
+     "answer": [
+      "OK",
+      70911
+     ]
+    },
+    {
+     "weight_g": 33999,
+     "zone": 1,
+     "fragile": true,
+     "member": true,
+     "value": 2089999,
+     "day": 3,
+     "answer": [
+      "OK",
+      39008
+     ]
+    },
+    {
+     "weight_g": 52660,
+     "zone": 1,
+     "fragile": true,
+     "member": false,
+     "value": 58069,
+     "day": 3,
+     "answer": [
+      "OK",
+      16735
+     ]
+    }
+   ],
+   "mismatches_on_route": 81
+  },
+  {
+   "number": 5,
+   "text": "Fragile Fee: If `fragile` is true, add 750 halalas if base cost is `< 3000`, otherwise add `(base_cost * 18) // 100` halalas (certainty: very high).",
+   "examples": [
+    {
+     "weight_g": 33999,
+     "zone": 1,
+     "fragile": true,
+     "member": true,
+     "value": 2089999,
+     "day": 3,
+     "answer": [
+      "OK",
+      39008
+     ]
+    },
+    {
+     "weight_g": 52660,
+     "zone": 1,
+     "fragile": true,
+     "member": false,
+     "value": 58069,
+     "day": 3,
+     "answer": [
+      "OK",
+      16735
+     ]
+    },
+    {
+     "weight_g": 41000,
+     "zone": 1,
+     "fragile": true,
+     "member": false,
+     "value": 1100000,
+     "day": 4,
+     "answer": [
+      "OK",
+      29036
+     ]
+    }
+   ],
+   "mismatches_on_route": 44
+  },
+  {
+   "number": 6,
+   "text": "Insurance (Declared Value) Fee: If `value > 50000`, insurance fee is 1.5% of declared value above 50000 rounded to the nearest integer: `((value - 50000) * 15 + 500) // 1000`; otherwise 0 (certainty: very high).",
+   "examples": [
+    {
+     "weight_g": 49000,
+     "zone": 2,
+     "fragile": false,
+     "member": false,
+     "value": 3770000,
+     "day": 6,
+     "answer": [
+      "OK",
+      70911
+     ]
+    },
+    {
+     "weight_g": 33999,
+     "zone": 1,
+     "fragile": true,
+     "member": true,
+     "value": 2089999,
+     "day": 3,
+     "answer": [
+      "OK",
+      39008
+     ]
+    },
+    {
+     "weight_g": 52660,
+     "zone": 1,
+     "fragile": true,
+     "member": false,
+     "value": 58069,
+     "day": 3,
+     "answer": [
+      "OK",
+      16735
+     ]
+    }
+   ],
+   "mismatches_on_route": 81
+  },
+  {
+   "number": 7,
+   "text": "Day Surcharges: On day 5, add flat 425 halalas to subtotal. On day 6 for zones 3 and 4, multiply subtotal by 1.05 with integer truncation: `(subtotal * 105) // 100` (certainty: very high).",
+   "examples": [
+    {
+     "weight_g": 34999,
+     "zone": 3,
+     "fragile": false,
+     "member": true,
+     "value": 989999,
+     "day": 5,
+     "answer": [
+      "OK",
+      28300
+     ]
+    },
+    {
+     "weight_g": 20629,
+     "zone": 3,
+     "fragile": true,
+     "member": true,
+     "value": 599720,
+     "day": 6,
+     "answer": [
+      "OK",
+      18625
+     ]
+    },
+    {
+     "weight_g": 19363,
+     "zone": 2,
+     "fragile": true,
+     "member": false,
+     "value": 3494426,
+     "day": 5,
+     "answer": [
+      "OK",
+      60673
+     ]
+    }
+   ],
+   "mismatches_on_route": 19
+  },
+  {
+   "number": 8,
+   "text": "Member Discount & Price Cap: If `member` is true: if `day != 5`, apply a 10% discount (`(price * 90) // 100`) if `weight_g < 5000` or a 7% discount (`(price * 93) // 100`) if `weight_g >= 5000`. Finally, cap member price at 45000 halalas maximum (certainty: very high).",
+   "examples": [
+    {
+     "weight_g": 49000,
+     "zone": 2,
+     "fragile": false,
+     "member": false,
+     "value": 3770000,
+     "day": 6,
+     "answer": [
+      "OK",
+      70911
+     ]
+    },
+    {
+     "weight_g": 33999,
+     "zone": 1,
+     "fragile": true,
+     "member": true,
+     "value": 2089999,
+     "day": 3,
+     "answer": [
+      "OK",
+      39008
+     ]
+    },
+    {
+     "weight_g": 52660,
+     "zone": 1,
+     "fragile": true,
+     "member": false,
+     "value": 58069,
+     "day": 3,
+     "answer": [
+      "OK",
+      16735
+     ]
+    }
+   ],
+   "mismatches_on_route": 81
+  },
+  {
+   "number": 9,
+   "text": "Zone 3 Rounding: If `zone == 3`, round the final price down to the nearest multiple of 25 halalas: `final_price = (final_price // 25) * 25` (certainty: very high).",
+   "examples": [
+    {
+     "weight_g": 49000,
+     "zone": 2,
+     "fragile": false,
+     "member": false,
+     "value": 3770000,
+     "day": 6,
+     "answer": [
+      "OK",
+      70911
+     ]
+    },
+    {
+     "weight_g": 33999,
+     "zone": 1,
+     "fragile": true,
+     "member": true,
+     "value": 2089999,
+     "day": 3,
+     "answer": [
+      "OK",
+      39008
+     ]
+    },
+    {
+     "weight_g": 52660,
+     "zone": 1,
+     "fragile": true,
+     "member": false,
+     "value": 58069,
+     "day": 3,
+     "answer": [
+      "OK",
+      16735
+     ]
+    }
+   ],
+   "mismatches_on_route": 81
+  }
+ ],
+ "failures": [
+  {
+   "weight_g": 1,
+   "zone": 3,
+   "fragile": true,
+   "member": true,
+   "value": 50001,
+   "day": 1,
+   "old": [
+    "OK",
+    2350
+   ],
+   "twin": [
+    "OK",
+    2175
+   ],
+   "rules": [
+    3,
+    4,
+    5,
+    6,
+    8,
+    9
+   ]
+  },
+  {
+   "weight_g": 14,
+   "zone": 3,
+   "fragile": false,
+   "member": false,
+   "value": 50001,
+   "day": 5,
+   "old": [
+    "OK",
+    2300
+   ],
+   "twin": [
+    "OK",
+    2100
+   ],
+   "rules": [
+    3,
+    4,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "weight_g": 1851,
+   "zone": 2,
+   "fragile": true,
+   "member": false,
+   "value": 50001,
+   "day": 1,
+   "old": [
+    "OK",
+    3077
+   ],
+   "twin": [
+    "OK",
+    2877
+   ],
+   "rules": [
+    3,
+    4,
+    5,
+    6,
+    8,
+    9
+   ]
+  },
+  {
+   "weight_g": 749,
+   "zone": 2,
+   "fragile": true,
+   "member": false,
+   "value": 50001,
+   "day": 5,
+   "old": [
+    "OK",
+    3502
+   ],
+   "twin": [
+    "OK",
+    3302
+   ],
+   "rules": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "weight_g": 749,
+   "zone": 3,
+   "fragile": false,
+   "member": true,
+   "value": 50001,
+   "day": 5,
+   "old": [
+    "OK",
+    3200
+   ],
+   "twin": [
+    "OK",
+    3000
+   ],
+   "rules": [
+    3,
+    4,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "weight_g": 25,
+   "zone": 2,
+   "fragile": true,
+   "member": false,
+   "value": 50001,
+   "day": 2,
+   "old": [
+    "OK",
+    2330
+   ],
+   "twin": [
+    "OK",
+    2130
+   ],
+   "rules": [
+    3,
+    4,
+    5,
+    6,
+    8,
+    9
+   ]
+  },
+  {
+   "weight_g": 499,
+   "zone": 2,
+   "fragile": true,
+   "member": false,
+   "value": 50001,
+   "day": 5,
+   "old": [
+    "OK",
+    2755
+   ],
+   "twin": [
+    "OK",
+    2555
+   ],
+   "rules": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "weight_g": 2,
+   "zone": 4,
+   "fragile": true,
+   "member": true,
+   "value": 50001,
+   "day": 1,
+   "old": [
+    "OK",
+    2961
+   ],
+   "twin": [
+    "OK",
+    2781
+   ],
+   "rules": [
+    3,
+    4,
+    5,
+    6,
+    8,
+    9
+   ]
+  },
+  {
+   "weight_g": 140,
+   "zone": 3,
+   "fragile": false,
+   "member": true,
+   "value": 50001,
+   "day": 2,
+   "old": [
+    "OK",
+    1675
+   ],
+   "twin": [
+    "OK",
+    1500
+   ],
+   "rules": [
+    3,
+    4,
+    6,
+    8,
+    9
+   ]
+  },
+  {
+   "weight_g": 194,
+   "zone": 2,
+   "fragile": false,
+   "member": false,
+   "value": 50001,
+   "day": 2,
+   "old": [
+    "OK",
+    1580
+   ],
+   "twin": [
+    "OK",
+    1380
+   ],
+   "rules": [
+    3,
+    4,
+    6,
+    8,
+    9
+   ]
+  },
+  {
+   "weight_g": 7,
+   "zone": 3,
+   "fragile": true,
+   "member": false,
+   "value": 50001,
+   "day": 6,
+   "old": [
+    "OK",
+    2750
+   ],
+   "twin": [
+    "OK",
+    2550
+   ],
+   "rules": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "weight_g": 2999,
+   "zone": 2,
+   "fragile": false,
+   "member": true,
+   "value": 50001,
+   "day": 4,
+   "old": [
+    "OK",
+    2974
+   ],
+   "twin": [
+    "OK",
+    2794
+   ],
+   "rules": [
+    3,
+    4,
+    6,
+    8,
+    9
+   ]
+  }
+ ],
+ "runs": [
+  {
+   "program": 0,
+   "run": 1,
+   "agent": 1.0,
+   "baseline": 0.7706,
+   "edges": 1.0,
+   "history": [
+    0.9786666666666667,
+    0.9993333333333333,
+    0.9993333333333333,
+    1.0
+   ],
+   "minutes": 17.4,
+   "calls": 4,
+   "risk": 20
+  },
+  {
+   "program": 0,
+   "run": 2,
+   "agent": 0.9999,
+   "baseline": 0.7706,
+   "edges": 1.0,
+   "history": [
+    0.9483333333333334,
+    0.9986666666666667,
+    0.999,
+    0.9996666666666667,
+    1.0
+   ],
+   "minutes": 17.3,
+   "calls": 5,
+   "risk": 22
+  },
+  {
+   "program": 0,
+   "run": 5,
+   "agent": 0.9899,
+   "baseline": 0.7706,
+   "edges": 0.9785,
+   "history": [
+    0.9,
+    0.9863333333333333,
+    0.9253333333333333,
+    0.9726666666666667,
+    0.9896666666666667,
+    0.9266666666666666
+   ],
+   "minutes": 18.8,
+   "calls": 6,
+   "risk": 97
+  },
+  {
+   "program": 1,
+   "run": 1,
+   "agent": 0.9997,
+   "baseline": 0.7474,
+   "edges": 1.0,
+   "history": [
+    1.0
+   ],
+   "minutes": 3.5,
+   "calls": 1,
+   "risk": 19
+  },
+  {
+   "program": 2,
+   "run": 1,
+   "agent": 1.0,
+   "baseline": 0.7484,
+   "edges": 1.0,
+   "history": [
+    1.0
+   ],
+   "minutes": 2.4,
+   "calls": 1,
+   "risk": 18
+  },
+  {
+   "program": 4,
+   "run": 1,
+   "agent": 1.0,
+   "baseline": 0.6764,
+   "edges": 1.0,
+   "history": [
+    1.0
+   ],
+   "minutes": 2.3,
+   "calls": 1,
+   "risk": 18
+  },
+  {
+   "program": 5,
+   "run": 1,
+   "agent": 1.0,
+   "baseline": 0.6494,
+   "edges": 1.0,
+   "history": [
+    1.0
+   ],
+   "minutes": 2.9,
+   "calls": 1,
+   "risk": 22
+  }
+ ]
+}
