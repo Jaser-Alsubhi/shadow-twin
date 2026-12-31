@@ -3,86 +3,133 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Shadow Twin | AI Reverse Engineering of Legacy Systems</title>
 <meta name="description" content="Rebuilding old software from the way it behaves, and checking the rebuild before it takes over.">
 <link rel="icon" href="/static/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-:root{--ink:#1b1f3a;--indigo:#27327A;--salmon:#CC4F5A;--paper:#faf8f6;--line:#e4ded9}
+:root{--bg:#0f1122;--surface:#171a31;--field:#0f1122;--line:#2b2f50;--text:#eef0fa;--muted:#a4a8c6;
+  --indigo:#4553b8;--indigo-soft:#9aa5f2;--salmon:#CC4F5A;--salmon-soft:#ee8a92}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:40px 20px}
-header{display:flex;gap:14px;align-items:center}
-header img{width:52px;height:52px}
-h1{font-size:2rem;line-height:1.2;margin:28px 0 10px;color:var(--indigo)}
-h2{font-size:1.25rem;margin:40px 0 8px;color:var(--indigo)}
-.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}
-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-label{font-size:.85rem;display:block}
-input,select{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit}
-button{background:var(--indigo);color:#fff;border:0;border-radius:6px;padding:10px 16px;font:inherit;cursor:pointer}
-button.alt{background:var(--salmon)}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.pair>div{border:1px solid var(--line);border-radius:8px;padding:12px}
-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}
-td,th{text-align:left;padding:6px;border-bottom:1px solid var(--line)}
-pre{white-space:pre-wrap;font:14px/1.55 ui-monospace,monospace}
-.bad{color:var(--salmon);font-weight:600}.good{color:var(--indigo);font-weight:600}
-footer{margin-top:48px;font-size:.9rem}a{color:var(--indigo)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px}
+header.wrap{display:flex;align-items:center;gap:10px;padding-top:22px;padding-bottom:22px;font-weight:600}
+header img{width:34px;height:34px}
+header a{margin-left:auto;font-weight:400}
+a{color:var(--indigo-soft);text-underline-offset:3px}
+h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.12;letter-spacing:-.02em;font-weight:600;margin:48px 0 14px;max-width:17ch}
+h2{font-size:1.3rem;font-weight:600;margin:0 0 4px}
+p{margin:0 0 14px;max-width:62ch}
+.muted{color:var(--muted)}
+section{margin-top:72px}
+.demo{display:grid;grid-template-columns:5fr 6fr;background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-top:36px;overflow:hidden}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:24px;align-content:start}
+label{font-size:.82rem;color:var(--muted)}
+input,select{display:block;width:100%;margin-top:4px;padding:9px 10px;background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:7px;font:inherit}
+button{font:inherit;font-weight:500;cursor:pointer;border:1px solid transparent;border-radius:7px;padding:10px 18px;background:var(--indigo);color:#fff}
+button.alt{background:transparent;border-color:var(--salmon);color:var(--salmon-soft)}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid var(--indigo-soft);outline-offset:2px}
+form button{grid-column:1/-1}
+.result{border-left:1px solid var(--line);padding:24px;display:flex;flex-direction:column;justify-content:center}
+.twins{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.twins span{display:block;font-size:.85rem;color:var(--muted)}
+.twins strong{display:block;font-size:clamp(1.5rem,4vw,2.4rem);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.twins div+div strong{color:var(--indigo-soft)}
+#verdict{margin:22px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.good{color:var(--indigo-soft)}.bad{color:var(--salmon-soft)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.stages{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.stages li{display:grid;grid-template-columns:64px 1fr 190px;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.bar{height:10px;background:var(--surface);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--indigo);transition:width .5s}
+li.stop .bar i{background:var(--salmon)}
+.note{font-size:.88rem;color:var(--muted);text-align:right}
+li.stop .note{color:var(--salmon-soft)}
+#outcome{min-height:1.6em;margin-top:14px;font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;list-style:none;padding:0;margin:18px 0 0;counter-reset:s}
+.steps li{border-top:2px solid var(--line);padding-top:12px;color:var(--muted);font-size:.93rem}
+.steps strong{display:block;color:var(--text);font-size:1rem}
+.steps strong::before{counter-increment:s;content:counter(s) ". "}
+details{border-bottom:1px solid var(--line)}
+details:first-of-type{border-top:1px solid var(--line)}
+summary{cursor:pointer;padding:18px 0;font-weight:600;font-size:1.05rem}
+details>div{padding-bottom:22px}
+pre{white-space:pre-wrap;font:inherit;font-size:.92rem;color:var(--muted);margin:0}
+table{width:100%;border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--muted)}
+footer.wrap{margin-top:64px;padding-top:24px;padding-bottom:40px;font-size:.9rem;color:var(--muted)}
+@media (max-width:760px){
+  .demo{grid-template-columns:1fr}
+  .result{border-left:0;border-top:1px solid var(--line)}
+  .steps{grid-template-columns:1fr 1fr}
+  .stages li{grid-template-columns:52px 1fr}
+  .note{grid-column:2;text-align:left}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<main>
-<header><img src="/static/logo.svg" alt=""><strong>Shadow Twin</strong></header>
-<h1>Rebuilding old software from the way it behaves</h1>
-<p>An old COBOL program prices parcels. Nobody reads its code. Shadow Twin probes it,
-rebuilds it in Python, and checks every answer before the new version takes over.</p>
-<p id="kind" class="card">Loading…</p>
+<header class="wrap"><img src="/static/logo.svg" alt="">Shadow Twin<a href="https://github.com/Jaser-Alsubhi/shadow-twin">GitHub</a></header>
+<main class="wrap">
+<h1>Rebuild old software without reading its code</h1>
+<p class="muted">An old COBOL program prices parcels. Shadow Twin studies its answers, rebuilds it in Python and checks the copy before it takes over.</p>
 
-<h2>How it works</h2>
-<div class="card">
-<ol>
-<li><strong>Probe.</strong> Send thousands of parcels to the old program and narrow in on the points where its answer jumps.</li>
-<li><strong>Explain.</strong> An AI model writes the rules in plain English, from inputs and outputs only.</li>
-<li><strong>Rebuild.</strong> It writes the rules as Python and repairs them wherever the two systems disagree.</li>
-<li><strong>Switch over.</strong> The new version takes a growing share of traffic, with rollback.</li>
-</ol>
-</div>
-
-<h2>Price a parcel on both systems</h2>
-<div class="card">
-<form id="form">
+<div class="demo">
+<form id="form" aria-label="Parcel details">
 <label>Weight (grams)<input name="weight_g" type="number" min="0" max="999999" value="2500" required></label>
 <label>Zone<input name="zone" type="number" min="0" max="9" value="2" required></label>
 <label>Declared value (SAR)<input name="value" type="number" min="0" max="99999" step="0.01" value="300" required></label>
 <label>Day (1 to 7)<input name="day" type="number" min="0" max="9" value="1" required></label>
 <label>Fragile<select name="fragile"><option value="">No</option><option value="1">Yes</option></select></label>
 <label>Member<select name="member"><option value="">No</option><option value="1">Yes</option></select></label>
-<button>Price it</button>
+<button>Price on both</button>
 </form>
-<div id="answer" aria-live="polite"></div>
+<div class="result" aria-live="polite">
+<div class="twins">
+<div><span>Old program</span><strong id="old">...</strong></div>
+<div><span>Shadow twin</span><strong id="new">...</strong></div>
 </div>
+<p id="verdict" class="muted">Pricing the example parcel</p>
+</div>
+</div>
+<p id="kind" class="muted" style="margin-top:14px;font-size:.9rem">Loading</p>
 
-<h2>Try the switch-over</h2>
-<div class="card">
-<p>The twin takes 1%, then 10%, 50% and 100% of the traffic. One stage with too many wrong
-answers sends everything back to the old program.</p>
+<section>
+<h2>Switch over safely</h2>
+<p class="muted">The twin takes more traffic in four stages. Too many wrong answers send everything back to the old program.</p>
+<div class="actions">
 <button id="go">Start switch-over</button>
 <button id="bug" class="alt">Plant a bug and try again</button>
-<div id="rollout" aria-live="polite"></div>
 </div>
+<ul class="stages" id="stages"></ul>
+<p id="outcome" aria-live="polite"></p>
+</section>
 
-<h2>The rulebook</h2>
-<div class="card"><pre id="rulebook">Loading…</pre></div>
+<section>
+<h2>How it works</h2>
+<ol class="steps">
+<li><strong>Probe</strong>Send thousands of parcels and find where the answer jumps.</li>
+<li><strong>Explain</strong>An AI model writes the rules in plain English.</li>
+<li><strong>Rebuild</strong>It turns the rules into Python and fixes the mismatches.</li>
+<li><strong>Switch over</strong>The copy takes over gradually and can be rolled back.</li>
+</ol>
+</section>
 
-<h2>Programs nobody wrote by hand</h2>
-<div class="card">
-<p>A generator makes pricing programs with random rules. The score is the share of 5,000
-parcels answered exactly right.</p>
-<div id="bench"></div>
-</div>
-
-<footer>Built by <a href="https://jaser-alsubhi.vercel.app">Jaser Alsubhi</a>. <a href="https://github.com/Jaser-Alsubhi/shadow-twin">Source code</a>.</footer>
+<section>
+<details><summary>The rulebook the AI wrote</summary><div><pre id="rulebook">Loading</pre></div></details>
+<details><summary>Tests on programs nobody wrote by hand</summary><div>
+<p class="muted">A generator makes pricing programs with random rules. The score is the share of 5,000 parcels answered exactly right. Testing is still running.</p>
+<div id="bench"></div></div></details>
+<details><summary>Limits</summary><div class="muted">
+<p>Matching on tested inputs does not prove two programs are identical.</p>
+<p>These programs are small. Real legacy systems have files, databases and stored state, which this does not handle.</p>
+</div></details>
+</section>
 </main>
+<footer class="wrap">Built by <a href="https://jaser-alsubhi.vercel.app">Jaser Alsubhi</a></footer>
 <script>
 const $ = id => document.getElementById(id);
 const money = a => a.status === "OK" ? "SAR " + (a.price / 100).toFixed(2) : a.status;
@@ -99,12 +146,12 @@ async function get(url, options) {
 }
 get("/api/status").then(s => {
   $("kind").textContent = s.twin === "agent"
-    ? `Running the AI agent's rewrite. It matched ${(s.result.holdout_rate * 100).toFixed(2)}% of ${s.result.holdout_total} parcels it never saw.`
-    : "Running the baseline (decision trees, no AI). The AI agent's rewrite is not published yet.";
+    ? `The twin was written by an AI agent. In its first run it matched ${(s.result.holdout_rate * 100).toFixed(2)}% of ${s.result.holdout_total.toLocaleString("en-GB")} unseen parcels, and still misses one rule.`
+    : "The twin is currently the baseline with no AI.";
   const table = element("table"), head = element("tr");
-  ["Program", "Baseline (no AI)", "AI agent"].forEach(t => head.append(element("th", t)));
+  ["Program", "Without AI", "AI agent"].forEach(t => head.append(element("th", t)));
   table.append(head);
-  const percent = v => v === undefined ? "Not run" : (v * 100).toFixed(1) + "%";
+  const percent = v => v === undefined ? "Not run yet" : (v * 100).toFixed(1) + "%";
   for (const row of s.benchmarks.baseline || []) {
     const ai = (s.benchmarks.agent || []).find(a => a.program === row.program);
     const tr = element("tr");
@@ -112,48 +159,61 @@ get("/api/status").then(s => {
     table.append(tr);
   }
   $("bench").replaceChildren(table);
-  $("rulebook").textContent = s.rulebook || "The agent has not written its rulebook yet.";
+  $("rulebook").textContent = (s.rulebook || "Not written yet.").replace(/\*\*|^#+ /gm, "");
 }).catch(e => $("kind").textContent = e.message);
 
-$("form").addEventListener("submit", async event => {
-  event.preventDefault();
-  const f = new FormData(event.target);
+async function price() {
+  const f = new FormData($("form"));
   const body = {weight_g:+f.get("weight_g"), zone:+f.get("zone"), day:+f.get("day"),
     value:Math.round(+f.get("value") * 100), fragile:!!f.get("fragile"), member:!!f.get("member")};
-  const out = $("answer");
+  const verdict = $("verdict");
   try {
     const r = await get("/api/price", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)});
-    const pair = element("div", undefined, "pair");
-    for (const [name, a] of [["Old program", r.legacy], ["Twin", r.twin]]) {
-      const box = element("div");
-      box.append(element("div", name), element("strong", money(a)));
-      pair.append(box);
-    }
-    out.replaceChildren(pair, element("p", r.match ? "Same answer" : "Different answer", r.match ? "good" : "bad"));
-  } catch (e) { out.replaceChildren(element("p", e.message, "bad")); }
-});
+    $("old").textContent = money(r.legacy);
+    $("new").textContent = money(r.twin);
+    verdict.textContent = r.match ? "Same answer" : "Different answer: the twin is wrong here";
+    verdict.className = r.match ? "good" : "bad";
+  } catch (e) {
+    $("old").textContent = $("new").textContent = "...";
+    verdict.textContent = e.message; verdict.className = "bad";
+  }
+}
+$("form").addEventListener("submit", event => { event.preventDefault(); price(); });
 
+const shares = [1, 10, 50, 100];
+function stages() {
+  $("stages").replaceChildren(...shares.map(share => {
+    const li = element("li"), bar = element("div", undefined, "bar");
+    bar.append(element("i"));
+    li.append(element("span", share + "%"), bar, element("span", "Waiting", "note"));
+    return li;
+  }));
+  $("outcome").textContent = "";
+}
+const pause = ms => new Promise(done => setTimeout(done, ms));
 async function rollout(bug) {
-  const out = $("rollout");
-  out.replaceChildren(element("p", "Running…"));
+  $("go").disabled = $("bug").disabled = true;
+  stages();
+  const out = $("outcome");
   try {
     const r = await get("/api/rollout?bug=" + bug, {method:"POST"});
-    const table = element("table");
-    const head = element("tr");
-    ["Twin's share", "Requests", "Wrong", "Result"].forEach(t => head.append(element("th", t)));
-    table.append(head);
-    for (const s of r.stages) {
-      const tr = element("tr");
-      tr.append(element("td", s.share * 100 + "%"), element("td", s.requests), element("td", s.mismatches),
-        element("td", s.passed ? "Passed" : "Stopped", s.passed ? "good" : "bad"));
-      table.append(tr);
+    for (const [i, s] of r.stages.entries()) {
+      const li = $("stages").children[i];
+      li.querySelector("i").style.width = shares[i] + "%";
+      await pause(600);
+      li.className = s.passed ? "" : "stop";
+      li.querySelector(".note").textContent = `${s.mismatches} wrong of ${s.requests}, ${s.passed ? "passed" : "stopped"}`;
     }
     const done = r.outcome === "switched_over";
-    out.replaceChildren(table, element("p", done ? "Switched over to the twin." : "Rolled back to the old program.", done ? "good" : "bad"));
-  } catch (e) { out.replaceChildren(element("p", e.message, "bad")); }
+    out.textContent = done ? "Switched over to the twin." : "Rolled back to the old program.";
+    out.className = done ? "good" : "bad";
+  } catch (e) { out.textContent = e.message; out.className = "bad"; }
+  $("go").disabled = $("bug").disabled = false;
 }
 $("go").onclick = () => rollout(false);
 $("bug").onclick = () => rollout(true);
+stages();
+price();
 </script>
 </body>
 </html>
