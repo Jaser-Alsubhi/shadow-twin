@@ -1,0 +1,23 @@
+{
+  "program": 17,
+  "run": 3,
+  "experiments": true,
+  "baseline": 0.7474,
+  "agent": 0.7475,
+  "no_repair": 0.6162,
+  "history": [
+    0.607,
+    0.7373333333333333,
+    0.7563333333333333,
+    0.7366666666666667,
+    0.7463333333333333,
+    0.7233333333333334
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 99,
+  "calls": 6,
+  "input_tokens": 86210,
+  "output_tokens": 5340,
+  "rulebook": "1. **Zone Validity & Rejection**: Parcels with `zone` equal to 0 or greater than 5 (or outside 1-4) are rejected (`REJECT`, 0). (Confidence: 100%)\n2. **Day Validity & Rejection**: Parcels with `day` less than 1 or greater than 7 are rejected (`REJECT`, 0). (Confidence: 100%)\n3. **Weight Validity & Rejection**: Parcels with `weight_g <= 0` are rejected. Parcels with `weight_g > 50000` require manual processing (`MANUAL`, 0). (Confidence: 100%)\n4. **Declared Value Surcharge**: For values above 200,000 halalas, a surcharge of 2% (0.02) of the excess value (`value - 200000`) is added. (Confidence: 100%)\n5. **Base Price by Zone**: Zone 1 base is ~4100, Zone 2 is ~4650, Zone 3 is ~7150, Zone 4 is ~2700 (exact base rates scale slightly depending on weight tiers). (Confidence: 95%)\n6. **Weight Scaling**: Weight up to 2000g uses base rate; weight above 2000g scales proportionally with an incremental per-gram rate. (Confidence: 95%)\n7. **Surcharges & Discounts**: Fragile items add a fixed fee, Member status provides a fixed discount, and specific days (like Day 1) apply a percentage multiplier. (Confidence: 95%)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if zone < 1 or zone > 4:\n        return (\"REJECT\", 0)\n    if day < 1 or day > 7:\n        return (\"REJECT\", 0)\n    if weight_g <= 0:\n        return (\"REJECT\", 0)\n    if weight_g > 50000:\n        return (\"MANUAL\", 0)\n\n    zone_base = {1: 4100, 2: 4650, 3: 7150, 4: 2700}\n    base = zone_base.get(zone, 2700)\n    \n    if weight_g <= 2000:\n        weight_cost = base\n    else:\n        extra = weight_g - 2000\n        weight_cost = base + extra * 1.56\n        \n    fragile_add = 1250 if fragile else 0\n    member_disc = -1200 if member else 0\n    \n    day_mult = {1: 1.03, 2: 1.0, 3: 1.0, 4: 1.0, 5: 1.0, 6: 1.0, 7: 1.0}\n    \n    subtotal = (weight_cost + fragile_add + member_disc) * day_mult.get(day, 1.0)\n    \n    if value > 200000:\n        excess_val = value - 200000\n        subtotal += int(excess_val * 0.02)\n        \n    return (\"OK\", int(round(subtotal)))\n"
+}
