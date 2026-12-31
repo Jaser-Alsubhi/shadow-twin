@@ -27,6 +27,10 @@ get("/api/assessment").then(a => {
     ["Weight", "Zone", "Value", "Day", "Old", "Twin", "Rules"],
     a.failures.map(f => [f.weight_g + " g", f.zone, sar(f.value), f.day, answer(f.old), answer(f.twin), f.rules.join(", ")])
   ) : element("p", "No mismatches found."));
+  $("proof").replaceChildren(grid(["Rule", "Example parcel", "Both answered"],
+    a.rules.flatMap(r => r.examples.slice(0, 2).map(e => [r.number,
+      `${e.weight_g} g, zone ${e.zone}, ${sar(e.value)}, day ${e.day}${e.fragile ? ", fragile" : ""}${e.member ? ", member" : ""}`,
+      answer(e.answer)]))));
   $("ranking").replaceChildren(grid(["Run", "Risk", "AI agent", "No AI", "At thresholds", "Minutes"],
     [...a.runs].sort((x, y) => y.risk - x.risk).map(r => [label(r), r.risk, percentage(r.agent),
       percentage(r.baseline, 1), percentage(r.edges), r.minutes])));
