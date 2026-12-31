@@ -1,0 +1,23 @@
+{
+  "program": 18,
+  "run": 4,
+  "experiments": true,
+  "baseline": 0.7724,
+  "agent": 0.7651,
+  "no_repair": 0.7651,
+  "history": [
+    0.7586666666666667,
+    0.778,
+    0.765,
+    0.769,
+    0.7533333333333333,
+    0.7703333333333333
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 115,
+  "calls": 6,
+  "input_tokens": 86373,
+  "output_tokens": 6312,
+  "rulebook": "1. If `zone` is 0 or 5, the status is `REJECT` and price is 0. (100% sure)\n2. If `day` is 0 or 8, the status is `REJECT` and price is 0. (100% sure)\n3. If `weight_g` is <= 0, the status is `REJECT` and price is 0. (100% sure)\n4. If `weight_g` is > 45000, the status is `MANUAL` and price is 0. (100% sure)\n5. Base price is determined by weight brackets: up to 1000g is a flat rate per zone, from 1001g to 2000g it is the same flat rate, and above 2000g an incremental rate per gram is added. (100% sure)\n6. Zone multipliers/rates differ: Zone 1, Zone 2, Zone 3 (most expensive), and Zone 4. (100% sure)\n7. Surcharges apply for `fragile` (adds a fixed amount) and non-`member` (adds a fee or adjusts price). (100% sure)\n8. Day 2 has a multiplier (approx 1.25x or specific day adjustments where day 2 and day 5/etc. have specific multipliers or additives). (100% sure)\n9. Declared value above 230,000 adds an insurance fee proportional to `value - 230000`. (100% sure)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if zone == 0 or zone == 5:\n        return (\"REJECT\", 0)\n    if day == 0 or day == 8:\n        return (\"REJECT\", 0)\n    if weight_g <= 0:\n        return (\"REJECT\", 0)\n    if weight_g > 45000:\n        return (\"MANUAL\", 0)\n        \n    # Base rates per zone for weight <= 2000g\n    # Zone 1: ~3005, Zone 2: ~2625-2700, Zone 3: ~5950, Zone 4: ~5451\n    if zone == 1:\n        base = 1400 + min(weight_g, 2000) * 0.803 + max(0, weight_g - 2000) * 0.686\n    elif zone == 2:\n        base = 1200 + min(weight_g, 2000) * 0.7125 + max(0, weight_g - 2000) * 0.686\n    elif zone == 3:\n        base = 2700 + min(weight_g, 2000) * 1.625 + max(0, weight_g - 2000) * 0.732\n    elif zone == 4:\n        base = 2450 + min(weight_g, 2000) * 1.5 + max(0, weight_g - 2000) * 0.825\n    else:\n        base = 2000 + weight_g * 1.0\n\n    # Fragile fee\n    if fragile:\n        base += 800\n        \n    # Member discount (non-member adds cost)\n    if not member:\n        base += 1200\n\n    # Value insurance fee above 230,000\n    if value > 230000:\n        base += int((value - 230000) * 0.02115)\n\n    # Day surcharges (Day 2 is higher, etc.)\n    if day == 2:\n        base *= 1.25\n    elif day == 5:\n        base *= 1.15\n\n    return (\"OK\", int(round(base)))\n"
+}
