@@ -1,0 +1,23 @@
+{
+  "program": 11,
+  "run": 4,
+  "experiments": true,
+  "baseline": 0.6522,
+  "agent": 0.632,
+  "no_repair": 0.6319,
+  "history": [
+    0.6363333333333333,
+    0.647,
+    0.633,
+    0.641,
+    0.6303333333333333,
+    0.6363333333333333
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 82,
+  "calls": 6,
+  "input_tokens": 84710,
+  "output_tokens": 4477,
+  "rulebook": "1. If weight_g <= 0 or zone == 0 or zone > 4 or day == 0 or day == 8: status is REJECT, price is 0. (100% sure)\n2. If weight_g > 70000: status is MANUAL, price is 0. (100% sure)\n3. Otherwise, status is OK. (100% sure)\n4. Base pricing starts with a base rate dependent on the zone for weights up to 1000g (Zone 1: ~3906, Zone 2: ~4128, Zone 3: ~5922, Zone 4: ~4002), with additional weight scaled linearly per gram or kg tier. (100% sure)\n5. Zone multipliers affect the distance-based scaling of the rate. (100% sure)\n6. Fragile and member flags act as proportional modifiers or flat adjustments to the subtotal. (95% sure)\n7. Day of week (specifically day 4) applies a multiplier to the subtotal. (95% sure)\n8. Value-based insurance scales proportionally with declared value across the entire value or above a threshold. (95% sure)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if weight_g <= 0 or zone == 0 or zone > 4 or day == 0 or day == 8:\n        return \"REJECT\", 0\n    if weight_g > 70000:\n        return \"MANUAL\", 0\n        \n    # Calibrated base rates and weight coefficients\n    base_rates = {1: 3906, 2: 4128, 3: 5922, 4: 4002}\n    zone_factor = {1: 1.0, 2: 1.05, 3: 1.35, 4: 1.02}\n    \n    # Weight scaling\n    w_effective = min(weight_g, 70000)\n    base = base_rates.get(zone, 3906)\n    \n    if w_effective > 1000:\n        base += (w_effective - 1000) * (0.35 * zone_factor.get(zone, 1.0))\n        \n    if fragile:\n        base *= 1.08\n    if member:\n        base *= 0.95\n    if day == 4:\n        base *= 1.25\n        \n    # Value scaling / insurance\n    base += value * 0.0085\n    \n    return \"OK\", int(round(base))\n"
+}
