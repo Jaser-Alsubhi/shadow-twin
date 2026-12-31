@@ -1,4 +1,5 @@
 """The website. Visitors send parcel values, never code. The server holds no API key."""
+import bisect
 import json
 import random
 import time
@@ -13,9 +14,10 @@ from pydantic import BaseModel, Field
 
 from shadowtwin import baseline
 from shadowtwin.compare import call, sample
+from shadowtwin.explain import rule_lines, rules_used
 from shadowtwin.runner import ROOT, Parcel, run
 from shadowtwin.sandbox import load
-from shadowtwin.switchover import rollout
+from shadowtwin.switchover import audit, rollout
 
 STATIC = Path(__file__).parent / "static"
 ARTIFACTS = ROOT / "artifacts"
@@ -32,6 +34,23 @@ def twin():
     if source.exists():
         return load(source.read_text(encoding="utf-8")), "agent"
     return baseline.load_saved(), "baseline"
+
+
+def assessment_data() -> dict:
+    path = ARTIFACTS / "assessment.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def explain(p: Parcel) -> dict:
+    """The rules behind the twin's answer, and whether it sits where mistakes were found."""
+    function, kind = twin()
+    if kind != "agent":
+        return {"rules": [], "unsure": False}
+    source = (ARTIFACTS / "twin.py").read_text(encoding="utf-8")
+    unsure = assessment_data().get("unsure", {"cuts": [], "cells": []})
+    cell = f"{p.zone}:{bisect.bisect_left(unsure['cuts'], p.value)}"
+    return {"rules": rules_used(function, p, rule_lines(source)),
+            "unsure": cell in unsure["cells"]}
 
 
 def limit(request: Request, cost: int = 1, per_minute: int = 60) -> None:
@@ -89,7 +108,7 @@ def price(parcel: ParcelIn, request: Request):
     p = Parcel(**parcel.model_dump())
     old, new = legacy(p), call(twin()[0], p)
     return {"legacy": {"status": old[0], "price": old[1]},
-            "twin": {"status": new[0], "price": new[1]}, "match": old == new}
+            "twin": {"status": new[0], "price": new[1]}, "match": old == new, **explain(p)}
 
 
 @app.post("/api/rollout")
@@ -104,4 +123,20 @@ def run_rollout(request: Request, bug: bool = False):
             return status, amount + 100 if parcel["day"] == 5 else amount
 
     parcels = sample(70_000 + random.randrange(5), 400)
-    return {"twin": kind, "bug": bug, **rollout(legacy, function, parcels)}
+    result = rollout(legacy, function, parcels)
+    return {"twin": kind, "bug": bug, "audit": audit(result), **result}
+
+
+@app.get("/api/assessment")
+def assessment():
+    return assessment_data()
+
+
+@app.get("/regression.csv")
+def regression():
+    return FileResponse(ARTIFACTS / "regression.csv", filename="shadow-twin-regression.csv")
+
+
+@app.get("/case")
+def case():
+    return FileResponse(STATIC / "case.html")
