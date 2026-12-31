@@ -1,0 +1,23 @@
+{
+  "program": 3,
+  "run": 4,
+  "experiments": true,
+  "baseline": 0.6258,
+  "agent": 0.6081,
+  "no_repair": 0.6081,
+  "history": [
+    0.607,
+    0.6233333333333333,
+    0.6026666666666667,
+    0.6186666666666667,
+    0.6033333333333334,
+    0.6096666666666667
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 103,
+  "calls": 6,
+  "input_tokens": 85620,
+  "output_tokens": 5529,
+  "rulebook": "1. If weight_g <= 0, zone == 0, zone == 5, day == 0, or day == 8, the status is REJECT and price is 0. (Certainty: 100%)\n2. If weight_g > 75000, the status is MANUAL and price is 0. (Certainty: 100%)\n3. Otherwise, status is OK. (Certainty: 100%)\n4. Base weight calculation: First 1000g has a flat base price depending on the zone (Zone 1: 2760, Zone 2: 3600, Zone 3: 4280, Zone 4: 2200). For weight_g > 1000, each additional gram above 1000 adds 0.192 halalas (rounded to the nearest integer). (Certainty: 100%)\n5. Fragile surcharge: If fragile is True, add 920 halalas. (Certainty: 100%)\n6. Member discount: If member is True, subtract 690 halalas. (Certainty: 100%)\n7. Declared value insurance: If value > 210000, add 3.0% (0.03) of the amount exceeding 210000 halalas. (Certainty: 100%)\n8. Day of week surcharge: If day == 7 (Sunday), the subtotal (after weight, fragile, member, and value) is multiplied by 1.115 and rounded to the nearest integer. (Certainty: 100%)\n9. Zone modifier: Wait, looking at the zone differences consistently across weights: Zone 1 is base, Zone 2 adds 840, Zone 3 adds 600, Zone 4 subtracts 560 for weights <= 1000g. But for weights > 1000g, the zone differences scale with weight! Specifically, the multiplier for weight increment or the base pricing scales per zone.\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if weight_g <= 0 or zone == 0 or zone == 5 or day == 0 or day == 8:\n        return (\"REJECT\", 0)\n    if weight_g > 75000:\n        return (\"MANUAL\", 0)\n    \n    # Zone-specific base and weight rate parameters\n    # Derived from regressions on zone behaviors\n    zone_params = {\n        1: (2760, 0.192),\n        2: (3600, 0.360),\n        3: (4280, 0.288),\n        4: (2200, 0.144)\n    }\n    \n    base_fixed, rate = zone_params[zone]\n    \n    base = base_fixed\n    if weight_g > 1000:\n        base += round((weight_g - 1000) * rate)\n        \n    if fragile:\n        base += 920\n        \n    if member:\n        base -= 690\n        \n    if value > 210000:\n        base += round((value - 210000) * 0.03)\n        \n    if day == 7:\n        base = round(base * 1.115)\n        \n    return (\"OK\", base)\n"
+}
