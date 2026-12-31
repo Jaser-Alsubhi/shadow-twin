@@ -1,0 +1,23 @@
+{
+  "program": 17,
+  "run": 4,
+  "experiments": true,
+  "baseline": 0.7474,
+  "agent": 0.7374,
+  "no_repair": 0.7374,
+  "history": [
+    0.737,
+    0.756,
+    0.7366666666666667,
+    0.7436666666666667,
+    0.7233333333333334,
+    0.7413333333333333
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 114,
+  "calls": 6,
+  "input_tokens": 84989,
+  "output_tokens": 4783,
+  "rulebook": "1. If `weight_g` <= 0, status is REJECT and price is 0. (Certain)\n2. If `weight_g` > 50000, status is MANUAL and price is 0. (Certain)\n3. If `zone` is 0 or 5, status is REJECT and price is 0. (Certain)\n4. If `day` is 0 or 8, status is REJECT and price is 0. (Certain)\n5. Base price is determined by zone: Zone 1 = ~4708, Zone 2 = ~4092, Zone 3 = ~6292, Zone 4 = ~3476 for baseline lightweight packages. (High)\n6. Weight pricing uses a stepped or continuous function where weight adds substantially to the base price, scaling with weight and value. (High)\n7. Declared value heavily increases the price for higher amounts (proportional insurance / ad valorem fee). (Certain)\n8. Fragile parcels add an extra fee. (Certain)\n9. Member status provides a discount. (Certain)\n10. Day of the week introduces minor adjustments (e.g. Day 1 surcharge). (Certain)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if weight_g <= 0:\n        return (\"REJECT\", 0)\n    if zone == 0 or zone == 5:\n        return (\"REJECT\", 0)\n    if day == 0 or day == 8:\n        return (\"REJECT\", 0)\n    if weight_g > 50000:\n        return (\"MANUAL\", 0)\n\n    # Base rates by zone\n    base_rates = {1: 4708, 2: 4092, 3: 6292, 4: 3476}\n    base = base_rates.get(zone, 4092)\n\n    # Weight component (approximate linear scaling per gram/kg over threshold)\n    if weight_g > 2000:\n        base += int((weight_g - 2000) * 1.35)\n    elif weight_g > 1:\n        # minor weight scaling\n        pass\n\n    # Fragile fee\n    if fragile:\n        base += 1100\n\n    # Member discount\n    if member:\n        base -= 1500\n    else:\n        base += 500\n\n    # Day adjustment\n    if day == 1:\n        base += 200\n\n    # Value / Insurance fee (ad valorem component based on declared value)\n    if value > 0:\n        base += int(value * 0.02)\n\n    return (\"OK\", int(base))\n"
+}
