@@ -132,6 +132,17 @@ def assessment():
     return assessment_data()
 
 
+@app.get("/api/extra")
+def extra():
+    """Results of the queued tests. Each stays null until it has run."""
+    found = {}
+    for name in ("daysdiff", "weekday", "loyalty"):
+        path = ARTIFACTS / "generic" / f"{name}.json"
+        found[name] = json.loads(path.read_text(encoding="utf-8"))["holdout_rate"] \
+            if path.exists() else None
+    return found
+
+
 @app.get("/regression.csv")
 def regression():
     return FileResponse(ARTIFACTS / "regression.csv", filename="shadow-twin-regression.csv")
