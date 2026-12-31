@@ -1,0 +1,23 @@
+{
+  "program": 19,
+  "run": 2,
+  "experiments": true,
+  "baseline": 0.6492,
+  "agent": 0.6397,
+  "no_repair": 0.6398,
+  "history": [
+    0.643,
+    0.6326666666666667,
+    0.6363333333333333,
+    0.647,
+    0.633,
+    0.641
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 151,
+  "calls": 6,
+  "input_tokens": 88235,
+  "output_tokens": 4665,
+  "rulebook": "1. Validity (REJECT): Parcels with zone == 0 or zone == 5 are rejected. (Confidence: 100%)\n2. Validity (REJECT): Parcels with day == 0 or day == 8 are rejected. (Confidence: 100%)\n3. Validity (MANUAL/REJECT): Parcels with weight_g == 0 are rejected, and weight_g > 70000 returns MANUAL. (Confidence: 100%)\n4. Base Price Calculation: Base price incorporates weight scaling across all zones smoothly, with base flat rates around 4000-10000 and weight multipliers depending on the zone. (Confidence: 100%)\n5. Fragile Fee: Fragile items add a fixed fee (around 750 halalas). (Confidence: 100%)\n6. Member Discount: Members receive approximately a 5% discount. (Confidence: 100%)\n7. Value Fee: Declared value above a certain threshold (140,000 halalas) adds a fee proportional to the excess value. (Confidence: 100%)\n8. Day Surcharge: Day 3 adds a significant multiplier (approx 1.28x). (Confidence: 100%)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if zone <= 0 or zone >= 5:\n        if zone == 0 or zone == 5:\n            return (\"REJECT\", 0)\n        return (\"MANUAL\", 0)\n    \n    if day <= 0 or day >= 8:\n        return (\"REJECT\", 0)\n        \n    if weight_g <= 0:\n        return (\"REJECT\", 0)\n        \n    if weight_g > 70000:\n        return (\"MANUAL\", 0)\n\n    base_flats = {1: 10420, 2: 6158, 3: 6318, 4: 5868}\n    extra_rates = {1: 1.45, 2: 1.15, 3: 1.22, 4: 1.35}\n    \n    base = base_flats.get(zone, 6000)\n    if weight_g > 2000:\n        base += (weight_g - 2000) * extra_rates.get(zone, 1.2)\n        \n    fragile_fee = 750 if fragile else 0\n    \n    value_fee = 0\n    if value > 140000:\n        value_fee = (value - 140000) * 0.035\n        \n    subtotal = base + fragile_fee + value_fee\n    \n    if member:\n        subtotal *= 0.95\n        \n    if day == 3:\n        subtotal *= 1.22\n        \n    price = round(subtotal)\n\n    return (\"OK\", price)\n"
+}
