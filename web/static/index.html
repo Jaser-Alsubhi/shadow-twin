@@ -52,6 +52,18 @@ form button{grid-column:1/-1}
 .twins strong{display:block;font-size:clamp(1.5rem,4vw,2.4rem);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .twins div+div strong{color:var(--indigo-soft)}
 #verdict{margin:22px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.why{font-size:.9rem;color:var(--muted);margin:8px 0 0}
+.figures{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:18px 0}
+.figures span{display:block;font-size:.85rem;color:var(--muted)}
+.figures strong{display:block;font-size:1.8rem;font-weight:600;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto;margin:14px 0}
+.scroll td,.scroll th{white-space:nowrap;padding-right:14px}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:14px 0}
+.row label{flex:1 1 180px}
+.rounds{display:flex;align-items:flex-end;gap:8px;height:130px;margin:14px 0 4px}
+.rounds div{flex:1;max-width:80px;text-align:center;font-size:.78rem;color:var(--muted)}
+.rounds i{display:block;background:var(--indigo);border-radius:4px 4px 0 0}
+#audit{margin-top:8px}
 .good{color:var(--indigo-soft)}.bad{color:var(--salmon-soft)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
 .stages{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
@@ -80,6 +92,7 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:36px 0 40px;font
   .result{border-left:0;border-top:1px solid var(--line)}
   .steps{grid-template-columns:1fr 1fr}
   .stages li{grid-template-columns:52px 1fr}
+  .figures{grid-template-columns:1fr}
   .cols{grid-template-columns:1fr 1fr}.cols>div:first-child{grid-column:1/-1}
   nav a:not(:last-child){display:none}
   .note{grid-column:2;text-align:left}
@@ -88,7 +101,7 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:36px 0 40px;font
 </style>
 </head>
 <body>
-<header class="wrap"><img src="/static/logo.svg" alt="">Shadow Twin<nav aria-label="Main"><a href="#demo">Demo</a><a href="#how">How it works</a><a href="#about">About</a><a href="https://github.com/Jaser-Alsubhi/shadow-twin">GitHub</a></nav></header>
+<header class="wrap"><img src="/static/logo.svg" alt="">Shadow Twin<nav aria-label="Main"><a href="#demo">Demo</a><a href="#verdict-section">Verdict</a><a href="#play">Beat the AI</a><a href="#how">How it works</a><a href="/case">Case study</a><a href="#about">About</a><a href="https://github.com/Jaser-Alsubhi/shadow-twin">GitHub</a></nav></header>
 <main class="wrap">
 <h1>Rebuild old software without reading its code</h1>
 <p class="muted">An old COBOL program prices parcels. Shadow Twin studies its answers, rebuilds it in Python and checks the copy before it takes over.</p>
@@ -114,6 +127,7 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:36px 0 40px;font
 <div><span>Shadow twin</span><strong id="new">...</strong></div>
 </div>
 <p id="verdict" class="muted">Pricing the example parcel</p>
+<p id="why" class="why"></p>
 </div>
 </div>
 <p id="kind" class="muted" style="margin-top:14px;font-size:.9rem">Loading</p>
@@ -127,6 +141,32 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:36px 0 40px;font
 </div>
 <ul class="stages" id="stages"></ul>
 <p id="outcome" aria-live="polite"></p>
+<details><summary>Audit log</summary><div><pre id="audit">Run a switch-over first.</pre></div></details>
+</section>
+
+<section id="verdict-section">
+<h2>Should you switch?</h2>
+<p class="muted">After the normal tests, the twin is attacked around every number in its own code, because that is where rules go wrong.</p>
+<div class="figures">
+<div><span>Verdict</span><strong id="decision">...</strong></div>
+<div><span>Risk, 0 safest to 100</span><strong id="risk">...</strong></div>
+<div><span>Undercharged per 10,000 random parcels</span><strong id="money">...</strong></div>
+</div>
+<p id="evidence-line" class="muted"></p>
+<details><summary>Where it fails</summary><div><p class="muted">Real answers from the old program next to the twin's.</p><div class="scroll" id="failures"></div></div></details>
+<details><summary>Regression tests you can keep</summary><div><p class="muted">Inputs covering different routes through the rules, with the old program's answers.</p><p><a href="/regression.csv">Download the CSV</a></p></div></details>
+</section>
+
+<section id="play">
+<h2>Beat the AI</h2>
+<p class="muted">Guess what the old program charges. Then see how close you and the twin were.</p>
+<p id="puzzle">Loading</p>
+<div class="row">
+<label>Your guess (SAR)<input id="guess" type="number" min="0" step="0.01"></label>
+<button id="answer">Check</button><button id="next" class="alt">New parcel</button>
+</div>
+<p id="play-result" aria-live="polite"></p>
+<p id="score" class="muted"></p>
 </section>
 
 <section>
@@ -141,6 +181,22 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:36px 0 40px;font
 
 <section>
 <details><summary>The rulebook the AI wrote</summary><div><pre id="rulebook">Loading</pre></div></details>
+<details><summary>Watch it learn, round by round</summary><div>
+<p class="muted">The share of test parcels matched after each attempt in a finished run.</p>
+<div class="row"><label>Run<select id="run-pick"></select></label></div>
+<div class="rounds" id="rounds"></div></div></details>
+<details><summary>Every finished run, riskiest first</summary><div>
+<p class="muted">The same ranking a team could use to decide which program to move last.</p>
+<div class="scroll" id="ranking"></div></div></details>
+<details><summary>What could this save?</summary><div>
+<p class="muted">An estimate from your own assumptions. The starting numbers are placeholders, not measurements.</p>
+<div class="row">
+<label>Programs<input id="s-programs" type="number" value="10" min="1"></label>
+<label>Weeks to rewrite one by hand<input id="s-weeks" type="number" value="4" min="0"></label>
+<label>Weeks with this method, including review<input id="s-ai" type="number" value="2" min="0"></label>
+<label>Cost of one engineer week (SAR)<input id="s-cost" type="number" value="8000" min="0"></label>
+</div>
+<p id="saving"></p></div></details>
 <details><summary>Tests on programs nobody wrote by hand</summary><div>
 <p class="muted">A generator makes pricing programs with random rules. The score is the share of 5,000 parcels answered exactly right. Testing is still running.</p>
 <div id="bench"></div></div></details>
@@ -161,6 +217,8 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding:36px 0 40px;font
 <div><strong>Shadow Twin</strong>AI reverse engineering of legacy systems.</div>
 <div><strong>Project</strong><ul>
 <li><a href="https://github.com/Jaser-Alsubhi/shadow-twin">Source code</a></li>
+<li><a href="/case">Case study</a></li>
+<li><a href="/docs">API</a></li>
 <li><a href="https://github.com/Jaser-Alsubhi/shadow-twin/blob/main/docs/RESULTS.md">Test results</a></li>
 <li><a href="https://github.com/Jaser-Alsubhi/shadow-twin/blob/main/docs/ARCHITECTURE.md">Architecture</a></li>
 </ul></div>
@@ -215,6 +273,8 @@ async function price() {
     $("new").textContent = money(r.twin);
     verdict.textContent = r.match ? "Same answer" : "Different answer: the twin is wrong here";
     verdict.className = r.match ? "good" : "bad";
+    $("why").textContent = (r.rules.length ? `Rules used: ${r.rules.join(", ")}. ` : "")
+      + (r.unsure ? "Not sure: mistakes were found near these inputs." : "");
   } catch (e) {
     $("old").textContent = $("new").textContent = "...";
     verdict.textContent = e.message; verdict.className = "bad";
@@ -236,6 +296,7 @@ const pause = ms => new Promise(done => setTimeout(done, ms));
 async function rollout(bug) {
   $("go").disabled = $("bug").disabled = true;
   stages();
+  $("audit").textContent = "Running";
   const out = $("outcome");
   try {
     const r = await get("/api/rollout?bug=" + bug, {method:"POST"});
@@ -249,6 +310,7 @@ async function rollout(bug) {
     const done = r.outcome === "switched_over";
     out.textContent = done ? "Switched over to the twin." : "Rolled back to the old program.";
     out.className = done ? "good" : "bad";
+    $("audit").textContent = r.audit.join("\n");
   } catch (e) { out.textContent = e.message; out.className = "bad"; }
   $("go").disabled = $("bug").disabled = false;
 }
@@ -262,5 +324,6 @@ $("bug").onclick = () => rollout(true);
 stages();
 price();
 </script>
+<script src="/static/evidence.js"></script>
 </body>
 </html>
