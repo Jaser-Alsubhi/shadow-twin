@@ -46,6 +46,10 @@ get("/api/assessment").then(a => {
   if (a.runs.length) draw();
 }).catch(() => $("decision").textContent = "Unavailable");
 
+get("/api/extra").then(x => $("extra").replaceChildren(grid(["Program", "Matched on unseen inputs"],
+  [["Days between two dates", x.daysdiff], ["Day of the week", x.weekday], ["Loyalty pricing with memory", x.loyalty]]
+    .map(([name, v]) => [name, v === null ? "Not run yet" : percentage(v)])))).catch(() => {});
+
 // Beat the AI
 let parcel, played = 0, won = 0, lost = 0;
 const between = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
