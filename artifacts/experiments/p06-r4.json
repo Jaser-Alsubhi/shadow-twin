@@ -1,0 +1,23 @@
+{
+  "program": 6,
+  "run": 4,
+  "experiments": true,
+  "baseline": 0.851,
+  "agent": 0.8414,
+  "no_repair": 0.8414,
+  "history": [
+    0.8446666666666667,
+    0.8546666666666667,
+    0.8483333333333334,
+    0.84,
+    0.8316666666666667,
+    0.8443333333333334
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 83,
+  "calls": 6,
+  "input_tokens": 84119,
+  "output_tokens": 4995,
+  "rulebook": "1. Parcels with weight_g <= 0 or weight_g > 30000 are REJECT (weight_g <= 0) or MANUAL (weight_g > 30000). (100% sure)\n2. Parcels with zone == 0 or zone >= 5 are REJECT. (100% sure)\n3. Parcels with day == 0 or day >= 8 are REJECT. (100% sure)\n4. The declared value heavily drives the price, scaling almost linearly with declared value (e.g. value / 50 or similar proportional addition, plus value-based tiered additions). (100% sure)\n5. Base shipping cost is calculated from weight and zone, but declared value adds a massive ad-valorem insurance/risk component (roughly 2% of declared value, or similar rate). (100% sure)\n6. Fragile items add a proportional or flat fee depending on weight/value. (100% sure)\n7. Member status provides a discount. (100% sure)\n8. Day 7 (weekend) adds a surcharge. (100% sure)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if weight_g <= 0 or zone <= 0 or zone >= 5 or day <= 0 or day >= 8:\n        return (\"REJECT\", 0)\n    \n    if weight_g > 30000:\n        return (\"MANUAL\", 0)\n        \n    # Zone base weights and factors\n    zone_base_fee = {\n        1: 5000,\n        2: 4000,\n        3: 2500,\n        4: 4500\n    }\n    \n    # Weight incremental cost per gram varies by zone\n    zone_weight_rate = {\n        1: 0.45,\n        2: 0.40,\n        3: 0.35,\n        4: 0.42\n    }\n    \n    base = zone_base_fee.get(zone, 4000)\n    w_rate = zone_weight_rate.get(zone, 0.4)\n    \n    weight_cost = weight_g * w_rate\n    \n    # Declared value is a huge driver in this pricing model (approx 2% of value)\n    value_cost = value * 0.02\n    \n    fragile_fee = 1500 if fragile else 0\n    member_discount = -1000 if member else 0\n    day_surcharge = 2000 if day == 7 else 0\n    \n    total = base + weight_cost + value_cost + fragile_fee + member_discount + day_surcharge\n    \n    return (\"OK\", int(round(total)))\n"
+}
