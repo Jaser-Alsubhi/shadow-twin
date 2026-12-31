@@ -1,0 +1,18 @@
+{
+  "program": 3,
+  "run": 1,
+  "experiments": true,
+  "baseline": 0.6258,
+  "agent": 1.0,
+  "no_repair": 1.0,
+  "history": [
+    1.0
+  ],
+  "model": "gemini-3.8-flash",
+  "seconds": 361,
+  "calls": 1,
+  "input_tokens": 11455,
+  "output_tokens": 28408,
+  "rulebook": "### Parcel Pricing Rulebook\n\n1. **Input Validation (Certainty: 100%)**:\n   - The parcel is rejected (`status = \"REJECT\"`, `price = 0`) if any of the following hold:\n     - `zone` is not in `{1, 2, 3, 4}`.\n     - `day` is not in `{1, 2, 3, 4, 5, 6, 7}`.\n     - `weight_g <= 0`.\n\n2. **Weight Limit Check (Certainty: 100%)**:\n   - If the parcel is valid but `weight_g > 75000`, processing requires manual handling (`status = \"MANUAL\"`, `price = 0`).\n\n3. **Base Zone Rate (Certainty: 100%)**:\n   - Zone 1: 2300 halalas\n   - Zone 2: 4500 halalas\n   - Zone 3: 4200 halalas\n   - Zone 4: 1600 halalas\n\n4. **Weight Surcharge (Certainty: 100%)**:\n   - Parcels with `weight_g <= 4000` incur no weight surcharge (0 halalas).\n   - Parcels with `weight_g > 4000` incur a surcharge of `720 + math.floor((weight_g - 4001) * 0.18)` halalas.\n   - The standard shipping cost is `base_zone_rate + weight_surcharge`.\n\n5. **Day 7 (Sunday) Surcharge (Certainty: 100%)**:\n   - If `day == 7`, an additional weekend surcharge of `math.floor(standard_shipping_cost * 0.18)` halalas is assessed.\n   - This surcharge is computed strictly on the standard shipping cost (base rate + weight surcharge).\n\n6. **Fragile Handling Fee (Certainty: 100%)**:\n   - If `fragile` is `True`, a fixed fee of 1150 halalas is added.\n\n7. **Declared Value Insurance Fee (Certainty: 100%)**:\n   - If `value > 210000` halalas, an insurance fee of `math.floor(value * 0.03)` halalas is assessed.\n   - If `value <= 210000` halalas, no value fee is added (0 halalas).\n\n8. **Subtotal Calculation (Certainty: 100%)**:\n   - `subtotal = standard_shipping_cost + sunday_surcharge + fragile_fee + value_fee`.\n\n9. **Membership Discount (Certainty: 100%)**:\n   - If `member` is `True`, a 20% discount applies to the total amount: `final_price = math.floor(subtotal * 0.8)`.\n   - Otherwise, `final_price = subtotal`.\n\n10. **Output (Certainty: 100%)**:\n    - Return `(\"OK\", final_price)`.\n",
+  "code": "import math\n\ndef price_parcel(weight_g: int, zone: int, fragile: bool, member: bool, value: int, day: int):\n    # Rule 1: Validation\n    if zone not in (1, 2, 3, 4) or day not in range(1, 8) or weight_g <= 0:\n        return \"REJECT\", 0\n\n    # Rule 2: Manual weight check\n    if weight_g > 75000:\n        return \"MANUAL\", 0\n\n    # Rule 3: Base zone cost\n    zone_base_costs = {\n        1: 2300,\n        2: 4500,\n        3: 4200,\n        4: 1600,\n    }\n    base_cost = zone_base_costs[zone]\n\n    # Rule 4: Weight surcharge\n    if weight_g <= 4000:\n        weight_surcharge = 0\n    else:\n        weight_surcharge = 720 + math.floor((weight_g - 4001) * 0.18)\n\n    shipping_cost = base_cost + weight_surcharge\n\n    # Rule 5: Day 7 (Sunday) surcharge\n    day_surcharge = math.floor(shipping_cost * 0.18) if day == 7 else 0\n\n    # Rule 6: Fragile fee\n    fragile_fee = 1150 if fragile else 0\n\n    # Rule 7: Declared value fee\n    value_fee = math.floor(value * 0.03) if value > 210000 else 0\n\n    # Rule 8: Subtotal\n    subtotal = shipping_cost + day_surcharge + fragile_fee + value_fee\n\n    # Rule 9: Member discount\n    if member:\n        price = math.floor(subtotal * 0.8)\n    else:\n        price = subtotal\n\n    return \"OK\", price\n"
+}
