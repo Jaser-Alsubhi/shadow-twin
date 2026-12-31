@@ -34,7 +34,9 @@ def request_for(provider: str, key: str, model: str, prompt: str) -> tuple:
 
 def text_of(provider: str, data: dict) -> str:
     if provider == "gemini":
-        return "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
+        candidate = (data.get("candidates") or [{}])[0]
+        parts = candidate.get("content", {}).get("parts", [])
+        return "".join(p.get("text", "") for p in parts)
     if provider == "anthropic":
         return "".join(b.get("text", "") for b in data["content"])
     return data["choices"][0]["message"]["content"]
@@ -74,9 +76,14 @@ def complete(prompt: str) -> str:
                 print(f"{model}: connection failed ({type(error).__name__})")
                 continue
             if reply.status_code == 200:
-                used.add(model)
                 count(provider, reply.json())
-                return text_of(provider, reply.json())
+                text = text_of(provider, reply.json())
+                if text:
+                    used.add(model)
+                    return text
+                reason = (reply.json().get("candidates") or [{}])[0].get("finishReason")
+                print(f"{model} sent an empty reply (finish reason: {reason})")
+                continue
             print(f"{model} returned {reply.status_code}: {reply.text[:200]}")
             if reply.status_code not in (404, 429, 500, 503):
                 raise SystemExit("the provider refused the request")
