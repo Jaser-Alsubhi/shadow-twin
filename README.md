@@ -16,6 +16,15 @@ and only then switches traffic across, rolling back if answers differ.
 
 ![The website](docs/website.png)
 
+## Interim results (7 of 31 runs)
+
+| Programs | Runs | AI agent, average | AI agent, worst | Without AI, average |
+|---|---|---|---|---|
+| 4 generated | 4 | 99.99% | 99.97% | 70.54% |
+| The sealed one | 3 | 99.66% | 98.99% | 77.06% |
+
+These will change as the remaining runs finish. Current numbers: [docs/RESULTS.md](docs/RESULTS.md).
+
 ## Evidence, not claims
 
 - **Self-attack:** tests just below, on and above every number in the rebuilt code. It found the minimum insurance charge the agent had missed.
