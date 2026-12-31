@@ -1,0 +1,23 @@
+{
+  "program": 3,
+  "run": 1,
+  "experiments": false,
+  "baseline": 0.6258,
+  "agent": 0.9558,
+  "no_repair": 0.6121,
+  "history": [
+    0.6106666666666667,
+    0.6146666666666667,
+    0.63,
+    0.7633333333333333,
+    0.9526666666666667,
+    0.931
+  ],
+  "model": "gemini-3.6-flash, gemini-3.8-flash",
+  "seconds": 835,
+  "calls": 6,
+  "input_tokens": 119709,
+  "output_tokens": 161067,
+  "rulebook": "1. The program validates `day`: if `day` is not an integer from 1 to 7 inclusive, the parcel is rejected with status \"REJECT\" and price 0 (100% sure).\n2. The program validates `zone`: if `zone` is not an integer from 1 to 4 inclusive, the parcel is rejected with status \"REJECT\" and price 0 (100% sure).\n3. The program enforces an automated processing weight limit: if `weight_g` strictly exceeds 75,000 grams, the parcel is flagged for manual processing with status \"MANUAL\" and price 0 (100% sure).\n4. Parcels passing validation are accepted with status \"OK\" (100% sure).\n5. Destination zones have fixed base prices: Zone 1 is 2,300 halalas, Zone 2 is 4,500 halalas, Zone 3 is 4,200 halalas, and Zone 4 is 1,600 halalas (100% sure).\n6. Weight charges apply a flat rate of 0.18 halalas per gram for weights exceeding 4,000 grams (`math.floor(weight_g * 0.18)`), with a free allowance for parcels weighing 4,000 grams or less (100% sure).\n7. If `fragile` is True, a fragile handling surcharge of 1,150 halalas is added (100% sure).\n8. If `day` is 7, a weekend surcharge equal to 18% of the base shipping charge (`math.floor((base_price + weight_fee) * 0.18)`) is added (100% sure).\n9. If declared `value` exceeds 250,000 halalas, an insurance fee equal to `math.floor((value - 1) * 0.03)` is added (100% sure).\n10. If `member` is True, a 20% discount is applied to the subtotal (`math.floor(subtotal * 0.80)`) (100% sure).\n11. All intermediate fee calculations use integer floor rounding (100% sure).\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    # Rule 1: Validate day of week\n    if not isinstance(day, int) or day < 1 or day > 7:\n        return (\"REJECT\", 0)\n    \n    # Rule 2: Validate destination zone\n    if not isinstance(zone, int) or zone < 1 or zone > 4:\n        return (\"REJECT\", 0)\n    \n    # Rule 3: Automated processing weight limit check\n    if weight_g > 75000:\n        return (\"MANUAL\", 0)\n    \n    # Rule 5: Destination base pricing\n    zone_base = {\n        1: 2300,\n        2: 4500,\n        3: 4200,\n        4: 1600\n    }\n    base_price = zone_base[zone]\n    \n    # Rule 6: Weight charge (free for weight_g <= 4000g)\n    weight_fee = 0 if weight_g <= 4000 else math.floor(weight_g * 0.18)\n    \n    # Rule 7: Fragile handling surcharge\n    fragile_fee = 1150 if fragile else 0\n    \n    # Rule 8: Weekend surcharge on Day 7\n    day7_surcharge = math.floor((base_price + weight_fee) * 0.18) if day == 7 else 0\n    \n    # Rule 9: Insurance fee for declared value > 250,000 halalas\n    insurance_fee = math.floor((value - 1) * 0.03) if value > 250000 else 0\n    \n    # Subtotal calculation\n    subtotal = base_price + weight_fee + fragile_fee + day7_surcharge + insurance_fee\n    \n    # Rule 10: Member discount (20% off subtotal)\n    if member:\n        subtotal = math.floor(subtotal * 0.80)\n        \n    return (\"OK\", subtotal)\n"
+}
