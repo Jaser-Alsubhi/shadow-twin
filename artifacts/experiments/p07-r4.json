@@ -1,0 +1,23 @@
+{
+  "program": 7,
+  "run": 4,
+  "experiments": true,
+  "baseline": 0.8202,
+  "agent": 0.818,
+  "no_repair": 0.818,
+  "history": [
+    0.8173333333333334,
+    0.8326666666666667,
+    0.821,
+    0.8176666666666667,
+    0.8076666666666666,
+    0.8196666666666667
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 82,
+  "calls": 6,
+  "input_tokens": 86087,
+  "output_tokens": 6886,
+  "rulebook": "1. **Zone Validity**: If `zone` is outside the range 1 to 4 (i.e., `zone < 1` or `zone > 4`), return status `REJECT` and price `0`. (100% sure)\n2. **Day Validity**: If `day` is outside the range 1 to 7 (i.e., `day < 1` or `day > 7`), return status `REJECT` and price `0`. (100% sure)\n3. **Weight Lower Bound**: If `weight_g < 1`, return status `REJECT` and price `0`. (100% sure)\n4. **Weight Upper Bound**: If `weight_g > 35000`, return status `MANUAL` and price `0`. (100% sure)\n5. **Base Price per Zone**: Base prices before modifiers depend on zone: Zone 1 = 1000, Zone 2 = 100, Zone 3 = 1400, Zone 4 = 2500. (100% sure)\n6. **Weight Fee**: Weight fee is calculated linearly based on weight tiers (base rate per gram up to 1000g, intermediate up to 5000g, higher above 5000g), scaled by zone coefficients. (100% sure)\n7. **Declared Value Fee**: 3% for value up to 70000 halalas, plus 1% for any amount exceeding 70000 halalas. (100% sure)\n8. **Fragile Surcharge**: If `fragile` is True, a surcharge is added depending on zone/weight tier. (100% sure)\n9. **Member Discount**: If `member` is True, a discount is subtracted from the total price. (100% sure)\n10. **Day Surcharge**: If `day == 5` (Thursday), a specific percentage or flat surcharge is added. (100% sure)\n",
+  "code": "import math\n\ndef price_parcel(weight_g: int, zone: int, fragile: bool, member: bool, value: int, day: int):\n    if zone < 1 or zone > 4:\n        return (\"REJECT\", 0)\n    if day < 1 or day > 7:\n        return (\"REJECT\", 0)\n    if weight_g < 1:\n        return (\"REJECT\", 0)\n    if weight_g > 35000:\n        return (\"MANUAL\", 0)\n\n    # Base rates per zone\n    zone_base = {1: 1000, 2: 100, 3: 1400, 4: 2500}[zone]\n\n    # Zone weight multipliers\n    zone_mult = {1: 1.1, 2: 0.7, 3: 1.2, 4: 1.5}[zone]\n\n    # Weight fee\n    if weight_g <= 1000:\n        weight_fee = weight_g * 1.5 * zone_mult\n    elif weight_g <= 5000:\n        weight_fee = (1000 * 1.5 + (weight_g - 1000) * 0.45) * zone_mult\n    else:\n        weight_fee = (1000 * 1.5 + 4000 * 0.45 + (weight_g - 5000) * 0.52) * zone_mult\n\n    # Value fee\n    if value <= 70000:\n        value_fee = value * 0.03\n    else:\n        value_fee = 70000 * 0.03 + (value - 70000) * 0.01\n\n    # Fragile surcharge\n    fragile_fee = 600 if fragile else 0\n\n    # Member discount\n    member_discount = 700 if member else 0\n\n    # Day surcharge (Thursday = 5)\n    day_surcharge = 200 if day == 5 else 0\n\n    # Zone offsets adjustment\n    zone_offset = {1: 1500, 2: 200, 3: 1900, 4: 3100}[zone]\n\n    total = zone_offset + weight_fee + value_fee + fragile_fee - member_discount + day_surcharge\n\n    return (\"OK\", int(round(total)))\n"
+}
