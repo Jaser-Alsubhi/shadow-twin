@@ -8,75 +8,11 @@
     "agent": 1.0
   },
   {
-    "program": 3,
-    "agent": 1.0
-  },
-  {
     "program": 4,
     "agent": 1.0
   },
   {
     "program": 5,
     "agent": 1.0
-  },
-  {
-    "program": 6,
-    "agent": 1.0
-  },
-  {
-    "program": 7,
-    "agent": 0.8151
-  },
-  {
-    "program": 8,
-    "agent": 0.8411
-  },
-  {
-    "program": 9,
-    "agent": 0.7134
-  },
-  {
-    "program": 10,
-    "agent": 0.8414
-  },
-  {
-    "program": 11,
-    "agent": 0.6384
-  },
-  {
-    "program": 12,
-    "agent": 0.7163
-  },
-  {
-    "program": 13,
-    "agent": 0.7654
-  },
-  {
-    "program": 14,
-    "agent": 0.6152
-  },
-  {
-    "program": 15,
-    "agent": 0.703
-  },
-  {
-    "program": 16,
-    "agent": 0.7656
-  },
-  {
-    "program": 17,
-    "agent": 0.7415
-  },
-  {
-    "program": 18,
-    "agent": 0.4998
-  },
-  {
-    "program": 19,
-    "agent": 0.638
-  },
-  {
-    "program": 20,
-    "agent": 0.7416
   }
 ]

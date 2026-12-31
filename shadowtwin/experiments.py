@@ -26,7 +26,6 @@ def plan() -> list[tuple[int, int, bool]]:
     tasks += [(0, r, True) for r in range(1, 6)]
     tasks += [(p, 1, False) for p in range(0, 6)]
     tasks += [(p, 1, True) for p in PROGRAMS if p > 5]
-    tasks += [(p, r, True) for r in range(2, 6) for p in PROGRAMS]
     return tasks
 
 

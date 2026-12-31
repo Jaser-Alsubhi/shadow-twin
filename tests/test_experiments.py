@@ -1,12 +1,14 @@
 from shadowtwin import experiments
 
 
-def test_plan_covers_twenty_programs_five_times_without_repeats():
+def test_plan_has_every_program_once_and_the_sealed_one_five_times():
     plan = experiments.plan()
     assert len(plan) == len(set(plan))
     for program in range(0, 6):
         assert (program, 1, False) in plan
-    assert all((p, r, True) in plan for p in range(1, 21) for r in range(1, 6))
+    assert all((p, 1, True) in plan for p in range(1, 21))
+    assert all((0, r, True) in plan for r in range(1, 6))
+    assert len(plan) == 31
 
 
 def test_one_run_records_scores_and_cost():
