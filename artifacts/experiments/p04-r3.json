@@ -1,0 +1,23 @@
+{
+  "program": 4,
+  "run": 3,
+  "experiments": true,
+  "baseline": 0.6764,
+  "agent": 0.4975,
+  "no_repair": 0.4168,
+  "history": [
+    0.407,
+    0.4046666666666667,
+    0.505,
+    0.504,
+    0.5,
+    0.461
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 326,
+  "calls": 6,
+  "input_tokens": 85949,
+  "output_tokens": 5725,
+  "rulebook": "1. Reject parcels if weight_g is 0 or weight_g > 65000. (100% sure)\n2. Reject parcels if zone is 0 or zone > 4. (Wait, Zone 5 parcels in the random list like `23811,5,...` are REJECTed! Zone 5 is invalid / REJECT. 100% sure)\n3. Reject parcels if day is 0 or day > 7 (day 8 is REJECT). (100% sure)\n4. Zone 5 is invalid (any zone 5 results in REJECT). Zones 1, 2, 3, 4 are valid. (100% sure)\n5. Base price for up to 1000g depends on zone: Zone 1 = 2300, Zone 2 = 2000, Zone 3 = 1700, Zone 4 = 3800. (100% sure)\n6. Weight pricing: Weight up to 1000g uses base price. For weight > 1000g, each additional block of up to 2000g adds 400 halalas in Zone 1-3, and 320 halalas in Zone 4? Wait, let's check weight increments: 2001g adds 400. Above 65000g is rejected/manual. (95% sure)\n7. Fragile surcharge: adds a percentage or flat amount. (90% sure)\n8. Member discount: members get a discount. (90% sure)\n9. Value insurance: Declared value > 230000 adds an insurance fee based on value above 230000. (95% sure)\n10. Day multipliers: Day 4 has a 1.2x multiplier, others 1.0x. (100% sure)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if weight_g <= 0 or weight_g > 65000:\n        if weight_g > 65000:\n            return \"MANUAL\", 0\n        return \"REJECT\", 0\n    if zone <= 0 or zone > 4:\n        return \"REJECT\", 0\n    if day <= 0 or day > 7:\n        return \"REJECT\", 0\n\n    base_rates = {\n        1: 2300,\n        2: 2000,\n        3: 1700,\n        4: 3800\n    }\n    \n    base = base_rates[zone]\n\n    if weight_g > 1000:\n        weight_extra = math.ceil((weight_g - 1000) / 2000) * 400\n    else:\n        weight_extra = 0\n\n    subtotal = base + weight_extra\n\n    if fragile:\n        subtotal = round(subtotal * 1.125)\n\n    if member:\n        subtotal = round(subtotal * 0.85)\n\n    if value > 230000:\n        insurance = math.ceil((value - 230000) / 10000) * 270\n        subtotal += insurance\n\n    if day == 4:\n        subtotal = round(subtotal * 1.2)\n\n    return \"OK\", subtotal\n"
+}
