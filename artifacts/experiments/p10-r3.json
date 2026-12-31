@@ -1,0 +1,23 @@
+{
+  "program": 10,
+  "run": 3,
+  "experiments": true,
+  "baseline": 0.851,
+  "agent": 0.847,
+  "no_repair": 0.847,
+  "history": [
+    0.8376666666666667,
+    0.8446666666666667,
+    0.8546666666666667,
+    0.849,
+    0.84,
+    0.8316666666666667
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 86,
+  "calls": 6,
+  "input_tokens": 86864,
+  "output_tokens": 7505,
+  "rulebook": "1. If `weight_g` <= 0, status is REJECT and price is 0. (Confidence: 100%)\n2. If `zone` < 1 or `zone` > 4, status is REJECT and price is 0. (Confidence: 100%)\n3. If `day` < 1 or `day` > 7, status is REJECT and price is 0. (Confidence: 100%)\n4. If `weight_g` > 30000, status is MANUAL and price is 0. (Confidence: 100%)\n5. Base price depends on `weight_g` and `zone`. Specifically, there is a base rate for weight up to 1000g, and an incremental rate per gram for weight above 1000g. (Confidence: 100%)\n6. Declared value insurance adds a fee based on value above 150,000 halalas (specifically, 0.001 times the excess value over 150,000, i.e., +0.1% of excess value). (Confidence: 100%)\n7. Fragile items incur an additional surcharge (+15% or a multiplicative factor of 1.15). (Confidence: 100%)\n8. Members receive a discount (-10% or a multiplicative factor of 0.90). (Confidence: 100%)\n9. Day 6 (Saturday) incurs a surcharge (+28% or a multiplicative factor of 1.28). (Confidence: 100%)\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if weight_g <= 0 or zone < 1 or zone > 4 or day < 1 or day > 7:\n        return \"REJECT\", 0\n    if weight_g > 30000:\n        return \"MANUAL\", 0\n\n    # Base rates and weight scaling per zone\n    # Zone 1: base 4400 up to 1000g, then +0.3599 per gram above 1000g\n    # Zone 2: base 3614 up to 1000g, then +0.3400 per gram above 1000g\n    # Zone 3: base 3800 up to 1000g, then +0.3799 per gram above 1000g\n    # Zone 4: base 3800 up to 1000g, then +0.3600 per gram above 1000g\n    if zone == 1:\n        base = 4400\n        rate = 0.3599\n    elif zone == 2:\n        base = 3614\n        rate = 0.3400\n    elif zone == 3:\n        base = 3800\n        rate = 0.3799\n    elif zone == 4:\n        base = 3800\n        rate = 0.3600\n\n    if weight_g <= 1000:\n        sub = base\n    else:\n        sub = base + (weight_g - 1000) * rate\n\n    if fragile:\n        sub *= 1.15\n\n    if member:\n        sub *= 0.90\n\n    if value > 150000:\n        sub += (value - 150000) * 0.001\n\n    if day == 6:\n        sub *= 1.28\n\n    return \"OK\", round(sub)\n"
+}
