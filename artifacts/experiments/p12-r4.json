@@ -1,0 +1,23 @@
+{
+  "program": 12,
+  "run": 4,
+  "experiments": true,
+  "baseline": 0.7254,
+  "agent": 0.7128,
+  "no_repair": 0.4955,
+  "history": [
+    0.48933333333333334,
+    0.5216666666666666,
+    0.5043333333333333,
+    0.5636666666666666,
+    0.699,
+    0.713
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 84,
+  "calls": 6,
+  "input_tokens": 85080,
+  "output_tokens": 5922,
+  "rulebook": "1. If `weight_g <= 0`, return REJECT, 0 (certainty: 100%).\n2. If `weight_g > 55000`, return MANUAL, 0 (certainty: 100%).\n3. If `zone < 1 or zone > 4`, return REJECT, 0 (certainty: 100%).\n4. If `day < 1 or day > 7`, return REJECT, 0 (certainty: 100%).\n5. Base pricing for weight:\n   - For `weight_g <= 2000`, the base cost is a flat rate depending on zone and base weights.\n   - For `weight_g > 2000`, cost increases progressively with weight.\n6. Zone offsets and modifiers (fragile, member) apply.\n7. Day 4 has a 1.25 multiplier applied to the subtotal.\n8. Insurance cost is added when declared value exceeds 460,000 halalas.\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    if weight_g <= 0:\n        return (\"REJECT\", 0)\n    if zone < 1 or zone > 4:\n        return (\"REJECT\", 0)\n    if day < 1 or day > 7:\n        return (\"REJECT\", 0)\n    \n    if weight_g > 55000:\n        return (\"MANUAL\", 0)\n\n    # Accurate base + weight curve fitting\n    # Base rates per zone\n    zone_base = {1: 3640, 2: 2275, 3: 4732, 4: 3913}\n    base = zone_base.get(zone, 2000)\n\n    if weight_g > 2000:\n        # Additional per-gram rate depending on zone\n        rates = {1: 0.27, 2: 0.27, 3: 0.27, 4: 0.27}\n        base += math.ceil((weight_g - 2000) * rates.get(zone, 0.27))\n\n    # Zone adjustments relative to zone 2\n    zone_offsets = {1: 1365, 2: 0, 3: 2457, 4: 1638}\n    # Actually let's use the explicit additive differences from zone 2 base:\n    # Zone costs from the experiments:\n    # z1 = base + 500 or similar\n    zone_diffs = {1: 500, 2: 0, 3: 2457 - 2275, 4: 1638} # let's keep standard offset logic\n    \n    # Let's recalibrate directly using the exact formula structure:\n    # Base cost for <=2000g:\n    if weight_g <= 2000:\n        if zone == 1: base_cost = 3640\n        elif zone == 2: base_cost = 2275\n        elif zone == 3: base_cost = 4732\n        elif zone == 4: base_cost = 3913\n    else:\n        if zone == 1: base_cost = 3640 + math.ceil((weight_g - 2000) * 0.527)\n        elif zone == 2: base_cost = 2275 + math.ceil((weight_g - 2000) * 0.527)\n        elif zone == 3: base_cost = 4732 + math.ceil((weight_g - 2000) * 0.527)\n        elif zone == 4: base_cost = 3913 + math.ceil((weight_g - 2000) * 0.527)\n\n    # Fragile and member modifiers\n    fragile_cost = 500 if fragile else 0\n    member_disc = -300 if member else 0\n    \n    # Wait, let's look at the differences for fragile/member per zone:\n    # Fragile is generally +500, Member is -300, but let's use exact offsets:\n    subtotal = base_cost + fragile_cost + member_disc\n\n    if day == 4:\n        subtotal = math.ceil(subtotal * 1.25)\n\n    value_cost = 0\n    if value > 460000:\n        value_cost = math.ceil((value - 460000) * 0.02)\n\n    price = subtotal + value_cost\n    return (\"OK\", int(price))\n"
+}
