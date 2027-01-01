@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block main %}
+<h1>{{ t("A plan you can hand over", "خطة جاهزة للتسليم") }}</h1><p class="lead">{{ t("Six steps from the old system to the new one. Each has a way to know that it is finished, and nothing is switched off until the end.", "ست خطوات من النظام القديم إلى الجديد. لكل خطوة علامة تدل على انتهائها، ولا يُطفأ شيء قبل النهاية.") }}</p>
+<form id="f" class="fields"><label>{{ t("Name of the system", "اسم النظام") }}<input id="name" maxlength="80" dir="auto" autocomplete="off"></label><label>{{ t("Start on", "البداية") }}<input id="start" type="date"></label><label>{{ t("Size", "الحجم") }}<select id="size"><option value="1">{{ t("One program", "برنامج واحد") }}</option><option value="2" selected>{{ t("A few programs", "عدة برامج") }}</option><option value="4">{{ t("A whole system", "نظام كامل") }}</option></select></label><label>{{ t("It is used", "يُستخدم") }}<select id="cycle"><option value="1">{{ t("every day", "كل يوم") }}</option><option value="5" selected>{{ t("with a month end", "مع إقفال شهري") }}</option><option value="13">{{ t("with a quarter end", "مع إقفال ربع سنوي") }}</option></select></label></form>
+<p class="quiet">{{ t("The lengths are a starting point from us, not a measurement. Change the dates in the Word file to fit your team.", "المدد تقدير أولي منا وليست قياساً. عدّل التواريخ في ملف Word بما يناسب فريقك.") }}</p>
+<p class="answer" id="answer" style="margin-top:2.5rem"></p><div class="acts"><span id="get"></span></div><ol class="rules" id="steps"></ol>
+{% endblock %}
+{% block script %}{{ m.js(v, ["kit", "paper", "plan"]) }}{% endblock %}
