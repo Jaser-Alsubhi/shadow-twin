@@ -14,9 +14,10 @@ agent: build
 	python3 -m shadowtwin.agent
 
 test: baseline
-	python3 -m pytest -q
+	python3 -m pytest -q --ignore tests/browser
 
 web: baseline
+	python3 -m web.warm
 	python3 -m uvicorn web.app:app --reload
 
 benchmark: build

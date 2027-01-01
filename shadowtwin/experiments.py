@@ -82,8 +82,7 @@ def report(rows: list[dict]) -> str:
                   f"| Model calls | {mean(r['calls'] for r in rows):.1f} |",
                   f"| Input tokens | {mean(r['input_tokens'] for r in rows):,.0f} |",
                   f"| Output tokens | {mean(r['output_tokens'] for r in rows):,.0f} |",
-                  f"| Minutes | {mean(r['seconds'] for r in rows) / 60:.1f} |",
-                  "| Money | 0 on the free tier |"]
+                  f"| Minutes | {mean(r['seconds'] for r in rows) / 60:.1f} |"]
     return "\n".join(lines) + "\n"
 
 

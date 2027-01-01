@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block main %}
+<h1>{{ title }}</h1><p class="lead">{{ t("Press a part of either program to see the part of the other that does the same work. The AI never saw the COBOL.", "اضغط جزءاً من أي برنامج لترى الجزء المقابل له في الآخر. لم يرَ الذكاء الاصطناعي شيفرة COBOL.") }}</p>
+<div class="tabs" id="tabs" role="group" aria-label="{{ t('Rules', 'القواعد') }}">{% for n in rules %}<button type="button" class="line small" data-rule="{{ n }}">{{ t("Rule", "قاعدة") }} {{ n }}</button>{% endfor %}<button type="button" class="plain" id="all">{{ t("Show everything", "اعرض الكل") }}</button></div>
+<p class="note" id="words" dir="ltr" lang="en" hidden aria-live="polite"></p>
+<div class="both-code" id="both"><div><h2 class="unseen">COBOL</h2><p class="quiet">{{ t("The old program, in COBOL", "البرنامج القديم بلغة COBOL") }}</p>{% for c in cobol %}<button type="button" data-rules="{{ c.rules | join(' ') }}">{{ c.text }}</button>{% endfor %}</div>
+<div><h2 class="unseen">Python</h2><p class="quiet">{{ t("The twin, in Python, as the AI wrote it", "التوأم بلغة Python كما كتبه الذكاء الاصطناعي") }}</p>{% for block in twin.split("    # Rule ")[1:] %}{% set n = block.split(":")[0] %}<button type="button" data-rules="{{ n }}">{{ ("    # Rule " ~ block).rstrip() | replace("\n    ", "\n") | trim }}</button>{% endfor %}</div></div>
+<h2>{{ t("Look at rule 6", "انظر إلى القاعدة 6") }}</h2><p>{{ t("The old program never charges less than 2 riyals for insurance outside zone 1. The twin does not know that. It matched %s of random parcels anyway, which is why a high score alone proves little." | format(f.holdout | pct), "لا يأخذ البرنامج القديم أقل من ريالين للتأمين خارج المنطقة 1، والتوأم لا يعرف ذلك. ومع هذا طابق %s من الطرود العشوائية، ولهذا لا تكفي الدرجة العالية وحدها." | format(f.holdout | pct)) }} <a href="{{ base }}/mistakes">{{ t("See all its mistakes", "شاهد كل أخطائه") }}</a></p>
+{% endblock %}
+{% block script %}{{ m.js(v, ["kit", "code"]) }}<script type="application/json" id="texts">{{ rules | tojson }}</script>{% endblock %}
