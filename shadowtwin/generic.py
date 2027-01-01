@@ -43,11 +43,28 @@ def orders(rng: random.Random) -> str:
     return "\n".join(f"{rng.randrange(100, 90_000):06d}" for _ in range(rng.randint(1, 12)))
 
 
+def months(rng: random.Random) -> str:
+    basic = rng.randrange(3_000, 15_000, 50)
+    return "\n".join(f"{basic:05d}{rng.choice((0, rng.randrange(100), 39, 40, 41)):02d}{rng.randint(1, 3)}" for _ in range(rng.randint(1, 13)))
+
+
+def claim(rng: random.Random) -> str:
+    amount = rng.choice((rng.randrange(0, 4_000), rng.randrange(4_000, 20_000), rng.randrange(20_000, 120_000), 9_999, 10_000))
+    return f"{amount:06d}{rng.randint(0, 20):02d}{rng.choice((rng.randint(18, 80), 22, 23)):02d}{rng.choice((0, 0, 1, 2, 3, 4, 5, 6))}{rng.choice((rng.randint(0, 30), rng.randint(0, 120), 30, 31, 90, 91)):03d}"
+
+
+def loan(rng: random.Random) -> str:
+    return f"{rng.choice((rng.randrange(500, 250_000), 1_000 * rng.randint(1, 200), 999, 100_001))} {rng.choice((rng.randint(1, 66), 12, 13, 60, 61))} {rng.randint(1, 3)}"
+
+
 TARGETS = {
     "daysdiff": Target("third_party/daysdiff.cbl", ["-std=mf"],
                        lambda r: f"{day(r)} {day(r)}", True),
     "weekday": Target("third_party/weekday.cbl", ["-std=mf"], day, True),
     "loyalty": Target("loyalty.cob", ["-free"], orders, False),
+    "payroll": Target("payroll.cob", ["-free"], months, False),
+    "claims": Target("claims.cob", ["-free"], claim, False),
+    "loan": Target("loanfee.f", [], loan, False),
 }
 
 
@@ -56,8 +73,8 @@ def program(name: str) -> Callable[[str], str]:
     target = TARGETS[name]
     BUILD.mkdir(parents=True, exist_ok=True)
     binary = BUILD / name
-    subprocess.run(["cobc", "-x", *target.flags, "-o", str(binary),
-                    str(ROOT / "legacy" / target.source)], check=True, capture_output=True)
+    compiler = ["gfortran"] if target.source.endswith(".f") else ["cobc", "-x"]
+    subprocess.run([*compiler, *target.flags, "-o", str(binary), str(ROOT / "legacy" / target.source)], check=True, capture_output=True)
 
     def answer(text: str) -> str:
         arguments = text.split() if target.arguments else []
