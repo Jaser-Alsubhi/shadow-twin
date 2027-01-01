@@ -77,6 +77,8 @@ def use(page, name, arabic):
         page.fill("#source", "hello")
         page.click("#go")
         see("#say", "PROCEDURE DIVISION", "PROCEDURE DIVISION")
+    elif name == "your-work":
+        see("#none", "Nothing is kept", "لا شيء محفوظ")
     elif name == "computer":
         assert "npx" in page.locator("pre >> nth=0").inner_text()
     elif name == "compare":
@@ -135,3 +137,32 @@ def test_everyone_can_use_it(browser, look):
             if found:
                 wrong[f"{lead}/{name}"] = found
     assert not wrong
+
+
+def test_work_is_kept_and_comes_back(browser):
+    wrong = []
+    page = opened(browser, "/compare", wrong)
+    page.click("#example")
+    sync.expect(page.locator("#answer")).to_contain_text("102 of 1,200", timeout=15_000)
+    page.get_by_role("button", name="Keep on this device").click()
+    sync.expect(page.locator(".toast")).to_contain_text("Kept")
+    page.goto(f"{SITE}/your-work")
+    page.locator("#works a").click()
+    sync.expect(page.locator("#answer")).to_contain_text("102 of 1,200", timeout=15_000)
+    page.goto(f"{SITE}/your-work")
+    page.click("#all")
+    sync.expect(page.locator("#none")).to_be_visible()
+    assert not wrong, wrong
+
+
+def test_the_assistant_answers(browser):
+    wrong = []
+    page = opened(browser, "/", wrong)
+    page.click("#askOpen")
+    page.fill("#askText", "is my data private?")
+    page.press("#askText", "Enter")
+    sync.expect(page.locator("#askLog")).to_contain_text("stays in your browser")
+    page.fill("#askText", "weather tomorrow in jeddah")
+    page.press("#askText", "Enter")
+    sync.expect(page.locator("#askLog")).to_contain_text("rather not guess")
+    assert not wrong, wrong

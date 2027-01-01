@@ -57,3 +57,11 @@ def test_every_case_gets_an_answer():
             continue
         run, rng = program(name), random.Random(5)
         assert len({run(TARGETS[name].case(rng)) for _ in range(60)}) > 5, name
+
+
+def test_tax():
+    run = program("tax")
+    assert run("0030000" "0" "1" "00000") == "0.00" and run("0040000" "0" "1" "00000") == "1000.00"
+    assert run("0100000" "0" "1" "00000") == "8000.00"  # 60,000 at 10 percent, then 10,000 at 20
+    assert run("0100000" "2" "1" "00000") == "7000.00" and run("0100000" "0" "2" "00000") == "7200.00"
+    assert run("0100000" "0" "1" "20000") == "5800.00"  # only 12,000 of the gifts count
