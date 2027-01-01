@@ -205,3 +205,9 @@ def test_command_line_and_assistants(tmp_path):
     replies = [json.loads(x) for x in go("mcp", input="\n".join(json.dumps({"jsonrpc": "2.0", **m}) for m in lines) + "\n").stdout.splitlines()]
     assert [r["id"] for r in replies] == [1, 2, 3, 4] and len(replies[1]["result"]["tools"]) == 4
     assert "102 of 1200" in replies[2]["result"]["content"][0]["text"] and replies[3]["result"]["isError"]
+
+
+def test_only_real_files_are_remembered(client):
+    assert "max-age" in client.get("/static/kit.js").headers["cache-control"] and "cache-control" not in client.get("/static/none.js").headers
+    film = client.get("/static/demo.mp4", headers={"range": "bytes=0-99"})
+    assert film.status_code == 206 and len(film.content) == 100
