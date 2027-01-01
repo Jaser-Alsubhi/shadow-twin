@@ -1,0 +1,8 @@
+{
+  "name": "shadow-twin",
+  "version": "1.0.0",
+  "description": "Find the rules of an old system, compare two systems, write edge tests and read COBOL, on your own computer.",
+  "bin": { "shadow-twin": "cli/shadow-twin.js" },
+  "files": ["cli", "web/static/*.calc.js", "web/static/table.js"],
+  "engines": { "node": ">=18" }
+}

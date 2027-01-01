@@ -5,10 +5,13 @@ The website never accepts code from visitors.
 """
 import ast
 import math
+import re
 
 ALLOWED_IMPORTS = {"math"}
 SAFE = ("abs min max round int float bool str len range sum any all divmod sorted "
         "enumerate zip tuple list dict set isinstance ValueError").split()
+# Private names, and the doors from a generator, an error or a text pattern to the rest of Python.
+INSIDES = re.compile(r"_|(gi|cr|ag|tb|f|co)_|format$|format_map$|with_traceback$")
 BANNED_NAMES = {"eval", "exec", "open", "compile", "getattr", "setattr", "globals",
                 "locals", "vars", "input", "__import__", "breakpoint"}
 
@@ -29,7 +32,7 @@ def check(source: str) -> None:
             raise UnsafeCode(f"import not allowed: {names}")
         if isinstance(node, ast.Name) and (node.id in BANNED_NAMES or node.id.startswith("__")):
             raise UnsafeCode(f"name not allowed: {node.id}")
-        if isinstance(node, ast.Attribute) and node.attr.startswith("_"):
+        if isinstance(node, ast.Attribute) and INSIDES.match(node.attr):
             raise UnsafeCode(f"attribute not allowed: {node.attr}")
 
 

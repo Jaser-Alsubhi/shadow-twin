@@ -35,3 +35,18 @@ jobs:
           docker run -d -p 8000:8000 shadow-twin
           for i in $(seq 30); do curl -sf localhost:8000/health && break; sleep 1; done
           curl -sf localhost:8000/health | grep -q '"ok":true'
+  check:  # the GitHub check that other projects use, run here the way they would
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          printf 'id,fee\n1,10\n2,20\n' > old.csv
+          printf 'id,fee\n1,10\n2,21\n' > new.csv
+      - uses: ./
+        with: { old: old.csv, new: old.csv }
+      - id: bad
+        uses: ./
+        continue-on-error: true
+        with: { old: old.csv, new: new.csv, key: id }
+      - if: steps.bad.outcome != 'failure'
+        run: echo "Two systems that differ passed." && exit 1

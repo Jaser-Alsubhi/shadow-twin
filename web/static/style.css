@@ -88,3 +88,10 @@ footer { background: var(--deep); padding-block: 3.2rem 2.2rem; } .foot { displa
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
 @media print { body > :not(#printout) { display: none !important; } #printout { display: block; color: #000; background: #fff; font-size: 12pt; } }
+/* A program in words */
+.part { margin-top: 2.2rem; } .part ol { list-style: none; margin: 0; padding: 0; } .part ol ol { padding-inline-start: 1.5rem; margin-inline-start: .3rem; border-inline-start: 2px solid var(--edge); } .part p { margin: .45rem 0; } .part small, .looksat small { color: var(--soft); white-space: nowrap; margin-inline-start: .35rem; } .part h3 { margin-bottom: .5rem; scroll-margin-top: 1rem; } .looksat { padding-inline-start: 1.1rem; } .looksat li { margin-block: .55rem; }
+@media (max-width: 500px) { .part ol ol { padding-inline-start: .8rem; } }
+/* Brand */
+.plate { background: #091723; --match: #fff; border: 1px solid var(--edge); border-radius: 16px; padding: 2.5rem; margin: 2.4rem 0 1.4rem; display: grid; place-items: center; } .plate .mark { width: min(24rem, 100%); height: auto; }
+.inks { display: grid; grid-template-columns: 2fr 1.4fr 1fr; margin-top: 1.4rem; border: 1px solid var(--edge); border-radius: 16px; overflow: hidden; } .inks div { padding: 5rem 1.3rem 1.3rem; display: flex; flex-direction: column; } .inks b { font-size: 1.3rem; } .inks span[dir] { align-self: flex-start; } .plain-list { padding-inline-start: 1.1rem; max-width: 62ch; } .plain-list li { margin-block: .6rem; }
+@media (max-width: 700px) { .inks { grid-template-columns: 1fr; } .inks div { padding-top: 2.4rem; } }

@@ -52,20 +52,23 @@ PAGES = {
     "plant-a-bug": ("bug", "Plant a bug", "ازرع خطأ", "Break the copy and see whether the checks catch it.", "أفسد النسخة وانظر هل تكتشفه الفحوص."),
     "beat-it": ("beat", "Beat the twin", "تغلّب على التوأم", "Guess the price before the twin does.", "خمّن السعر قبل التوأم."),
     "find-the-rules": ("rules", "Find the rules", "استخرج القواعد", "Past inputs and outputs in, the rules behind them out.", "أدخل المدخلات والمخرجات السابقة، واحصل على القواعد."),
+    "read-cobol": ("cobol", "Read old COBOL", "اقرأ COBOL القديمة", "An old program in plain sentences, with its line numbers.", "برنامج قديم بجمل واضحة، ومعها أرقام الأسطر."),
     "compare": ("compare", "Compare two systems", "قارن نظامين", "Every answer that differs, what it costs and what the wrong ones share.", "كل إجابة مختلفة وكلفتها وما يجمع الأخطاء."),
     "make-tests": ("tests", "Make the tests", "اصنع الاختبارات", "Tests that sit right on the edge of every rule.", "اختبارات تقف على حافة كل قاعدة."),
     "ready": ("ready", "Ready to switch?", "جاهز للانتقال؟", "A go or a no, with a report for the manager.", "قرار بالانتقال أو عدمه، مع تقرير للمدير."),
     "plan": ("plan", "Migration plan", "خطة الانتقال", "The steps, in order, with dates.", "الخطوات بالترتيب ومعها التواريخ."),
+    "computer": ("computer", "On your computer", "على جهازك", "The same tools for the terminal, GitHub and AI assistants.", "الأدوات نفسها لسطر الأوامر وGitHub والمساعدات الذكية."),
     "results": ("results", "Test results", "نتائج الاختبار", "Every finished run, good and bad.", "كل تجربة منتهية، الجيدة والسيئة."),
     "mistakes": ("mistakes", "Its mistakes", "أخطاؤه", "What the twin gets wrong, and why.", "ما يخطئ فيه التوأم، ولماذا."),
     "how": ("how", "How it works", "كيف يعمل", "Five steps, and what each one cannot do.", "خمس خطوات، وحدود كل واحدة."),
     "case": ("case", "Case study", "دراسة حالة", "A parcel pricing program nobody was allowed to read.", "برنامج تسعير طرود لم يُسمح لأحد بقراءته."),
+    "brand": ("brand", "Brand", "الهوية", "The mark, the colours and how to use them.", "الشعار والألوان وكيفية استخدامها."),
     "about": ("about", "About", "عن Shadow Twin", "Why it exists and where it stops.", "لماذا وُجد وأين يتوقف."),
     "privacy": ("privacy", "Privacy", "الخصوصية", "What happens to what you put in.", "ماذا يحدث لما تُدخله."),
     "terms": ("terms", "Terms", "الشروط", "What you can expect from it.", "ما يمكنك توقعه منه."),
     "status": ("status", "Is it working?", "هل يعمل؟", "The state of each part right now.", "حالة كل جزء الآن."),
 }
-TOOLS = ("find-the-rules", "compare", "make-tests", "ready", "plan")
+TOOLS = ("find-the-rules", "read-cobol", "compare", "make-tests", "ready", "plan", "computer")
 PLAY = ("watch", "code", "plant-a-bug", "beat-it")
 
 
@@ -367,6 +370,16 @@ def sample_file(name: str):
     if name not in samples.MADE:
         raise HTTPException(404)
     return Response(samples.MADE[name](), media_type="text/csv", headers={"Cache-Control": "public, max-age=3600"})
+
+
+OLD_PROGRAMS = {"parcel": "parcel.cob", "loyalty": "loyalty.cob", "daysdiff": "third_party/daysdiff.cbl"}
+
+
+@app.get("/sample/{name}.cob", include_in_schema=False)
+def sample_program(name: str):
+    if name not in OLD_PROGRAMS:
+        raise HTTPException(404)
+    return FileResponse(ROOT / "legacy" / OLD_PROGRAMS[name], media_type="text/plain; charset=utf-8")
 
 
 assert Counter(p[0] for p in PAGES.values()).most_common(1)[0][1] == 1
