@@ -1,0 +1,20 @@
+{
+  "program": 4,
+  "run": 1,
+  "experiments": false,
+  "baseline": 0.6764,
+  "agent": 1.0,
+  "no_repair": 0.9049,
+  "history": [
+    0.901,
+    0.9586666666666667,
+    1.0
+  ],
+  "model": "gemini-3.6-flash, gemini-3.8-flash",
+  "seconds": 538,
+  "calls": 3,
+  "input_tokens": 56953,
+  "output_tokens": 83537,
+  "rulebook": "1. A parcel is REJECTED (status \"REJECT\", price 0) if zone is not in {1, 2, 3, 4}, if day is not in {1, 2, 3, 4, 5, 6, 7}, or if weight_g <= 0 (high confidence).\n2. A parcel requires manual processing (status \"MANUAL\", price 0) if weight_g > 65000 (high confidence).\n3. The base shipping cost depends on the destination zone: Zone 1 is 2300 halalas, Zone 2 is 2700 halalas, Zone 3 is 1400 halalas, and Zone 4 is 5400 halalas (high confidence).\n4. If weight_g > 2000, an additional weight fee of `(weight_g - 1) // 5` halalas is added; parcels weighing 2000g or less incur no weight fee (high confidence).\n5. If fragile is true, a surcharge of 300 halalas is added (high confidence).\n6. If declared value is strictly greater than 230000 halalas (2,300 SAR), an insurance fee of `value // 100` (1% integer division) halalas is added (high confidence).\n7. If day is 4 (Thursday), a 20% surcharge is applied to the running cost: `cost = (cost * 12) // 10` (high confidence).\n8. If member is true, a 20% discount is applied to the running cost: `cost = (cost * 8) // 10` (high confidence).\n9. The day surcharge is applied before the member discount (high confidence).\n10. The final status is \"OK\" with the resulting cost in halalas (high confidence).\n",
+  "code": "import math\n\ndef price_parcel(weight_g, zone, fragile, member, value, day):\n    # Rule 1: Validation\n    if zone not in (1, 2, 3, 4) or day not in (1, 2, 3, 4, 5, 6, 7) or weight_g <= 0:\n        return (\"REJECT\", 0)\n    \n    # Rule 2: Weight threshold for manual handling\n    if weight_g > 65000:\n        return (\"MANUAL\", 0)\n    \n    # Rule 3: Base zone cost\n    zone_base = {1: 2300, 2: 2700, 3: 1400, 4: 5400}\n    cost = zone_base[zone]\n    \n    # Rule 4: Weight fee for parcels heavier than 2000g\n    if weight_g > 2000:\n        cost += (weight_g - 1) // 5\n    \n    # Rule 5: Fragile surcharge\n    if fragile:\n        cost += 300\n    \n    # Rule 6: Declared value insurance for value > 230000 halalas\n    if value > 230000:\n        cost += value // 100\n    \n    # Rule 7: Thursday (day 4) surcharge (20%)\n    if day == 4:\n        cost = (cost * 12) // 10\n    \n    # Rule 8: Member discount (20%)\n    if member:\n        cost = (cost * 8) // 10\n    \n    # Rule 10: Final price\n    return (\"OK\", int(cost))\n"
+}
