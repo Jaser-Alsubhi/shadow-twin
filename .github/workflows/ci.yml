@@ -1,13 +1,37 @@
 name: ci
-on: [push, pull_request]
+on:
+  push:
+    branches: [main, test]
+  pull_request:
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12", cache: pip }
       - run: sudo apt-get update && sudo apt-get install -y gnucobol
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: make test
+  browser:  # every page and every tool, used in a real browser
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12", cache: pip }
+      - run: sudo apt-get update && sudo apt-get install -y gnucobol
+      - run: pip install -r requirements.txt playwright && playwright install --with-deps chromium
+      - run: npm install --prefix /tmp/axe axe-core@4.14.1
+      - run: make baseline && python -m web.warm
+      - run: python -m pytest -q tests/browser
+        env: { AXE: /tmp/axe/node_modules/axe-core/axe.min.js }
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t shadow-twin .
+      - name: The site starts, and the old program answers
+        run: |
+          docker run -d -p 8000:8000 shadow-twin
+          for i in $(seq 30); do curl -sf localhost:8000/health && break; sleep 1; done
+          curl -sf localhost:8000/health | grep -q '"ok":true'
