@@ -11,7 +11,7 @@
 | Agent | Rulebook, rewrite and repair loop, tested with a stand-in model |
 | Benchmark | Generator for programs with random rules; baseline scored 62.6% to 74.8% on five |
 | Website | Price on both systems, switch-over demo, planted bug |
-| Release | Repository made public; site deployed on Render's free plan |
+| Release | Repository made public; site deployed on Render |
 | First agent run | Failed: the model provider returned 503 (overloaded) |
 | Fix | Backup models and retries; workflow pulls before it pushes |
 | Second agent run | Started. The result is in `artifacts/result.json` if it succeeded |

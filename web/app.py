@@ -47,6 +47,7 @@ faults: deque = deque(maxlen=50)
 # path: (template, English title, Arabic title, one line in each language)
 PAGES = {
     "": ("home", "Shadow Twin", "Shadow Twin", "Old software, rebuilt from its answers and checked before it takes over.", "برامج قديمة يُعاد بناؤها من إجاباتها، وتُفحص قبل أن تحل محلها."),
+    "demo": ("demo", "In a nutshell", "باختصار", "The whole idea in one minute of video.", "الفكرة كلها في دقيقة من الفيديو."),
     "watch": ("watch", "Watch it work", "شاهده يعمل", "One old program, from the first question to a checked rebuild.", "برنامج قديم واحد، من أول سؤال إلى نسخة مفحوصة."),
     "code": ("code", "Old code, new code", "الشيفرة القديمة والجديدة", "The COBOL next to the Python, rule by rule.", "شيفرة COBOL بجوار Python، قاعدة بقاعدة."),
     "plant-a-bug": ("bug", "Plant a bug", "ازرع خطأ", "Break the copy and see whether the checks catch it.", "أفسد النسخة وانظر هل تكتشفه الفحوص."),
@@ -69,7 +70,7 @@ PAGES = {
     "status": ("status", "Is it working?", "هل يعمل؟", "The state of each part right now.", "حالة كل جزء الآن."),
 }
 TOOLS = ("find-the-rules", "read-cobol", "compare", "make-tests", "ready", "plan", "computer")
-PLAY = ("watch", "code", "plant-a-bug", "beat-it")
+PLAY = ("demo", "watch", "code", "plant-a-bug", "beat-it")
 
 
 @pass_context
@@ -202,7 +203,7 @@ def page(path: str, arabic: bool, code: int = 200) -> HTMLResponse:
     template, title, title_ar, say, say_ar = PAGES.get(path, ("missing", "That page is not here", "الصفحة غير موجودة", "", ""))
     html = env.get_template(f"{template}.html").render(
         ar=arabic, base="/ar" if arabic else "", path=path, title=title_ar if arabic else title, say=say_ar if arabic else say, pages=PAGES, tools=TOOLS, play=PLAY, v=stamp(),
-        f=facts(), rules=texts(), twin=source(), cobol=parts(), line_of=rule_lines(source()) if source() else {}, picture=f"share/{template}{'-ar' if arabic else ''}.png")
+        f=facts(), rules=texts(), twin=source(), cobol=parts(), line_of=rule_lines(source()) if source() else {}, spoken=(STATIC / "demo.txt").read_text(encoding="utf-8").strip(), picture=f"share/{template}{'-ar' if arabic else ''}.png")
     if code == 200:
         _pages[key] = html
     return HTMLResponse(html, code)
