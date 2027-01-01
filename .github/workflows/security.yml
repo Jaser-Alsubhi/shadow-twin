@@ -1,0 +1,31 @@
+# Looks for known holes in the libraries, risky code, and secrets left in the files. Runs on every push and every Monday.
+name: security
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule: [{ cron: "0 5 * * 1" }]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - run: pip install pip-audit bandit
+      - name: Libraries with known holes
+        run: pip-audit -r requirements.txt
+      - name: Risky code  # B102 is exec: sandbox.py runs reviewed twins, never anything from a visitor. B704 is Markup: only our own words, never a visitor's.
+        run: bandit -q -r shadowtwin web -ll -s B102,B704
+      - name: Secrets in the files
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.0 dir /repo --no-banner --redact
+  code:
+    runs-on: ubuntu-latest
+    permissions: { security-events: write, contents: read }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: github/codeql-action/init@v4
+        with: { languages: "python, javascript-typescript", build-mode: none }
+      - uses: github/codeql-action/analyze@v4
