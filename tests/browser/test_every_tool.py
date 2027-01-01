@@ -66,6 +66,15 @@ def use(page, name, arabic):
         assert got.value.suggested_filename.endswith(".docx")
         page.click("#toTests")
         see("#answer", "tests", "اختباراً")
+    elif name == "read-cobol":
+        page.click("[data-sample=parcel]")
+        see("#answer", "steps in 10 parts", "في 10 أجزاء")
+        see("#parts", "If weight is more than 70,000", "إذا كان weight أكبر من 70,000")
+        page.fill("#source", "hello")
+        page.click("#go")
+        see("#say", "PROCEDURE DIVISION", "PROCEDURE DIVISION")
+    elif name == "computer":
+        assert "npx" in page.locator("pre >> nth=0").inner_text()
     elif name == "compare":
         page.click("#example")
         see("#answer", "102 of 1,200", "102 من 1,200")

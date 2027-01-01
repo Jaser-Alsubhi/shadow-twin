@@ -145,3 +145,63 @@ def test_tables_as_people_paste_them():
                                            ("rate:1,checked:5000,edges:1,rollback:0,parallel:1,owner:1,data:1,sign:1", "no"), ("rate:0.99,checked:5000,edges:1,rollback:1,parallel:1,owner:1,data:1,sign:1", "no")])
 def test_ready(given, answer):
     assert node(f"return D.ready({{{given}}}).answer") == answer
+
+
+def told(code: str, arabic: bool = False) -> dict:
+    return json.loads(subprocess.run(["node", "-e", f'process.stdout.write(JSON.stringify(require("{STATIC}/cobol.calc.js").tell({json.dumps(code)},{json.dumps(arabic)})))'], capture_output=True, text=True, check=True).stdout)
+
+
+def said(steps: list) -> list[str]:
+    return [x for s in steps for x in [s["text"], *said(s["inner"])]]
+
+
+@needs_node
+def test_cobol_in_words():
+    fixed = """000100 DATA DIVISION.
+000200 WORKING-STORAGE SECTION.
+000300 01  WS-EOF          PIC X VALUE 'N'.
+000400     88  NO-MORE     VALUE 'Y'.
+000500 01  WS-HOURS        PIC 9(3)V9.
+000600 01  WS-PAY          PIC 9(5)V99.
+000700 PROCEDURE DIVISION.
+000800 MAIN-LINE.
+000900     PERFORM READ-IT UNTIL NO-MORE.
+001000     STOP RUN.
+001100 READ-IT.
+001200* MOVE 1 TO WS-PAY.
+001300     READ EMP-FILE AT END SET NO-MORE TO TRUE.
+001400     IF WS-HOURS NOT > 40
+001500         COMPUTE WS-PAY = WS-HOURS * 12.55
+001600     ELSE
+001700         DIVIDE 7 BY WS-HOURS GIVING WS-PAY ROUNDED.
+001800 OLD-BONUS.
+001900     UNSTRING WS-EOF INTO WS-PAY."""
+    r = told(fixed)
+    words = said([s for p in r["parts"] for s in p["steps"]])
+    assert "Do “read it” again and again until eof is “Y”" in words and "If hours is at most 40" in words and "Set pay to hours × 12.55" in words and "Set pay to 7 ÷ hours, rounded" in words
+    assert "If there is nothing left to read" in words and not any("Set pay to 1" in w for w in words)
+    looks = " ".join(x["text"] for x in r["looks"])
+    assert "cut off, not rounded" in looks and "nothing handles a zero" in looks and "Nothing ever runs “old bonus”" in looks
+    assert len(r["unread"]) == 1 and told("hello") is None
+    for file in (site.ROOT / "legacy").rglob("*.c[ob][bl]"):
+        for arabic in (False, True):
+            r = told(file.read_text(encoding="utf-8"), arabic)
+            assert r["size"] > 15 and not r["unread"] and "undefined" not in json.dumps(r)
+
+
+@needs_node
+def test_command_line_and_assistants(tmp_path):
+    for name in ("old", "new"):
+        (tmp_path / f"{name}.csv").write_text(samples.MADE[name](), encoding="utf-8")
+    tool = ["node", str(site.ROOT / "cli" / "shadow-twin.js")]
+    go = lambda *a, **more: subprocess.run([*tool, *a], capture_output=True, text=True, cwd=tmp_path, **more)  # noqa: E731
+    found = go("compare", "old.csv", "new.csv", "--key", "employee")
+    assert found.returncode == 1 and "102 of 1200" in found.stdout and "shift is night" in found.stdout
+    assert go("compare", "old.csv", "new.csv", "--key", "employee", "--allow", "102").returncode == 0
+    assert go("compare", "old.csv", "old.csv").returncode == 0 and go("compare", "old.csv").returncode == 2
+    assert go("tests", "old.csv").stdout.startswith("employee,basic") and "def old_system" in go("rules", "old.csv").stdout
+    lines = [{"id": 1, "method": "initialize", "params": {}}, {"method": "notifications/initialized"}, {"id": 2, "method": "tools/list"},
+             {"id": 3, "method": "tools/call", "params": {"name": "compare_systems", "arguments": {"old_file": "old.csv", "new_file": "new.csv"}}}, {"id": 4, "method": "tools/call", "params": {"name": "read_cobol", "arguments": {"file": "nothing"}}}]
+    replies = [json.loads(x) for x in go("mcp", input="\n".join(json.dumps({"jsonrpc": "2.0", **m}) for m in lines) + "\n").stdout.splitlines()]
+    assert [r["id"] for r in replies] == [1, 2, 3, 4] and len(replies[1]["result"]["tools"]) == 4
+    assert "102 of 1200" in replies[2]["result"]["content"][0]["text"] and replies[3]["result"]["isError"]

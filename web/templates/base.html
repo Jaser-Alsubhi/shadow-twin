@@ -24,7 +24,7 @@
 <div><a class="name" href="{{ base or '/' }}"><svg viewBox="4 18 92 64" aria-hidden="true">{{ mark }}</svg>Shadow Twin</a><p class="quiet">{{ t("Old software, rebuilt from its answers and checked before it takes over.", "برامج قديمة يُعاد بناؤها من إجاباتها، وتُفحص قبل أن تحل محلها.") }}</p></div>
 <div><h2>{{ t("See it work", "شاهده يعمل") }}</h2>{% for p in play %}<a href="{{ base }}/{{ p }}">{{ pages[p][2 if ar else 1] }}</a>{% endfor %}</div>
 <div><h2>{{ t("Tools", "الأدوات") }}</h2>{% for p in tools %}<a href="{{ base }}/{{ p }}">{{ pages[p][2 if ar else 1] }}</a>{% endfor %}</div>
-<div><h2>{{ t("Behind it", "خلف الكواليس") }}</h2>{% for p in ("results", "mistakes", "case", "about", "status", "privacy", "terms") %}<a href="{{ base }}/{{ p }}">{{ pages[p][2 if ar else 1] }}</a>{% endfor %}<a href="https://github.com/Jaser-Alsubhi/shadow-twin">{{ t("Source code", "الشيفرة المصدرية") }}</a></div>
+<div><h2>{{ t("Behind it", "خلف الكواليس") }}</h2>{% for p in ("results", "mistakes", "case", "about", "brand", "status", "privacy", "terms") %}<a href="{{ base }}/{{ p }}">{{ pages[p][2 if ar else 1] }}</a>{% endfor %}<a href="https://github.com/Jaser-Alsubhi/shadow-twin">{{ t("Source code", "الشيفرة المصدرية") }}</a></div>
 </div><div class="looks"><button type="button" class="line small" id="large">{{ t("Larger text", "خط أكبر") }}</button><button type="button" class="line small" id="light">{{ t("Light background", "خلفية فاتحة") }}</button></div></div></footer>
 {% block script %}{% endblock %}
 </body></html>
