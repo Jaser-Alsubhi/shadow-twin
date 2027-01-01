@@ -176,7 +176,7 @@ async def headers(request: Request, call_next):
                           "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()", "Cross-Origin-Opener-Policy": "same-origin"})
     if SITE.startswith("https"):
         reply.headers["Strict-Transport-Security"] = "max-age=31536000"
-    if request.url.path.startswith("/static/"):
+    if request.url.path.startswith("/static/") and reply.status_code < 400:  # a missing file is never remembered
         reply.headers["Cache-Control"] = "public, max-age=31536000, immutable" if request.url.query else "public, max-age=3600"
     return reply
 
@@ -191,7 +191,7 @@ def stamp() -> str:
     """Changes whenever a file does, so a browser never shows an old script with a new page."""
     import hashlib
     made = hashlib.sha256()
-    for path in sorted(STATIC.glob("*.*s")):
+    for path in sorted([*STATIC.glob("*.*s"), *STATIC.glob("demo.*")]):
         made.update(path.read_bytes())
     return made.hexdigest()[:8]
 
