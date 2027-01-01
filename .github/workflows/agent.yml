@@ -25,10 +25,7 @@ jobs:
           PYTHONUNBUFFERED: "1"
         run: make agent
       - name: Save the results
+        env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          git config user.name "Jaser Alsubhi"
-          git config user.email "145990967+Jaser-Alsubhi@users.noreply.github.com"
           git add artifacts
-          git commit -m "Add the agent's rulebook, rewrite and score"
-          git pull --rebase
-          git push
+          python3 .github/commit.py "Add the agent's rulebook, rewrite and score"
