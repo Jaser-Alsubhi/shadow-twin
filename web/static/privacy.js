@@ -1,0 +1,1 @@
+$("forget").onclick = () => { try { localStorage.clear(); sessionStorage.clear(); } catch { /* storage is off */ } delete document.documentElement.dataset.look; delete document.documentElement.dataset.size; toast(t("Cleared", "تم المسح")); };

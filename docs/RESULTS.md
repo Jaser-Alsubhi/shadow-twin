@@ -29,4 +29,3 @@ Written by `python3 -m shadowtwin.experiments --report`.
 | Input tokens | 70,712 |
 | Output tokens | 109,561 |
 | Minutes | 14.1 |
-| Money | 0 on the free tier |

@@ -30,18 +30,26 @@ flowchart TD
 - Some test inputs are held back and used only for the final score.
 - Every reported number can be reproduced from a command in this repository.
 
-## Website safety
+## The website
 
-Visitors send parcel values only, checked against fixed ranges. The site never runs uploaded
-code, holds no API key and limits requests per visitor.
+| Part | What it does |
+|---|---|
+| `web/app.py` | The pages in two languages, the live old program, the twin and the switch-over |
+| `web/warm.py` | Asks the old program the switch-over questions while the image is built |
+| `web/static/rules.calc.js` | Works out rules from a table of inputs and outputs, in the visitor's browser, with no AI |
+| `web/static/differ.calc.js` | Compares two systems and names what the wrong rows have in common |
+| `web/guard.py`, `web/squeeze.py` | Refuses huge requests, and sends smaller pages |
+
+Every number on the site is counted from `artifacts/` when it starts. None is typed.
+
+## Safety
+
+- Visitors send parcel values only, checked against fixed ranges. No page accepts code.
+- Tables that visitors paste never leave their browser.
+- The server holds no API key. It allows no inline scripts, no frames and nothing from other sites.
+- Each visitor has a limit per minute, and a request over 6 MB is refused.
+- Each change is checked by CodeQL, pip-audit, Bandit and Gitleaks, and every tool is used in a real browser before it goes live.
 
 ## API
 
-The running site documents its API at `/docs`.
-
-| Route | Returns |
-|---|---|
-| `POST /api/price` | Both answers, the rules used and whether the twin is unsure |
-| `POST /api/rollout` | Each switch-over stage and the audit log |
-| `GET /api/assessment` | Verdict, risk, money impact, failures and runs |
-| `GET /regression.csv` | Regression cases with the old program's answers |
+`POST /api/price`, `POST /api/probe`, `POST /api/rollout`, `GET /api/status`. The description is at `/openapi.json`.
