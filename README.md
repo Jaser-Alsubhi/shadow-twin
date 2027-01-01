@@ -20,7 +20,7 @@ going back at once if the answers differ.
 ## Results so far
 
 Exact match means the same status and the same price to the halala, on parcels the model never saw.
-14 of 31 planned runs are finished. Current numbers: [docs/RESULTS.md](docs/RESULTS.md).
+How many planned runs are finished, and the current numbers: [docs/RESULTS.md](docs/RESULTS.md).
 
 | Programs | Full runs | AI agent, average | AI agent, worst | Without AI, average |
 |---|---|---|---|---|
