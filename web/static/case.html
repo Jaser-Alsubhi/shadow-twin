@@ -6,7 +6,8 @@
 <meta name="color-scheme" content="dark">
 <title>Case study | Shadow Twin</title>
 <meta name="description" content="Rebuilding old software from the way it behaves, and checking the rebuild before it takes over.">
-<link rel="icon" href="/static/logo.svg">
+<link rel="icon" href="/static/icon.svg">
+<meta name="theme-color" content="#091723">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Shadow Twin | AI Reverse Engineering of Legacy Systems">
 <meta property="og:description" content="Rebuild old software without reading its code, and check the copy before it takes over.">
@@ -15,13 +16,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-:root{--bg:#0f1122;--surface:#171a31;--field:#0f1122;--line:#2b2f50;--text:#eef0fa;--muted:#a4a8c6;
-  --indigo:#4553b8;--indigo-soft:#9aa5f2;--salmon:#CC4F5A;--salmon-soft:#ee8a92}
+:root{--bg:#091723;--surface:#102331;--field:#091723;--line:#22394a;--text:#f4f7f9;--muted:#a3b3c0;
+  --coral:#ff4f40;--coral-soft:#ff7a6e;--match:#ffffff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
 .wrap{max-width:980px;margin:0 auto;padding:0 24px}
 header.wrap{display:flex;align-items:center;gap:10px;padding-top:22px;padding-bottom:22px;font-weight:600}
-header img{width:34px;height:34px}
+header img{width:40px;height:28px}
 nav{margin-left:auto;display:flex;gap:22px;font-weight:400;font-size:.93rem}
 nav a{color:var(--muted);text-decoration:none}nav a:hover{color:var(--text)}
 html{scroll-behavior:smooth}
@@ -31,7 +32,7 @@ html{scroll-behavior:smooth}
 .cols strong{display:block;color:var(--text);margin-bottom:6px}
 .cols ul{list-style:none;margin:0;padding:0}.cols li{margin-bottom:4px}
 .legal{margin-top:28px;font-size:.83rem}
-a{color:var(--indigo-soft);text-underline-offset:3px}
+a{color:var(--coral-soft);text-underline-offset:3px}
 h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.12;letter-spacing:-.02em;font-weight:600;margin:48px 0 14px;max-width:17ch}
 h2{font-size:1.3rem;font-weight:600;margin:0 0 4px}
 p{margin:0 0 14px;max-width:62ch}
@@ -41,16 +42,15 @@ section{margin-top:72px}
 form{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:24px;align-content:start}
 label{font-size:.82rem;color:var(--muted)}
 input,select{display:block;width:100%;margin-top:4px;padding:9px 10px;background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:7px;font:inherit}
-button{font:inherit;font-weight:500;cursor:pointer;border:1px solid transparent;border-radius:7px;padding:10px 18px;background:var(--indigo);color:#fff}
-button.alt{background:transparent;border-color:var(--salmon);color:var(--salmon-soft)}
+button{font:inherit;font-weight:500;cursor:pointer;border:1px solid transparent;border-radius:7px;padding:10px 18px;background:var(--coral);color:var(--bg)}
+button.alt{background:transparent;border-color:var(--line);color:var(--text)}
 button:disabled{opacity:.5;cursor:wait}
-:focus-visible{outline:2px solid var(--indigo-soft);outline-offset:2px}
+:focus-visible{outline:2px solid var(--match);outline-offset:2px}
 form button{grid-column:1/-1}
 .result{border-left:1px solid var(--line);padding:24px;display:flex;flex-direction:column;justify-content:center}
 .twins{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .twins span{display:block;font-size:.85rem;color:var(--muted)}
 .twins strong{display:block;font-size:clamp(1.5rem,4vw,2.4rem);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.twins div+div strong{color:var(--indigo-soft)}
 #verdict{margin:22px 0 0;padding-top:14px;border-top:1px solid var(--line)}
 .why{font-size:.9rem;color:var(--muted);margin:8px 0 0}
 .figures{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:18px 0}
@@ -61,17 +61,17 @@ form button{grid-column:1/-1}
 .row label{flex:1 1 180px}
 .rounds{display:flex;align-items:flex-end;gap:8px;height:130px;margin:14px 0 4px}
 .rounds div{flex:1;max-width:80px;text-align:center;font-size:.78rem;color:var(--muted)}
-.rounds i{display:block;background:var(--indigo);border-radius:4px 4px 0 0}
+.rounds i{display:block;background:var(--match);border-radius:4px 4px 0 0}
 #audit{margin-top:8px}
-.good{color:var(--indigo-soft)}.bad{color:var(--salmon-soft)}
+.good{color:var(--match)}.bad{color:var(--coral-soft)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
 .stages{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .stages li{display:grid;grid-template-columns:64px 1fr 190px;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 .bar{height:10px;background:var(--surface);border-radius:5px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--indigo);transition:width .5s}
-li.stop .bar i{background:var(--salmon)}
+.bar i{display:block;height:100%;width:0;background:var(--match);transition:width .5s}
+li.stop .bar i{background:var(--coral)}
 .note{font-size:.88rem;color:var(--muted);text-align:right}
-li.stop .note{color:var(--salmon-soft)}
+li.stop .note{color:var(--coral-soft)}
 #outcome{min-height:1.6em;margin-top:14px;font-weight:600}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;list-style:none;padding:0;margin:18px 0 0;counter-reset:s}
 .steps li{border-top:2px solid var(--line);padding-top:12px;color:var(--muted);font-size:.93rem}
