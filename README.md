@@ -1,4 +1,4 @@
-<p align="center"><img src="web/static/logo.png" alt="Shadow Twin logo" width="140"></p>
+<p align="center"><a href="https://shadow-twin-jcz4.onrender.com/demo"><img src="docs/demo.webp" alt="Shadow Twin questions an old program, rebuilds it and finds the rule the copy missed" width="100%"></a><br><a href="https://shadow-twin-jcz4.onrender.com/demo"><b>Watch Shadow Twin in a nutshell</b></a></p>
 
 # Shadow Twin | AI Reverse Engineering of Legacy Systems
 
