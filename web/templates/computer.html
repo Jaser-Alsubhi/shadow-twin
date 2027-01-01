@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% macro box(text) %}<div class="block"><pre tabindex="0">{{ text }}</pre><p class="acts"><button type="button" class="line small" data-copy>{{ t("Copy", "انسخ") }}</button></p></div>{% endmacro %}
+{% block main %}
+<h1>{{ t("The same tools on your own computer", "الأدوات نفسها على جهازك") }}</h1><p class="lead">{{ t("For large files, for work that runs every night, and for companies that do not allow a browser near their data. It needs Node.js 18 or newer, and sends nothing anywhere.", "للملفات الكبيرة، وللأعمال التي تعمل كل ليلة، وللشركات التي لا تسمح للمتصفح بالاقتراب من بياناتها. تحتاج إلى Node.js 18 أو أحدث، ولا ترسل شيئاً إلى أي مكان.") }}</p>
+<h2>{{ t("In the terminal", "في سطر الأوامر") }}</h2>{{ box("npx github:Jaser-Alsubhi/shadow-twin compare old.csv new.csv --key employee") }}
+<p>{{ t("It answers the way the page does, and ends with an error when the two systems differ, so a script can stop there.", "تجيب كما تجيب الصفحة، وتنتهي بخطأ إذا اختلف النظامان، فيستطيع أي برنامج أن يتوقف عندها.") }}</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th scope="col">{{ t("Write", "اكتب") }}</th><th scope="col">{{ t("You get", "تحصل على") }}</th></tr></thead><tbody>
+<tr><td dir="ltr"><code>rules past.csv</code></td><td>{{ t("The rules behind the answers, as Python", "القواعد خلف الإجابات كشيفرة Python") }}</td></tr>
+<tr><td dir="ltr"><code>compare old.csv new.csv</code></td><td>{{ t("What differs, what it adds up to, and what the wrong rows share", "ما يختلف، ومجموع الفرق، وما يجمع الصفوف الخاطئة") }}</td></tr>
+<tr><td dir="ltr"><code>tests past.csv</code></td><td>{{ t("Inputs on the edge of every rule", "مدخلات على حافة كل قاعدة") }}</td></tr>
+<tr><td dir="ltr"><code>cobol program.cob</code></td><td>{{ t("The program in plain sentences", "البرنامج بجمل واضحة") }}</td></tr></tbody></table></div>
+<h2>{{ t("Inside an AI assistant", "داخل مساعد ذكي") }}</h2><p>{{ t("Claude, Cursor, VS Code and others can use the four tools by themselves. Add this to the assistant's MCP settings, then ask it about a file.", "يستطيع Claude وCursor وVS Code وغيرها استخدام الأدوات الأربع بنفسها. أضف هذا إلى إعدادات MCP في المساعد، ثم اسأله عن ملف.") }}</p>
+{{ box('{
+  "mcpServers": {
+    "shadow-twin": {
+      "command": "npx",
+      "args": ["-y", "github:Jaser-Alsubhi/shadow-twin", "mcp"]
+    }
+  }
+}') }}<p class="quiet">{{ t("The tools run on your computer. What the assistant reads from their answers goes to the company behind the assistant.", "تعمل الأدوات على جهازك. أما ما يقرؤه المساعد من إجاباتها فيذهب إلى الشركة التي تقدمه.") }}</p>
+<h2>{{ t("As a check on GitHub", "كفحص في GitHub") }}</h2><p>{{ t("Every change to the new system is compared with the old one's answers, and a change that breaks an answer is stopped.", "تُقارن كل تعديلات النظام الجديد بإجابات القديم، ويتوقف أي تعديل يفسد إجابة.") }}</p>
+{{ box("- uses: Jaser-Alsubhi/shadow-twin@main
+  with:
+    old: answers/old.csv
+    new: answers/new.csv
+    key: employee") }}
+{% endblock %}
+{% block script %}{{ m.js(v, ["kit", "computer"]) }}{% endblock %}
