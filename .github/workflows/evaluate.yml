@@ -29,6 +29,7 @@ jobs:
           LLM_MODEL: gemini-3.8-flash,gemini-3.6-flash
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           PYTHONUNBUFFERED: "1"
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "Jaser Alsubhi"
           git config user.email "145990967+Jaser-Alsubhi@users.noreply.github.com"
@@ -42,9 +43,8 @@ jobs:
             [ $code = 4 ] && break  # out of quota: the next scheduled run continues
             [ $code = 0 ] || exit $code
             git add artifacts docs/RESULTS.md
-            git commit -m "Add an evaluation run"
-            git pull --rebase
-            git push
+            python3 .github/commit.py "Add an evaluation run"
+            git fetch -q origin main && git reset -q --hard origin/main
           done
           # Phase two, only after every planned run: the queued work, one step at a time.
           while [ $done = 1 ] && [ $SECONDS -lt $end ]; do
@@ -55,7 +55,6 @@ jobs:
             [ $code = 0 ] || exit $code
             python3 -m shadowtwin.assess
             git add artifacts
-            git commit -m "test: add a queued evaluation step"
-            git pull --rebase
-            git push
+            python3 .github/commit.py "test: add a queued evaluation step"
+            git fetch -q origin main && git reset -q --hard origin/main
           done
