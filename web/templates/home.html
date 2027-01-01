@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block main %}
+<section class="hero"><div><h1>{{ t("Rebuild old software without reading it", "أعد بناء البرامج القديمة دون قراءتها") }}</h1>
+<p class="lead">{{ t("Nobody dares to touch the old program, because nobody knows what it does. Shadow Twin asks it thousands of questions, writes down its rules, rebuilds it, and proves the copy before it takes over.", "لا أحد يجرؤ على لمس البرنامج القديم لأن لا أحد يعرف ما يفعله. يطرح Shadow Twin عليه آلاف الأسئلة، ويدوّن قواعده، ويعيد بناءه، ويثبت صحة النسخة قبل أن تحل محله.") }}</p>
+<p class="acts"><a class="button main" href="{{ base }}/watch">{{ t("Watch it work", "شاهده يعمل") }}</a><a class="button line" href="{{ base }}/find-the-rules">{{ t("Try it on your own data", "جرّبه على بياناتك") }}</a></p></div>{{ moving }}</section>
+
+<h2 id="both">{{ t("Ask them both", "اسأل الاثنين معاً") }}</h2>
+<p>{{ t("The first is a real COBOL program that prices parcels. The second is the Python that the AI wrote after studying its answers. It was never shown the COBOL.", "الأول برنامج COBOL حقيقي يسعّر الطرود، والثاني شيفرة Python كتبها الذكاء الاصطناعي بعد دراسة إجاباته، دون أن يرى شيفرة COBOL.") }}</p>
+<div class="desk"><form id="f"><div class="fields"><label>{{ t("Weight in grams", "الوزن بالغرام") }}<input name="weight_g" type="number" min="1" max="999999" value="2500" required></label><label>{{ t("Zone", "المنطقة") }}<select name="zone"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label><label>{{ t("Value in riyals", "القيمة بالريال") }}<input name="value" type="number" min="0" max="99999" step="0.01" value="300" required></label><label>{{ t("Day of the week", "يوم الأسبوع") }}<select name="day">{% for d in range(1, 8) %}<option>{{ d }}</option>{% endfor %}</select></label></div>
+<p><label class="tick"><input type="checkbox" name="fragile">{{ t("Fragile", "قابل للكسر") }}</label><label class="tick"><input type="checkbox" name="member">{{ t("Sent by a member", "المرسل عضو") }}</label></p>
+<p class="acts"><button class="main" id="go">{{ t("Price it on both", "سعّره في الاثنين") }}</button><button type="button" class="plain" id="odd">{{ t("Show me where they disagree", "أرني أين يختلفان") }}</button></p></form>
+<div id="two" aria-live="polite"><div class="pair"><div class="prog old"><span>{{ t("Old program", "البرنامج القديم") }}</span><b id="old">&nbsp;</b></div><div class="prog twin"><span>{{ t("Its twin", "التوأم") }}</span><b id="new">&nbsp;</b></div></div><p class="verdict" id="verdict">&nbsp;</p><details id="whyBox"><summary class="quiet">{{ t("Which rules made this price?", "أي القواعد صنعت هذا السعر؟") }}</summary><ol class="steps" id="why"></ol></details></div></div>
+
+<h2>{{ t("What the tests say", "ماذا تقول الاختبارات") }}</h2>
+<dl class="big"><div><dt>{{ t("of unseen parcels priced exactly right, averaged over every finished run", "من الطرود الجديدة سُعّرت بدقة تامة، بمتوسط كل التجارب المنتهية") }}</dt><dd>{{ f.average | pct }}</dd></div>
+<div><dt>{{ t("is what a classic method without AI gets on the same programs", "ما تبلغه طريقة تقليدية بلا ذكاء اصطناعي على البرامج نفسها") }}</dt><dd>{{ f.baseline | pct(1) }}</dd></div>
+{% if f.check %}<div><dt>{{ t("is our own verdict on the twin above, out of 100 for risk. It still misses one rule, so it may not replace the old program yet.", "درجة الخطر التي أعطيناها للتوأم أعلاه من 100. ما زالت تنقصه قاعدة، فلا يجوز أن يحل محل البرنامج القديم بعد.") }}</dt><dd>{{ f.check.risk }}</dd></div>{% endif %}</dl>
+<p><a href="{{ base }}/results">{{ t("Every run, one by one", "كل التجارب واحدة واحدة") }}</a>. {{ t("%d of %d planned runs are finished." | format(f.runs, f.planned), "انتهت %d من أصل %d تجربة مخططة." | format(f.runs, f.planned)) }}</p>
+
+<h2>{{ t("For your own old system", "لنظامك القديم") }}</h2>
+<p>{{ t("These work on any table of past inputs and outputs. Everything happens in your browser, and your data never leaves it.", "تعمل هذه الأدوات على أي جدول من المدخلات والمخرجات السابقة. يجري كل شيء في متصفحك، ولا تغادره بياناتك.") }}</p>
+<ul class="doors">{% for p in tools %}{{ m.door(base, pages, p, ar) }}{% endfor %}</ul>
+{% endblock %}
+{% block script %}{{ m.js(v, ["kit", "mark", "home"]) }}{% endblock %}

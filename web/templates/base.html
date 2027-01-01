@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="{{ 'ar' if ar else 'en' }}" dir="{{ 'rtl' if ar else 'ltr' }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}{% if path %} | Shadow Twin{% else %} | {{ say }}{% endif %}</title>
+<meta name="description" content="{{ say }}"><meta name="theme-color" content="#091723">
+<link rel="icon" href="/static/icon.svg"><link rel="canonical" href="{{ site }}{{ base }}/{{ path }}">
+<link rel="alternate" hreflang="en" href="{{ site }}/{{ path }}"><link rel="alternate" hreflang="ar" href="{{ site }}/ar{{ '/' ~ path if path }}">
+<meta property="og:type" content="website"><meta property="og:title" content="{{ title }}{% if path %} | Shadow Twin{% endif %}"><meta property="og:description" content="{{ say }}"><meta property="og:image" content="{{ site }}/static/{{ picture }}"><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/static/fonts/schibsted.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/style.css?{{ v }}"><script src="/static/first.js?{{ v }}"></script>
+</head>
+<body>
+<a class="skip" href="#main">{{ t("Skip to the content", "تجاوز إلى المحتوى") }}</a>
+<header class="wrap top"><a class="name" href="{{ base or '/' }}"><svg viewBox="4 18 92 64" aria-hidden="true">{{ mark }}</svg>Shadow Twin</a>
+<nav class="links" id="links" aria-label="{{ t('Main', 'الرئيسية') }}">
+<details><summary>{{ t("See it work", "شاهده يعمل") }}</summary><div>{% for p in play %}<a href="{{ base }}/{{ p }}">{{ pages[p][2 if ar else 1] }}<small>{{ pages[p][4 if ar else 3] }}</small></a>{% endfor %}</div></details>
+<details><summary>{{ t("Tools", "الأدوات") }}</summary><div>{% for p in tools %}<a href="{{ base }}/{{ p }}">{{ pages[p][2 if ar else 1] }}<small>{{ pages[p][4 if ar else 3] }}</small></a>{% endfor %}</div></details>
+<a href="{{ base }}/results">{{ t("Results", "النتائج") }}</a><a href="{{ base }}/how">{{ t("How it works", "كيف يعمل") }}</a></nav>
+<span class="tongue"><a href="/{{ path }}" lang="en"{% if not ar %} aria-current="true"{% endif %}>EN</a><a href="/ar{{ '/' ~ path if path }}" lang="ar"{% if ar %} aria-current="true"{% endif %}>عربي</a></span>
+<button type="button" class="line small burger" id="burger" aria-expanded="false" aria-controls="links">{{ t("Menu", "القائمة") }}</button></header>
+<main id="main" class="wrap">{% block main %}{% endblock %}</main>
+<footer><div class="wrap"><div class="foot">
+<div><a class="name" href="{{ base or '/' }}"><svg viewBox="4 18 92 64" aria-hidden="true">{{ mark }}</svg>Shadow Twin</a><p class="quiet">{{ t("Old software, rebuilt from its answers and checked before it takes over.", "برامج قديمة يُعاد بناؤها من إجاباتها، وتُفحص قبل أن تحل محلها.") }}</p></div>
+<div><h2>{{ t("See it work", "شاهده يعمل") }}</h2>{% for p in play %}<a href="{{ base }}/{{ p }}">{{ pages[p][2 if ar else 1] }}</a>{% endfor %}</div>
+<div><h2>{{ t("Tools", "الأدوات") }}</h2>{% for p in tools %}<a href="{{ base }}/{{ p }}">{{ pages[p][2 if ar else 1] }}</a>{% endfor %}</div>
+<div><h2>{{ t("Behind it", "خلف الكواليس") }}</h2>{% for p in ("results", "mistakes", "case", "about", "status", "privacy", "terms") %}<a href="{{ base }}/{{ p }}">{{ pages[p][2 if ar else 1] }}</a>{% endfor %}<a href="https://github.com/Jaser-Alsubhi/shadow-twin">{{ t("Source code", "الشيفرة المصدرية") }}</a></div>
+</div><div class="looks"><button type="button" class="line small" id="large">{{ t("Larger text", "خط أكبر") }}</button><button type="button" class="line small" id="light">{{ t("Light background", "خلفية فاتحة") }}</button></div></div></footer>
+{% block script %}{% endblock %}
+</body></html>
