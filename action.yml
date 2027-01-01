@@ -1,0 +1,14 @@
+name: Shadow Twin compare
+description: Fails the check when a new system answers differently from the old one, and says what the wrong answers have in common.
+inputs:
+  old: { description: The old system's answers as CSV, required: true }
+  new: { description: The new system's answers as CSV, required: true }
+  answer: { description: The column with the answer. The last one when empty, default: "" }
+  key: { description: The column that names a row. Row by row when empty, default: "" }
+  allow: { description: How many differences are still fine, default: "0" }
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env: { OLD: "${{ inputs.old }}", NEW: "${{ inputs.new }}", ANSWER: "${{ inputs.answer }}", KEY: "${{ inputs.key }}", ALLOW: "${{ inputs.allow }}" }
+      run: node "$GITHUB_ACTION_PATH/cli/shadow-twin.js" compare "$OLD" "$NEW" --answer "$ANSWER" --key "$KEY" --allow "$ALLOW" | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}

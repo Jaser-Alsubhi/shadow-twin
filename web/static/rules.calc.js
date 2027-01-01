@@ -149,10 +149,21 @@ const Rules = ((table) => {
     return [...by.values()];
   }
   // Every place where the behaviour changes, for writing tests right at the edge.
-  function edges(model) {
+  function edgesOf(model) {
     const out = new Map();
     for (const { when } of flat(model.tree)) for (const { cut } of when) { const at = out.get(cut.input.i) || new Set(); if (cut.input.kind === "choice") at.add(cut.is); else { at.add(cut.below); if (cut.last !== undefined) at.add(cut.last); } out.set(cut.input.i, at); }
     return out;
+  }
+  function tests(table, model, at) {
+    const edges = at || edgesOf(model), inputs = model.inputs;
+    // The smallest step the column uses: 1 for whole numbers, 0.01 for money.
+    const step = (i) => 10 ** -Math.min(4, Math.max(...table.rows.slice(0, 500).map((r) => (r[i].split(".")[1] || "").length)));
+    const near = (c) => { const e = edges.get(c.i); if (!e) return []; if (c.kind === "choice") return [...e]; const s = step(c.i), all = new Set(); for (const v of e) for (const d of [-s, 0, s]) all.add(Number((v + d).toFixed(4))); return [...all].sort((a, b) => a - b); };
+    const places = inputs.map((c) => ({ c, near: near(c) })), rows = [], seen = new Set(), typical = table.rows.filter((_, i) => i % Math.ceil(table.rows.length / 12) === 0);
+    const add = (r) => { const k = r.join("\u0001"); if (!seen.has(k) && rows.length < 600) { seen.add(k); rows.push(r); } };
+    for (const p of places) for (const v of p.near) for (const r of typical.slice(0, 6)) add(inputs.map((c) => (c === p.c ? String(v) : r[c.i])));
+    for (let a = 0; a < places.length; a++) for (let b = a + 1; b < places.length; b++) for (const v of places[a].near) for (const w of places[b].near) add(inputs.map((c, i) => (i === a ? String(v) : i === b ? String(w) : typical[(rows.length * 7) % typical.length][c.i])));
+    return { names: inputs.map((c) => c.name), rows, places };
   }
   function python(model) {
     const key = (i) => `row[${JSON.stringify(model.columns[i])}]`, put = (v) => JSON.stringify(v), plain = (v) => (table.number(v) !== null ? String(table.number(v)) : put(v)), out = ["def old_system(row):", '    """Written by Shadow Twin from past inputs and outputs. Test it before you rely on it."""'];
@@ -170,6 +181,6 @@ const Rules = ((table) => {
     walk(model.tree, "    ");
     return out.join("\n") + "\n";
   }
-  return { learn, predict, gather, edges, python, inside, shape };
+  return { learn, predict, gather, edges: edgesOf, tests, python, inside, shape };
 })(typeof Table !== "undefined" ? Table : require("./table.js"));
 if (typeof module !== "undefined") module.exports = Rules;

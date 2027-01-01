@@ -42,12 +42,22 @@ insurance charge: [what happened](docs/RULE_RECOVERY.md).
 | [Plant a bug](https://shadow-twin-jcz4.onrender.com/plant-a-bug) | Break the twin and see at which step the switch-over stops |
 | [Beat it](https://shadow-twin-jcz4.onrender.com/beat-it) | Find a parcel where the two programs disagree |
 | [Find the rules](https://shadow-twin-jcz4.onrender.com/find-the-rules) | Your own table of inputs and answers in, the rules behind it out |
+| [Read old COBOL](https://shadow-twin-jcz4.onrender.com/read-cobol) | A COBOL program in plain sentences, and the lines that deserve a second look |
 | [Compare two systems](https://shadow-twin-jcz4.onrender.com/compare) | Every answer that differs, and what the wrong ones have in common |
 | [Make tests](https://shadow-twin-jcz4.onrender.com/make-tests) | Inputs just below, on and above every limit |
 | [Ready to switch](https://shadow-twin-jcz4.onrender.com/ready) and [plan](https://shadow-twin-jcz4.onrender.com/plan) | A go or no go check, and a plan for the move |
 | [Its mistakes](https://shadow-twin-jcz4.onrender.com/mistakes) | What it got wrong, in public |
 
 The tools for your own tables use no AI and run in the browser, so the table never leaves your device.
+
+## On your own computer
+
+```bash
+npx github:Jaser-Alsubhi/shadow-twin compare old.csv new.csv --key employee
+```
+
+`rules`, `tests` and `cobol` work the same way, and `mcp` offers all four to an AI assistant. The comparison is
+also a GitHub check. [How to set each one up](https://shadow-twin-jcz4.onrender.com/computer).
 
 ## How it works
 

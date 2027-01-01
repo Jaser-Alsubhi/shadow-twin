@@ -7,13 +7,7 @@ function work() {
   const model = Rules.learn(table, Number(pick.value)), edges = Rules.edges(model), inputs = model.inputs, names = inputs.map((c) => c.name);
   if (!edges.size) { $("say").textContent = t("We found no limit in this table. One formula covers all of it, so ordinary test rows will do.", "لم نجد أي حد في هذا الجدول. معادلة واحدة تغطيه كله، فتكفي صفوف اختبار عادية."); return; }
   $("say").textContent = "";
-  // The smallest step the column uses: 1 for whole numbers, 0.01 for money.
-  const step = (i) => 10 ** -Math.min(4, Math.max(...table.rows.slice(0, 500).map((r) => (r[i].split(".")[1] || "").length)));
-  const near = (c) => { const e = edges.get(c.i); if (!e) return []; if (c.kind === "choice") return [...e]; const s = step(c.i), all = new Set(); for (const v of e) for (const d of [-s, 0, s]) all.add(Number((v + d).toFixed(4))); return [...all].sort((a, b) => a - b); };
-  const places = inputs.map((c) => ({ c, near: near(c) })), rows = [], seen = new Set(), typical = table.rows.filter((_, i) => i % Math.ceil(table.rows.length / 12) === 0);
-  const add = (r) => { const k = r.join("\u0001"); if (!seen.has(k) && rows.length < 600) { seen.add(k); rows.push(r); } };
-  for (const p of places) for (const v of p.near) for (const r of typical.slice(0, 6)) add(inputs.map((c) => (c === p.c ? String(v) : r[c.i])));
-  for (let a = 0; a < places.length; a++) for (let b = a + 1; b < places.length; b++) for (const v of places[a].near) for (const w of places[b].near) add(inputs.map((c, i) => (i === a ? String(v) : i === b ? String(w) : typical[(rows.length * 7) % typical.length][c.i])));
+  const { rows, places } = Rules.tests(table, model, edges);
   made = { names, rows };
   const limits = places.filter((p) => p.near.length && p.c.kind === "number").length;
   $("answer").textContent = t(`${num(rows.length)} tests, right where it matters`, `${num(rows.length)} اختباراً في المكان المهم`);
