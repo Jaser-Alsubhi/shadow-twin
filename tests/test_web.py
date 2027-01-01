@@ -211,3 +211,10 @@ def test_only_real_files_are_remembered(client):
     assert "max-age" in client.get("/static/kit.js").headers["cache-control"] and "cache-control" not in client.get("/static/none.js").headers
     film = client.get("/static/demo.mp4", headers={"range": "bytes=0-99"})
     assert film.status_code == 206 and len(film.content) == 100
+
+
+def test_strange_input_is_refused_not_repeated(client):
+    for body in ('{"weight_g": 1e999}', '{"weight_g": NaN, "zone": 1}', "[", "[" * 50_000, '{"weight_g": "<script>"}'):
+        for path in ("/api/price", "/api/probe"):
+            reply = client.post(path, content=body, headers={"content-type": "application/json"})
+            assert reply.status_code in (400, 422) and "<script>" not in reply.text

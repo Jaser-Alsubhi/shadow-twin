@@ -10,6 +10,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from jinja2 import Environment, FileSystemLoader, pass_context, select_autoescape
@@ -224,6 +225,12 @@ def parts() -> list[dict]:
 for _path in PAGES:
     app.get(f"/{_path}", include_in_schema=False)(lambda p=_path: page(p, False))
     app.get(f"/ar/{_path}" if _path else "/ar", include_in_schema=False)(lambda p=_path: page(p, True))
+
+
+@app.exception_handler(RequestValidationError)
+def unfit(request: Request, error: RequestValidationError):
+    """Names the field and the reason. What was sent is not repeated: infinity, for one, cannot be written back as JSON."""
+    return JSONResponse({"detail": [{"field": str(e["loc"][-1]), "problem": e["msg"]} for e in error.errors()][:5]}, 422)
 
 
 @app.exception_handler(404)
