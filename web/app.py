@@ -23,7 +23,7 @@ from shadowtwin.explain import rule_lines, rule_texts, rules_used
 from shadowtwin.runner import ROOT, Parcel, run
 from shadowtwin.sandbox import load
 from shadowtwin.switchover import audit, rollout
-from web import brand, visitor, warm
+from web import answers, brand, visitor, warm
 from web.guard import Guard
 from web.squeeze import Squeeze
 
@@ -59,6 +59,7 @@ PAGES = {
     "make-tests": ("tests", "Make the tests", "اصنع الاختبارات", "Tests that sit right on the edge of every rule.", "اختبارات تقف على حافة كل قاعدة."),
     "ready": ("ready", "Ready to switch?", "جاهز للانتقال؟", "A go or a no, with a report for the manager.", "قرار بالانتقال أو عدمه، مع تقرير للمدير."),
     "plan": ("plan", "Migration plan", "خطة الانتقال", "The steps, in order, with dates.", "الخطوات بالترتيب ومعها التواريخ."),
+    "your-work": ("saved", "Your work", "أعمالك", "What you kept, on this device only.", "ما حفظته، على هذا الجهاز فقط."),
     "computer": ("computer", "On your computer", "على جهازك", "The same tools for the terminal, GitHub and AI assistants.", "الأدوات نفسها لسطر الأوامر وGitHub والمساعدات الذكية."),
     "results": ("results", "Test results", "نتائج الاختبار", "Every finished run, good and bad.", "كل تجربة منتهية، الجيدة والسيئة."),
     "mistakes": ("mistakes", "Its mistakes", "أخطاؤه", "What the twin gets wrong, and why.", "ما يخطئ فيه التوأم، ولماذا."),
@@ -70,7 +71,7 @@ PAGES = {
     "terms": ("terms", "Terms", "الشروط", "What you can expect from it.", "ما يمكنك توقعه منه."),
     "status": ("status", "Is it working?", "هل يعمل؟", "The state of each part right now.", "حالة كل جزء الآن."),
 }
-TOOLS = ("find-the-rules", "read-cobol", "compare", "make-tests", "ready", "plan", "computer")
+TOOLS = ("find-the-rules", "read-cobol", "compare", "make-tests", "ready", "plan", "your-work", "computer")
 PLAY = ("demo", "watch", "code", "plant-a-bug", "beat-it")
 
 
@@ -114,7 +115,7 @@ def assessment_data() -> dict:
 def others() -> list[dict]:
     """The other programs the agent is given, each with its score once it has one."""
     said = {"payroll": ("Payroll that remembers the year, in COBOL", "رواتب تتذكر ما مضى من السنة، بلغة COBOL"), "loyalty": ("A shop's loyalty scheme that remembers earlier orders, in COBOL", "برنامج ولاء يتذكر الطلبات السابقة، بلغة COBOL"),
-            "claims": ("Car insurance claims, in COBOL", "مطالبات تأمين السيارات، بلغة COBOL"), "loan": ("Loan payments, in Fortran", "أقساط القروض، بلغة Fortran"),
+            "claims": ("Car insurance claims, in COBOL", "مطالبات تأمين السيارات، بلغة COBOL"), "tax": ("Income tax, in COBOL", "ضريبة دخل، بلغة COBOL"), "loan": ("Loan payments, in Fortran", "أقساط القروض، بلغة Fortran"),
             "daysdiff": ("Days between two dates, written by someone else", "الأيام بين تاريخين، من كتابة شخص آخر"), "weekday": ("The day of the week, written by someone else", "يوم الأسبوع، من كتابة شخص آخر")}
     score = lambda n: json.loads(p.read_text(encoding="utf-8"))["holdout_rate"] if (p := ARTIFACTS / "generic" / f"{n}.json").exists() else None  # noqa: E731
     return [{"en": en, "ar": ar, "score": score(n)} for n, (en, ar) in said.items()]
@@ -203,7 +204,7 @@ def page(path: str, arabic: bool, code: int = 200) -> HTMLResponse:
         return HTMLResponse(_pages[key])
     template, title, title_ar, say, say_ar = PAGES.get(path, ("missing", "That page is not here", "الصفحة غير موجودة", "", ""))
     html = env.get_template(f"{template}.html").render(
-        ar=arabic, base="/ar" if arabic else "", path=path, title=title_ar if arabic else title, say=say_ar if arabic else say, pages=PAGES, tools=TOOLS, play=PLAY, v=stamp(),
+        ar=arabic, base="/ar" if arabic else "", path=path, title=title_ar if arabic else title, say=say_ar if arabic else say, pages=PAGES, names=json.dumps({p: PAGES[p][2 if arabic else 1] for p in TOOLS}, ensure_ascii=False), tools=TOOLS, play=PLAY, v=stamp(),
         f=facts(), rules=texts(), twin=source(), cobol=parts(), line_of=rule_lines(source()) if source() else {}, spoken=(STATIC / "demo.txt").read_text(encoding="utf-8").strip(), picture=f"share/{template}{'-ar' if arabic else ''}.png")
     if code == 200:
         _pages[key] = html
@@ -275,6 +276,12 @@ def health():
 def status():
     f = facts()
     return {"twin": twin()[1], "runs": f["runs"], "planned": f["planned"], "average": f["average"], "worst": f["worst"]}
+
+
+@app.get("/api/answers", include_in_schema=False)
+def written():
+    """What the assistant says. Written by us, with the numbers of the day."""
+    return [{**x, "name_en": PAGES[x["page"]][1], "name_ar": PAGES[x["page"]][2]} for x in answers.answers(facts())]
 
 
 @app.post("/api/price")

@@ -218,3 +218,23 @@ def test_strange_input_is_refused_not_repeated(client):
         for path in ("/api/price", "/api/probe"):
             reply = client.post(path, content=body, headers={"content-type": "application/json"})
             assert reply.status_code in (400, 422) and "<script>" not in reply.text
+
+
+ASKED = {"whats this": "how", "how accurate are the results": "results", "is it private?": "privacy", "can i try it with my companys data": "find-the-rules", "i need to compare 2 csv files": "compare",
+         "nobody here knows cobol": "read-cobol", "how long does it take": "results", "does it support java": "find-the-rules", "why not use chatgpt to translate it": "case", "what happens if it goes wrong after the switch, can we roll back": "plant-a-bug",
+         "can I install it locally": "computer", "was the ai shown the source code": "how", "does it work for a big bank": "mistakes", "where can i contact you": "privacy", "can i create an account": "your-work", "how do i save it": "your-work", "show me a video": "demo",
+         "ما دقة النتائج": "results", "هل بياناتي سرية": "privacy", "عندي برنامج كوبول قديم": "read-cobol", "كيف اقارن ملفين": "compare", "وش هو شادو توين": "how", "هل يدعم جافا": "find-the-rules", "كم ياخذ وقت": "results", "ايش الاخطاء اللي فيه": "mistakes"}
+
+
+@needs_node
+def test_the_assistant_finds_the_right_answer(client):
+    known = client.get("/api/answers").json()
+    assert all(x["page"] in site.PAGES for x in known) and "%" in known[1]["en"]["a"]
+    script = f"""const Ask = require("{STATIC}/ask.calc.js"), list = {json.dumps(known)}, asked = {json.dumps([*ASKED, "what is the weather in riyadh", "best pizza recipe", "من فاز بالمباراة"])};
+    process.stdout.write(JSON.stringify(asked.map((q) => {{ const side = /[\\u0600-\\u06ff]/.test(q) ? "ar" : "en", f = Ask.find(q, list.map((x) => x[side])); return f[0] ? list[f[0].i].page : null; }})))"""
+    got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    wrong = {q: g for (q, page), g in zip(ASKED.items(), got) if g != page}
+    assert not wrong and got[-3:] == [None, None, None], (wrong, got[-3:])
+    # Each question, asked as it is written, leads to its own answer.
+    script = f"""const Ask = require("{STATIC}/ask.calc.js"), list = {json.dumps(known)}; process.stdout.write(JSON.stringify(["en", "ar"].flatMap((s) => list.map((x, i) => Ask.find(x[s].q, list.map((y) => y[s]))[0]?.i === i ? null : x[s].q)).filter(Boolean)))"""
+    assert json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout) == []

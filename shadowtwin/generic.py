@@ -53,6 +53,11 @@ def claim(rng: random.Random) -> str:
     return f"{amount:06d}{rng.randint(0, 20):02d}{rng.choice((rng.randint(18, 80), 22, 23)):02d}{rng.choice((0, 0, 1, 2, 3, 4, 5, 6))}{rng.choice((rng.randint(0, 30), rng.randint(0, 120), 30, 31, 90, 91)):03d}"
 
 
+def income(rng: random.Random) -> str:
+    amount = rng.choice((rng.randrange(0, 400_000), rng.randrange(0, 60_000), 30_000, 30_001, 90_000, 90_001, 250_000, 250_001))
+    return f"{amount:07d}{rng.randint(0, 6)}{rng.randint(1, 2)}{rng.choice((0, rng.randrange(0, 40_000), 12_000, 12_001)):05d}"
+
+
 def loan(rng: random.Random) -> str:
     return f"{rng.choice((rng.randrange(500, 250_000), 1_000 * rng.randint(1, 200), 999, 100_001))} {rng.choice((rng.randint(1, 66), 12, 13, 60, 61))} {rng.randint(1, 3)}"
 
@@ -64,6 +69,7 @@ TARGETS = {
     "loyalty": Target("loyalty.cob", ["-free"], orders, False),
     "payroll": Target("payroll.cob", ["-free"], months, False),
     "claims": Target("claims.cob", ["-free"], claim, False),
+    "tax": Target("tax.cob", ["-free"], income, False),
     "loan": Target("loanfee.f", [], loan, False),
 }
 

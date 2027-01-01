@@ -26,5 +26,8 @@
 <div><h2>{{ t("Tools", "الأدوات") }}</h2>{% for p in tools %}<a href="{{ base }}/{{ p }}">{{ pages[p][2 if ar else 1] }}</a>{% endfor %}</div>
 <div><h2>{{ t("Behind it", "خلف الكواليس") }}</h2>{% for p in ("results", "mistakes", "case", "about", "brand", "status", "privacy", "terms") %}<a href="{{ base }}/{{ p }}">{{ pages[p][2 if ar else 1] }}</a>{% endfor %}<a href="https://github.com/Jaser-Alsubhi/shadow-twin">{{ t("Source code", "الشيفرة المصدرية") }}</a></div>
 </div><div class="looks"><button type="button" class="line small" id="large">{{ t("Larger text", "خط أكبر") }}</button><button type="button" class="line small" id="light">{{ t("Light background", "خلفية فاتحة") }}</button></div></div></footer>
+<button type="button" class="ask-open" id="askOpen" aria-expanded="false" aria-controls="askBox"><svg viewBox="4 18 92 64" aria-hidden="true">{{ mark }}</svg>{{ t("Ask", "اسأل") }}</button>
+<section class="ask" id="askBox" aria-label="{{ t('Ask Shadow Twin', 'اسأل Shadow Twin') }}" hidden><header><svg viewBox="4 18 92 64" aria-hidden="true">{{ mark }}</svg>{{ t("Ask Shadow Twin", "اسأل Shadow Twin") }}<button type="button" class="line small" id="askClose">{{ t("Close", "إغلاق") }}</button></header><div class="ask-log" id="askLog" aria-live="polite" tabindex="0"></div><form id="askForm"><input id="askText" maxlength="300" autocomplete="off" dir="auto" aria-label="{{ t('Your question', 'سؤالك') }}" placeholder="{{ t('Your question', 'سؤالك') }}"><button class="main small">{{ t("Ask", "اسأل") }}</button></form></section>
+<script src="/static/ask.calc.js?{{ v }}" defer></script><script src="/static/ask.js?{{ v }}" defer></script>
 {% block script %}{% endblock %}
 </body></html>

@@ -45,6 +45,7 @@ insurance charge: [what happened](docs/RULE_RECOVERY.md).
 | [Read old COBOL](https://shadow-twin-jcz4.onrender.com/read-cobol) | A COBOL program in plain sentences, and the lines that deserve a second look |
 | [Compare two systems](https://shadow-twin-jcz4.onrender.com/compare) | Every answer that differs, and what the wrong ones have in common |
 | [Make tests](https://shadow-twin-jcz4.onrender.com/make-tests) | Inputs just below, on and above every limit |
+| [Your work](https://shadow-twin-jcz4.onrender.com/your-work) | Keep a result on your own device and come back to it, with no account |
 | [Ready to switch](https://shadow-twin-jcz4.onrender.com/ready) and [plan](https://shadow-twin-jcz4.onrender.com/plan) | A go or no go check, and a plan for the move |
 | [Its mistakes](https://shadow-twin-jcz4.onrender.com/mistakes) | What it got wrong, in public |
 
