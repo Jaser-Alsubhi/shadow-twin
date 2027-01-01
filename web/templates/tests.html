@@ -6,4 +6,4 @@
 <form id="f"><label>{{ t("Which column is the system's answer?", "أي عمود هو إجابة النظام؟") }}<select id="target" disabled><option>{{ t("Add a table first", "أضف جدولاً أولاً") }}</option></select></label><p class="acts"><button class="main" id="go" disabled>{{ t("Make the tests", "اصنع الاختبارات") }}</button></p></form><p class="say" id="say" role="status"></p><p class="quiet">{{ t("It all happens in your browser.", "يجري كل شيء في متصفحك.") }}</p>
 <section class="result" id="out" hidden tabindex="-1"><p class="answer" id="answer"></p><div id="edges"></div><div class="acts"><button type="button" class="main" id="csv">{{ t("Download the inputs", "نزّل المدخلات") }}</button><button type="button" class="line" id="pytest">{{ t("Download as Python tests", "نزّلها كاختبارات Python") }}</button></div><div id="rows"></div></section>
 {% endblock %}
-{% block script %}{{ m.js(v, ["kit", "table", "rules.calc", "intake", "tests"]) }}{% endblock %}
+{% block script %}{{ m.js(v, ["kit", "table", "rules.calc", "intake", "tests", "keep"]) }}{% endblock %}
