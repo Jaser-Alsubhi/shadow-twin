@@ -3,8 +3,8 @@
 # Shadow Twin | AI Reverse Engineering of Legacy Systems
 
 [![CI](https://github.com/Jaser-Alsubhi/shadow-twin/actions/workflows/ci.yml/badge.svg)](https://github.com/Jaser-Alsubhi/shadow-twin/actions/workflows/ci.yml)
-![Python 3.12](https://img.shields.io/badge/Python-3.12-27327A)
-![COBOL](https://img.shields.io/badge/COBOL-GnuCOBOL-CC4F5A)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-FF4F40)
+![COBOL](https://img.shields.io/badge/COBOL-GnuCOBOL-FF4F40)
 
 Rebuilding old software from the way it behaves, and checking the rebuild before it takes over.
 
