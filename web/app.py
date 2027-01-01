@@ -109,6 +109,16 @@ def assessment_data() -> dict:
 
 
 @lru_cache(maxsize=1)
+def others() -> list[dict]:
+    """The other programs the agent is given, each with its score once it has one."""
+    said = {"payroll": ("Payroll that remembers the year, in COBOL", "رواتب تتذكر ما مضى من السنة، بلغة COBOL"), "loyalty": ("A shop's loyalty scheme that remembers earlier orders, in COBOL", "برنامج ولاء يتذكر الطلبات السابقة، بلغة COBOL"),
+            "claims": ("Car insurance claims, in COBOL", "مطالبات تأمين السيارات، بلغة COBOL"), "loan": ("Loan payments, in Fortran", "أقساط القروض، بلغة Fortran"),
+            "daysdiff": ("Days between two dates, written by someone else", "الأيام بين تاريخين، من كتابة شخص آخر"), "weekday": ("The day of the week, written by someone else", "يوم الأسبوع، من كتابة شخص آخر")}
+    score = lambda n: json.loads(p.read_text(encoding="utf-8"))["holdout_rate"] if (p := ARTIFACTS / "generic" / f"{n}.json").exists() else None  # noqa: E731
+    return [{"en": en, "ar": ar, "score": score(n)} for n, (en, ar) in said.items()]
+
+
+@lru_cache(maxsize=1)
 def facts() -> dict:
     """Every number the pages show. All of them are counted from the saved runs, never typed."""
     runs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((ARTIFACTS / "experiments").glob("*.json"))]
@@ -117,7 +127,7 @@ def facts() -> dict:
     made = [r["agent"] for r in full if r["program"]]
     mean = lambda x: sum(x) / len(x) if x else 0  # noqa: E731
     first = json.loads((ARTIFACTS / "result.json").read_text()) if (ARTIFACTS / "result.json").exists() else {}
-    return {"runs": len(runs), "planned": 31, "sealed": mean(sealed), "sealed_runs": len(sealed), "sealed_worst": min(sealed, default=0), "made": mean(made), "made_runs": len(made),
+    return {"others": others(), "runs": len(runs), "planned": 31, "sealed": mean(sealed), "sealed_runs": len(sealed), "sealed_worst": min(sealed, default=0), "made": mean(made), "made_runs": len(made),
             "average": mean([r["agent"] for r in full]), "worst": min([r["agent"] for r in full], default=0), "perfect": sum(r["agent"] == 1 for r in full), "full": len(full),
             "baseline": mean([r["baseline"] for r in full]), "history": first.get("history", []), "holdout": first.get("holdout_rate", 0), "total": first.get("holdout_total", 0), "model": first.get("model", ""),
             "minutes": round(mean([r["seconds"] / 60 for r in full])), "calls": round(mean([r["calls"] for r in full]), 1), **({"check": assessment_data()} if assessment_data() else {"check": None})}
@@ -372,7 +382,7 @@ def sample_file(name: str):
     return Response(samples.MADE[name](), media_type="text/csv", headers={"Cache-Control": "public, max-age=3600"})
 
 
-OLD_PROGRAMS = {"parcel": "parcel.cob", "loyalty": "loyalty.cob", "daysdiff": "third_party/daysdiff.cbl"}
+OLD_PROGRAMS = {"parcel": "parcel.cob", "payroll": "payroll.cob", "claims": "claims.cob"}
 
 
 @app.get("/sample/{name}.cob", include_in_schema=False)
