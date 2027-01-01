@@ -40,6 +40,8 @@ flowchart TD
 | `web/static/differ.calc.js` | Compares two systems and names what the wrong rows have in common |
 | `web/static/cobol.calc.js` | Reads COBOL and writes each statement as a sentence, with no AI |
 | `cli/shadow-twin.js` | The same tools for the terminal, GitHub checks and AI assistants |
+| `web/answers.py`, `web/static/ask.calc.js` | The assistant: written answers, found by their words, with no AI |
+| `web/static/keep.js` | Work kept in the browser's own database |
 | `web/guard.py`, `web/squeeze.py` | Refuses huge requests, and sends smaller pages |
 
 Every number on the site is counted from `artifacts/` when it starts. None is typed.

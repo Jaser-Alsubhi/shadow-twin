@@ -5,4 +5,4 @@
 {% for id, e, a in (("edges", "The edges of the rules were tested too", "اختُبرت حواف القواعد أيضاً"), ("parallel", "Both will run side by side for at least one full cycle", "سيعمل النظامان معاً دورة كاملة على الأقل"), ("rollback", "We can go back to the old system within an hour, and have practised it", "يمكننا العودة إلى النظام القديم خلال ساعة، وقد تدربنا على ذلك"), ("data", "The old data has been moved and counted", "نُقلت البيانات القديمة وعُدّت"), ("owner", "One named person decides on the day", "شخص واحد معروف يقرر يوم الانتقال"), ("sign", "The people who use it have signed off the known differences", "وافق مستخدموه كتابةً على الفروق المعروفة")) %}<label class="tick"><input type="checkbox" id="{{ id }}">{{ a if ar else e }}</label>{% endfor %}</form>
 <div aria-live="polite"><p class="answer" id="answer"></p><ul class="rules" id="list"></ul><div class="acts"><span id="get"></span></div></div></div>
 {% endblock %}
-{% block script %}{{ m.js(v, ["kit", "table", "differ.calc", "paper", "ready"]) }}{% endblock %}
+{% block script %}{{ m.js(v, ["kit", "table", "differ.calc", "paper", "ready", "keep"]) }}{% endblock %}
