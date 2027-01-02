@@ -1,5 +1,6 @@
-"""The website. Visitors send parcel values, never code. The server holds no API key."""
+"""The website. Visitors send parcel values and questions, never code. A model key is optional and only the assistant uses it."""
 import bisect
+import itertools
 import json
 import os
 import random
@@ -11,7 +12,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from jinja2 import Environment, FileSystemLoader, pass_context, select_autoescape
 from markupsafe import Markup
@@ -24,7 +25,7 @@ from shadowtwin.runner import ROOT, Parcel, run
 from shadowtwin.sandbox import load
 from shadowtwin.switchover import audit, rollout
 from web.samples import CATALOG
-from web import answers, brand, visitor, warm
+from web import answers, chat, brand, visitor, warm
 from web.guard import Guard
 from web.squeeze import Squeeze
 
@@ -205,7 +206,7 @@ def page(path: str, arabic: bool, code: int = 200) -> HTMLResponse:
     template, title, title_ar, say, say_ar = PAGES.get(path, ("missing", "That page is not here", "الصفحة غير موجودة", "", ""))
     html = env.get_template(f"{template}.html").render(
         ar=arabic, base="/ar" if arabic else "", path=path, title=title_ar if arabic else title, say=say_ar if arabic else say, pages=PAGES, names=json.dumps({p: PAGES[p][2 if arabic else 1] for p in TOOLS}, ensure_ascii=False), tools=TOOLS, play=PLAY, v=stamp(),
-        f=facts(), catalog=CATALOG, rules=texts(), twin=source(), cobol=parts(), line_of=rule_lines(source()) if source() else {}, spoken=(STATIC / "demo.txt").read_text(encoding="utf-8").strip(), picture=f"share/{template}{'-ar' if arabic else ''}.png")
+        f=facts(), ai=chat.available(), catalog=CATALOG, rules=texts(), twin=source(), cobol=parts(), line_of=rule_lines(source()) if source() else {}, spoken=(STATIC / "demo.txt").read_text(encoding="utf-8").strip(), picture=f"share/{template}{'-ar' if arabic else ''}.png")
     if code == 200:
         _pages[key] = html
     return HTMLResponse(html, code)
@@ -289,6 +290,30 @@ def status():
 def written():
     """What the assistant says. Written by us, with the numbers of the day."""
     return [{**x, "name_en": PAGES[x["page"]][1], "name_ar": PAGES[x["page"]][2]} for x in answers.answers(facts())]
+
+
+class Turn(BaseModel):
+    me: bool
+    text: str = Field(max_length=4000)
+
+
+class AskIn(BaseModel):
+    text: str = Field(min_length=1, max_length=500)
+    before: list[Turn] = Field(default=[], max_length=8)
+
+
+@app.post("/api/ask", include_in_schema=False)
+def ask(said: AskIn, request: Request):
+    """A model answers, piece by piece. 503 tells the page to use the written answers instead."""
+    limit(request, cost=15)  # ten questions a minute from one address
+    if not chat.available() or not chat.room():
+        raise HTTPException(503, "The assistant is resting.")
+    turns = [("user" if t.me else "model", t.text) for t in said.before] + [("user", said.text)]
+    pieces = chat.stream(chat.told(answers.answers(facts()), PAGES), turns)
+    first = next(pieces, None)
+    if first is None:
+        raise HTTPException(503, "The assistant is resting.")
+    return StreamingResponse(itertools.chain([first], pieces), media_type="text/plain; charset=utf-8", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
 
 @app.post("/api/price")
