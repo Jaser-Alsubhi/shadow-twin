@@ -9,7 +9,7 @@ function intake(id, changed) {
   };
   let wait;
   area.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(look, 250); });
-  const take = async (file) => { if (!file) return; if (file.size > 8e6) { info.textContent = t("That file is over 8 MB. Take a part of it.", "الملف أكبر من 8 ميجابايت. خذ جزءاً منه."); return; } if (/\.xlsx?$/i.test(file.name)) { info.textContent = t("That is an Excel file. Save it as CSV first.", "هذا ملف Excel. احفظه بصيغة CSV أولاً."); return; } area.value = await file.text(); look(); };
+  const take = async (file) => { if (!file) return; if (file.size > 8e6) { info.textContent = t("That file is over 8 MB. Take a part of it.", "الملف أكبر من 8 ميجابايت. خذ جزءاً منه."); return; } if (/\.xlsx?$/i.test(file.name)) { info.textContent = t("That is an Excel file. Save it as CSV first.", "هذا ملف Excel. احفظه بصيغة CSV أولاً."); return; } const text = await file.text(); if (text.slice(0, 20000).includes("\u0000")) { area.value = ""; look(); info.textContent = t("That is not a table. Choose a CSV file.", "هذا ليس جدولاً. اختر ملف CSV."); return; } area.value = text; look(); };
   box.querySelector("input[type=file]").onchange = (event) => { take(event.target.files[0]); event.target.value = ""; };
   box.addEventListener("dragover", (event) => { event.preventDefault(); box.classList.add("over"); });
   box.addEventListener("dragleave", () => box.classList.remove("over"));
