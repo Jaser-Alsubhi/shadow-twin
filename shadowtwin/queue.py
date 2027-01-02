@@ -1,4 +1,7 @@
-"""The work that waits until the main evaluation is finished, one step at a time.
+"""The extra work, one step at a time.
+
+--new does the missed rule and the new programs, which run before the main evaluation.
+Without it, everything left is done, which is the repeat runs that wait until the end.
 
 Exit codes match experiments: 0 one step done, 3 nothing left, 4 no model for now.
 """
@@ -26,7 +29,9 @@ def save(path, data: dict) -> None:
 
 
 def main() -> None:
-    todo = [(step, path) for step, path in steps() if not path.exists()]
+    new_only = "--new" in sys.argv[1:]
+    todo = [(step, path) for step, path in steps()
+            if not path.exists() and (isinstance(step, str) or not new_only)]
     if not todo:
         sys.exit(3)
     step, path = todo[0]

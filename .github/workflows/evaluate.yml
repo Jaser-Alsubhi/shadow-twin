@@ -34,33 +34,31 @@ jobs:
           git config user.name "Jaser Alsubhi"
           git config user.email "145990967+Jaser-Alsubhi@users.noreply.github.com"
           make build
-          done=0
           end=$((SECONDS + 300 * 60))
-          while [ $SECONDS -lt $end ]; do
-            code=0
-            python3 -m shadowtwin.experiments || code=$?
-            [ $code = 3 ] && { done=1; break; }  # everything is done
-            if [ $code = 4 ]; then  # out of quota: keep the answers so far, the next scheduled run continues
-              git add artifacts/pending 2>/dev/null && python3 .github/commit.py "Keep the answers of an unfinished run"
-              break
-            fi
-            [ $code = 0 ] || exit $code
-            git add artifacts docs/RESULTS.md
-            python3 .github/commit.py "Add an evaluation run"
+          keep() {  # commit what is staged, then start again from the newest main
+            python3 .github/commit.py "$1" || exit 1
             git fetch -q origin main && git reset -q --hard origin/main
-          done
-          # Phase two, only after every planned run: the queued work, one step at a time.
-          while [ $done = 1 ] && [ $SECONDS -lt $end ]; do
-            code=0
-            python3 -m shadowtwin.queue || code=$?
-            [ $code = 3 ] && break
-            if [ $code = 4 ]; then
-              git add artifacts/pending 2>/dev/null && python3 .github/commit.py "Keep the answers of an unfinished run"
-              break
-            fi
-            [ $code = 0 ] || exit $code
-            python3 -m shadowtwin.assess
-            git add artifacts
-            python3 .github/commit.py "test: add a queued evaluation step"
-            git fetch -q origin main && git reset -q --hard origin/main
-          done
+          }
+          # Runs one step after another. Ends when there is nothing left of this kind (returns 0),
+          # or when the free quota or the time runs out (returns 1).
+          phase() {
+            message=$1; shift
+            while [ $SECONDS -lt $end ]; do
+              code=0
+              python3 -m "$@" || code=$?
+              [ $code = 3 ] && return 0
+              if [ $code = 4 ]; then  # keep the answers so far, the next scheduled run continues
+                git add artifacts/pending 2>/dev/null && keep "Keep the answers of an unfinished run"
+                return 1
+              fi
+              [ $code = 0 ] || exit $code
+              [ "$1" = shadowtwin.queue ] && { python3 -m shadowtwin.assess || exit 1; }
+              git add artifacts docs/RESULTS.md
+              keep "$message"
+            done
+            return 1
+          }
+          # First the missed rule and the new programs, then the planned runs, then the repeats.
+          phase "test: add a queued evaluation step" shadowtwin.queue --new &&
+            phase "Add an evaluation run" shadowtwin.experiments &&
+            phase "test: add a queued evaluation step" shadowtwin.queue || true
