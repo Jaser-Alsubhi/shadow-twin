@@ -50,7 +50,7 @@ faults: deque = deque(maxlen=50)
 # path: (template, English title, Arabic title, one line in each language)
 PAGES = {
     "": ("home", "Shadow Twin", "Shadow Twin", "Know your old system. Rebuild it from its answers, and check it before it takes over.", "اعرف نظامك القديم. أعد بناءه من إجاباته، وافحصه قبل أن يحل محله."),
-    "demo": ("demo", "In a nutshell", "باختصار", "The whole idea in one minute of video.", "الفكرة كلها في دقيقة من الفيديو."),
+    "demo": ("demo", "In a nutshell", "باختصار", "The whole idea in a short video.", "الفكرة كلها في فيديو قصير."),
     "watch": ("watch", "Watch it work", "شاهده يعمل", "One old program, from the first question to a checked rebuild.", "برنامج قديم واحد، من أول سؤال إلى نسخة مفحوصة."),
     "code": ("code", "Old code, new code", "الشيفرة القديمة والجديدة", "The COBOL next to the Python, rule by rule.", "شيفرة COBOL بجوار Python، قاعدة بقاعدة."),
     "plant-a-bug": ("bug", "Plant a bug", "ازرع خطأ", "Break the copy and see whether the checks catch it.", "أفسد النسخة وانظر هل تكتشفه الفحوص."),

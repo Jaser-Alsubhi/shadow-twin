@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block main %}
-<h1>{{ t("Shadow Twin in a nutshell", "Shadow Twin باختصار") }}</h1><p class="lead">{{ t("One minute, from an old program nobody dares to touch to a copy that has to prove itself.", "دقيقة واحدة، من برنامج قديم لا يجرؤ أحد على لمسه إلى نسخة عليها أن تثبت نفسها. الفيديو بالإنجليزية.") }}</p>
+<h1>{{ t("Shadow Twin in a nutshell", "Shadow Twin باختصار") }}</h1><p class="lead">{{ t("Just over a minute, from an old program nobody dares to touch to a copy that has to prove itself.", "أكثر من دقيقة بقليل، من برنامج قديم لا يجرؤ أحد على لمسه إلى نسخة عليها أن تثبت نفسها. الفيديو بالإنجليزية.") }}</p>
 <video class="film" controls playsinline preload="metadata" poster="/static/demo.jpg?{{ v }}" width="1600" height="900" src="/static/demo.mp4?{{ v }}">{{ t("Your browser cannot play this video.", "متصفحك لا يعرض الفيديو.") }}</video>
 <details class="script"><summary>{{ t("Read what it says", "اقرأ ما يقوله الفيديو") }}</summary><p lang="en" dir="ltr">{{ spoken }}</p></details>
 <h2>{{ t("Now try it", "جرّبه الآن") }}</h2><p class="acts"><a class="button main" href="{{ base }}/watch">{{ t("Watch the real programs work", "شاهد البرنامجين الحقيقيين") }}</a><a class="button line" href="{{ base }}/read-cobol">{{ t("Read old COBOL", "اقرأ COBOL القديمة") }}</a></p>
