@@ -43,7 +43,7 @@ def use(page, name, arabic):
         see("#verdict", "They differ", "يختلفان")
     elif name == "demo":
         page.click(".script summary")
-        see(".script", "Meet Shadow Twin", "Meet Shadow Twin")
+        see(".script", "Shadow Twin finds out", "Shadow Twin finds out")
         assert page.evaluate("document.querySelector('video').src").split("?")[0].endswith("demo.mp4")
     elif name == "watch":
         page.click("#probe")
