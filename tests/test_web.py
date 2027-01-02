@@ -230,10 +230,10 @@ def test_strange_input_is_refused_not_repeated(client):
             assert reply.status_code in (400, 422) and "<script>" not in reply.text
 
 
-ASKED = {"whats this": "how", "how accurate are the results": "results", "is it private?": "privacy", "can i try it with my companys data": "find-the-rules", "i need to compare 2 csv files": "compare",
-         "nobody here knows cobol": "read-cobol", "how long does it take": "results", "does it support java": "find-the-rules", "why not use chatgpt to translate it": "case", "what happens if it goes wrong after the switch, can we roll back": "plant-a-bug",
+ASKED = {"whats this": "how", "how accurate are the results": "case", "is it private?": "privacy", "can i try it with my companys data": "find-the-rules", "i need to compare 2 csv files": "compare",
+         "nobody here knows cobol": "read-cobol", "how long does it take": "case", "does it support java": "find-the-rules", "why not use chatgpt to translate it": "case", "what happens if it goes wrong after the switch, can we roll back": "plant-a-bug",
          "can I install it locally": "computer", "was the ai shown the source code": "how", "does it work for a big bank": "mistakes", "where can i contact you": "privacy", "can i create an account": "your-work", "how do i save it": "your-work", "show me a video": "demo",
-         "ما دقة النتائج": "results", "هل بياناتي سرية": "privacy", "عندي برنامج كوبول قديم": "read-cobol", "كيف اقارن ملفين": "compare", "وش هو شادو توين": "how", "هل يدعم جافا": "find-the-rules", "كم ياخذ وقت": "results", "ايش الاخطاء اللي فيه": "mistakes"}
+         "ما دقة النتائج": "case", "هل بياناتي سرية": "privacy", "عندي برنامج كوبول قديم": "read-cobol", "كيف اقارن ملفين": "compare", "وش هو شادو توين": "how", "هل يدعم جافا": "find-the-rules", "كم ياخذ وقت": "case", "ايش الاخطاء اللي فيه": "mistakes"}
 
 
 @needs_node
