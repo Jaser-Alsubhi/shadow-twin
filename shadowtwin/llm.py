@@ -1,6 +1,9 @@
 """One function, complete(prompt), for Gemini, Anthropic or OpenAI."""
+import hashlib
+import json
 import os
 import time
+from pathlib import Path
 
 import httpx
 
@@ -59,7 +62,50 @@ def count(provider: str, data: dict) -> None:
     usage["output_tokens"] += output
 
 
+# A run that stops at the daily limit keeps the answers it already had, so the next one starts there.
+memo = {"path": None, "saved": {}, "seen": {}, "seconds": 0.0}
+
+
+def remember(path: Path) -> None:
+    saved = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    memo.update(path=path, saved=saved, seen={}, seconds=0.0)
+
+
+def forget() -> None:
+    """Called when the run is finished and written down."""
+    if memo["path"]:
+        memo["path"].unlink(missing_ok=True)
+    memo.update(path=None, saved={}, seen={}, seconds=0.0)
+
+
 def complete(prompt: str) -> str:
+    """The model's answer. While a run is remembered, an answer it already had is not asked for again."""
+    if not memo["path"]:
+        return call(prompt)
+    digest = hashlib.sha256(prompt.encode()).hexdigest()
+    memo["seen"][digest] = memo["seen"].get(digest, 0) + 1
+    key = f"{digest}-{memo['seen'][digest]}"  # the same question asked twice gets two answers
+    if key in memo["saved"]:
+        entry = memo["saved"][key]
+        for name, value in entry["usage"].items():
+            usage[name] += value
+        used.update(entry["models"])
+        memo["seconds"] += entry["seconds"]
+        return entry["text"]
+    before, models, start = dict(usage), set(used), time.monotonic()
+    used.clear()
+    try:
+        text = call(prompt)
+        memo["saved"][key] = {"text": text, "models": sorted(used), "seconds": time.monotonic() - start,
+                              "usage": {name: usage[name] - before[name] for name in usage}}
+        memo["path"].parent.mkdir(parents=True, exist_ok=True)
+        memo["path"].write_text(json.dumps(memo["saved"]), encoding="utf-8")
+    finally:
+        used.update(models)
+    return text
+
+
+def call(prompt: str) -> str:
     """LLM_MODEL may list several models, separated by commas, tried in order."""
     load_env()
     provider = os.environ.get("LLM_PROVIDER", "").lower()
