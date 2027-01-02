@@ -9,7 +9,7 @@ async function price(show = true) {
     $("old").textContent = old; $("new").textContent = now;
     $("two").className = r.match ? "same" : "";
     $("verdict").className = `verdict${r.match ? "" : " off"}`;
-    $("verdict").textContent = r.match ? (r.unsure ? t("They agree, but the twin is not sure here. Mistakes were found close by.", "متفقان، لكن التوأم غير متأكد هنا، فقد ظهرت أخطاء قريبة.") : t("They agree.", "متفقان.")) : t(`They differ by ${sar(Math.abs(gap))}. The twin never learned the smallest insurance fee.`, `يختلفان بمقدار ${sar(Math.abs(gap))}. لم يتعلم التوأم الحد الأدنى لرسوم التأمين.`);
+    $("verdict").textContent = r.match ? (r.unsure ? t("They agree, but the rebuilt program is not sure here. Mistakes were found close by.", "متفقان، لكن البرنامج الجديد غير متأكد هنا، فقد ظهرت أخطاء قريبة.") : t("They agree.", "متفقان.")) : t(`They differ by ${sar(Math.abs(gap))}. The rebuilt program never learned the smallest insurance fee.`, `يختلفان بمقدار ${sar(Math.abs(gap))}. لم يتعلم البرنامج الجديد الحد الأدنى لرسوم التأمين.`);
     $("why").replaceChildren(...Object.entries(r.texts).map(([n, text]) => { const li = make("li", text); li.value = Number(n); li.dir = "ltr"; li.lang = "en"; return li; }));
     if (show) hero.to(r.match ? 14 : 24);
   } catch (error) { $("verdict").className = "verdict off"; $("verdict").textContent = error.message; }

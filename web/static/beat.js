@@ -18,7 +18,7 @@ $("f").onsubmit = (event) => {
   if (a <= b) score[0] += a === 0 ? 2 : 1;
   if (b <= a) score[1] += b === 0 ? 2 : 1;
   $("you").textContent = score[0]; $("it").textContent = score[1];
-  $("say").textContent = `${t(`It was ${sar(real)}.`, `كان السعر ${sar(real)}.`)} ${a === 0 ? t("Exactly right.", "تخمينك مطابق.") : t(`You were ${sar(a)} away.`, `ابتعدت ${sar(a)}.`)} ${b === 0 ? t("The twin had it exactly.", "أصاب التوأم تماماً.") : t(`The twin was ${sar(b)} away.`, `ابتعد التوأم ${sar(b)}.`)}`;
+  $("say").textContent = `${t(`It was ${sar(real)}.`, `كان السعر ${sar(real)}.`)} ${a === 0 ? t("Exactly right.", "تخمينك مطابق.") : t(`You were ${sar(a)} away.`, `ابتعدت ${sar(a)}.`)} ${b === 0 ? t("The rebuilt program had it exactly.", "أصاب البرنامج الجديد تماماً.") : t(`The rebuilt program was ${sar(b)} away.`, `ابتعد البرنامج الجديد ${sar(b)}.`)}`;
   known.unshift(p); study();
   $("f").hidden = true; $("next").hidden = false; $("next").focus();
 };

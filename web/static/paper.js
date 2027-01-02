@@ -49,7 +49,7 @@ const Paper = (() => {
     const rtl = dir === "rtl", [size, bold, gap] = LOOK[block.t];
     const look = `<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${bold ? "<w:b/><w:bCs/>" : ""}${block.t === "small" ? '<w:color w:val="666666"/>' : ""}<w:sz w:val="${size}"/><w:szCs w:val="${size}"/>${rtl ? "<w:rtl/>" : ""}</w:rPr>`;
     const run = (text, tag) => `<w:r>${look}${text.split("\n").map((l) => `<${tag} xml:space="preserve">${xml(l)}</${tag}>`).join("<w:br/>")}</w:r>`;
-    const who = () => `w:id="${++mark}" w:author="Sundew" w:date="${new Date().toISOString().slice(0, 19)}Z"`;
+    const who = () => `w:id="${++mark}" w:author="Shadow Twin" w:date="${new Date().toISOString().slice(0, 19)}Z"`;
     const runs = (typeof block.x === "string" ? [{ x: block.x }] : block.x).map((r) => (r.del ? `<w:del ${who()}>${run(r.x, "w:delText")}</w:del>` : r.ins ? `<w:ins ${who()}>${run(r.x, "w:t")}</w:ins>` : run(r.x, "w:t")));
     return `<w:p><w:pPr>${bold ? "<w:keepNext/>" : ""}${rtl ? "<w:bidi/>" : ""}<w:spacing w:before="${block.t === "h2" ? 160 : 0}" w:after="${gap}"/></w:pPr>${runs.join("")}</w:p>`;
   }
