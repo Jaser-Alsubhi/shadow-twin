@@ -60,5 +60,5 @@ jobs:
           }
           # First the missed rule and the new programs, then the planned runs, then the repeats.
           phase "test: add a queued evaluation step" shadowtwin.queue --new &&
-            phase "Add an evaluation run" shadowtwin.experiments &&
+            phase "chore(eval): add an evaluation run" shadowtwin.experiments &&
             phase "test: add a queued evaluation step" shadowtwin.queue || true

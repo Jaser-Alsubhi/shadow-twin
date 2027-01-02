@@ -28,4 +28,4 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           git add artifacts
-          python3 .github/commit.py "Add the agent's rulebook, rewrite and score"
+          python3 .github/commit.py "chore(eval): add the agent's rulebook and score"
