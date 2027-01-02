@@ -17,6 +17,7 @@ from shadowtwin.prober import Recorder
 from shadowtwin.runner import ROOT, run
 
 FOLDER = ROOT / "artifacts" / "experiments"
+PENDING = ROOT / "artifacts" / "pending"  # answers of a run the daily limit cut short
 PROGRAMS = range(1, 21)  # generated programs; 0 means the sealed program
 
 
@@ -45,7 +46,7 @@ def one(program: int, number: int, experiments: bool, ask) -> dict:
         "program": program, "run": number, "experiments": experiments, "baseline": base,
         "agent": result["holdout_rate"], "no_repair": result["first_holdout_rate"],
         "history": result["history"], "model": ", ".join(sorted(llm.used)),
-        "seconds": round(time.monotonic() - start),
+        "seconds": round(time.monotonic() - start + llm.memo["seconds"]),
         **{key: llm.usage[key] - before[key] for key in llm.usage},
         "rulebook": result["rulebook"], "code": result["code"],
     }
@@ -107,6 +108,7 @@ def main() -> None:
         sys.exit(3)
     task = todo[0]
     print(f"running {name(*task)} ({len(todo)} left)", flush=True)
+    llm.remember(PENDING / name(*task))
     try:
         outcome = one(*task, llm.complete)
     except SystemExit as stop:
@@ -116,6 +118,7 @@ def main() -> None:
         sys.exit(4)
     (FOLDER / name(*task)).write_text(json.dumps(outcome, indent=2), encoding="utf-8")
     write_report()
+    llm.forget()
     print(f"agent {outcome['agent']:.2%}, baseline {outcome['baseline']:.2%}")
 
 
