@@ -11,11 +11,6 @@
 <p class="acts"><button class="main" id="go">{{ t("Price it on both", "سعّره في الاثنين") }}</button><button type="button" class="line" id="odd">{{ t("Show me where they disagree", "أرني أين يختلفان") }}</button></p></form>
 <div id="two" aria-live="polite"><div class="pair"><div class="prog old"><span>{{ t("Old program", "البرنامج القديم") }}</span><b id="old">&nbsp;</b></div><div class="prog twin"><span>{{ t("Rebuilt program", "البرنامج الجديد") }}</span><b id="new">&nbsp;</b></div></div><p class="verdict" id="verdict">&nbsp;</p><details id="whyBox"><summary class="quiet">{{ t("Which rules made this price?", "أي القواعد صنعت هذا السعر؟") }}</summary><ol class="steps" id="why"></ol></details></div></div>
 
-<h2>{{ t("How close is the rebuild?", "ما مدى دقة النسخة الجديدة؟") }}</h2>
-<p>{{ t("Share of new cases answered exactly like the old program, on our test programs.", "نسبة الحالات الجديدة التي جاءت إجابتها مطابقة تماماً للبرنامج القديم، على برامج الاختبار.") }}</p>
-<div class="race">{% for label, value, kind in ((t("Rebuilt by the AI", "أعاد بناءه الذكاء الاصطناعي"), f.average, "ours"), (t("A classic method without AI", "طريقة تقليدية بلا ذكاء اصطناعي"), f.baseline, "theirs")) %}<div class="lane {{ kind }}"><span>{{ label }}</span><b>{{ value | pct(1) }}</b><svg viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect class="rail" width="100" height="4"/><rect class="run" width="{{ value | pct(1) | replace("%", "") }}" height="4"/></svg></div>{% endfor %}</div>
-<p class="acts"><a class="button line" href="{{ base }}/results">{{ t("See the full results", "اعرض النتائج كاملة") }}</a></p>
-
 <h2>{{ t("For your own old system", "لنظامك القديم") }}</h2>
 <p>{{ t("Bring a table of past inputs and answers. It stays in your browser.", "أحضر جدولاً بالمدخلات والإجابات السابقة. يبقى في متصفحك.") }}</p>
 <div class="kinds">{% for title, names in ((t("Understand it", "افهمه"), ("find-the-rules", "read-cobol")), (t("Check the new one", "تحقق من الجديد"), ("compare", "make-tests", "ready")), (t("Make the move", "انتقل إليه"), ("plan", "your-work", "computer"))) %}<section><h3>{{ title }}</h3><ul class="doors">{% for p in names %}{{ m.door(base, pages, p, ar) }}{% endfor %}</ul></section>{% endfor %}</div>

@@ -12,7 +12,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from jinja2 import Environment, FileSystemLoader, pass_context, select_autoescape
 from markupsafe import Markup
@@ -63,7 +63,6 @@ PAGES = {
     "plan": ("plan", "Migration plan", "خطة الانتقال", "The steps, in order, with dates.", "الخطوات بالترتيب ومعها التواريخ."),
     "your-work": ("saved", "Your work", "أعمالك", "What you kept, on this device only.", "ما حفظته، على هذا الجهاز فقط."),
     "computer": ("computer", "On your computer", "على جهازك", "The same tools for the terminal, GitHub and AI assistants.", "الأدوات نفسها لسطر الأوامر وGitHub والمساعدات الذكية."),
-    "results": ("results", "Test results", "نتائج الاختبار", "Every finished run, good and bad.", "كل تجربة منتهية، الجيدة والسيئة."),
     "mistakes": ("mistakes", "Its mistakes", "أخطاؤه", "What the rebuilt program gets wrong, and why.", "ما يخطئ فيه البرنامج الجديد، ولماذا."),
     "how": ("how", "How it works", "كيف يعمل", "Five steps, and what each one cannot do.", "خمس خطوات، وحدود كل واحدة."),
     "case": ("case", "Case study", "دراسة حالة", "A parcel pricing program nobody was allowed to read.", "برنامج تسعير طرود لم يُسمح لأحد بقراءته."),
@@ -227,6 +226,13 @@ def parts() -> list[dict]:
 for _path in PAGES:
     app.get(f"/{_path}", include_in_schema=False)(lambda p=_path: page(p, False))
     app.get(f"/ar/{_path}" if _path else "/ar", include_in_schema=False)(lambda p=_path: page(p, True))
+
+
+@app.get("/results", include_in_schema=False)
+@app.get("/ar/results", include_in_schema=False)
+def gone(request: Request):
+    """The results page was removed. Links already shared land on the front page."""
+    return RedirectResponse("/ar" if request.url.path.startswith("/ar") else "/", 301)
 
 
 @app.exception_handler(RequestValidationError)
