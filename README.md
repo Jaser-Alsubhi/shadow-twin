@@ -7,7 +7,7 @@
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-FF4F40)
 ![COBOL](https://img.shields.io/badge/COBOL-GnuCOBOL-FF4F40)
 
-Old software, rebuilt from its answers and checked before it takes over.
+**Know your old system.** Shadow Twin rebuilds old software from its answers, and checks the copy before it takes over.
 
 **Website:** https://shadow-twin-jcz4.onrender.com (in English and Arabic)
 

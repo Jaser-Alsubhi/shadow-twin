@@ -23,7 +23,7 @@ if __name__ == "__main__":
         page.goto(sys.argv[1] + "/about")
         save = lambda path: Image.open(io.BytesIO(page.screenshot())).convert("RGB").quantize(64, dither=Image.Dither.NONE).save(path, optimize=True)  # noqa: E731
         for template, title, title_ar, say, say_ar in PAGES.values():
-            for end, name, line in (("", title if template != "home" else "Rebuild old software without reading it", say), ("-ar", title_ar if template != "home" else "أعد بناء البرامج القديمة دون قراءتها", say_ar)):
+            for end, name, line in (("", title if template != "home" else "Know your old system", say), ("-ar", title_ar if template != "home" else "اعرف نظامك القديم", say_ar)):
                 drawn = brand.moving(apart=14).replace('class="cl" cx="50"', 'class="cl" cx="36"').replace('class="cr" cx="50"', 'class="cr" cx="64"')
                 page.set_content(CARD.format(dir="rtl" if end else "ltr", lang="ar" if end else "en", name=name, say=line, mark=drawn, size=82 if len(name) < 22 else 64))
                 page.evaluate("document.fonts.ready")
