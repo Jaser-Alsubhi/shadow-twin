@@ -10,8 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from web import brand  # noqa: E402
 from web.app import PAGES  # noqa: E402
 
-CARD = """<!doctype html><html dir="{dir}" lang="{lang}"><link rel="stylesheet" href="/static/style.css"><style>.c {{ position: relative; width: 1200px; height: 630px; padding: 70px 80px; overflow: hidden; background: #11181c; }}
-.c b {{ font-size: 36px; font-weight: 800; }} .c h1 {{ position: absolute; inset-inline: 80px 480px; top: 180px; font-size: {size}px; max-width: none; }} .c p {{ position: absolute; inset-inline: 80px 480px; bottom: 66px; margin: 0; font-size: 32px; line-height: 1.45; color: #b7c2bd; }}
+CARD = """<!doctype html><html dir="{dir}" lang="{lang}"><link rel="stylesheet" href="/static/style.css"><style>.c {{ position: relative; width: 1200px; height: 630px; padding: 70px 80px; overflow: hidden; background: #0b1a1c; }}
+.c b {{ font-size: 36px; font-weight: 800; }} .c h1 {{ position: absolute; inset-inline: 80px 480px; top: 180px; font-size: {size}px; max-width: none; }} .c p {{ position: absolute; inset-inline: 80px 480px; bottom: 66px; margin: 0; font-size: 32px; line-height: 1.45; color: #b3c6c5; }}
 .c svg {{ position: absolute; inset-inline-end: -60px; top: 130px; width: 540px; }}</style><div class="c"><b>Shadow Twin</b><h1>{name}</h1><p>{say}</p>{mark}</div></html>"""
 
 if __name__ == "__main__":

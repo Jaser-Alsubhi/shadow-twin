@@ -3,7 +3,7 @@
 The solid circle is the old program. The lined circle is its twin. Where they agree, the lines turn white."""
 from pathlib import Path
 
-GROUND, GREEN, MATCH = "#11181c", "#3ecf8e", "#ffffff"
+GROUND, GREEN, MATCH = "#0b1a1c", "#1fb5ac", "#ffffff"
 STATIC = Path(__file__).parent / "static"
 LEFT, RIGHT, Y, R = 36, 64, 50, 31
 

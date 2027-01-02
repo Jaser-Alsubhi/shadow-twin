@@ -1,9 +1,9 @@
 /* The solid block is the old program. The lined block is its twin. White is where they agree. Every page uses that, and no other colour. */
 @font-face { font-family: "ST Text"; src: url(fonts/schibsted.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
 @font-face { font-family: "ST Arabic"; src: url(fonts/alexandria.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
-:root { --ground: #11181c; --deep: #0b1114; --panel: #1a2227; --lift: #232d33; --edge: #33424a; --text: #f8f9fa; --soft: #b7c2bd; --green: #3ecf8e; --say: #6fdcaa; --match: #ffffff; --on: #06140d; --fill: #3ecf8e; color-scheme: dark;
+:root { --ground: #0b1a1c; --deep: #071113; --panel: #13282b; --lift: #1b3437; --edge: #2c4a4d; --text: #f8f9fa; --soft: #b3c6c5; --green: #1fb5ac; --say: #5ed6ce; --match: #ffffff; --on: #031615; --fill: #1fb5ac; color-scheme: dark;
   --lines: repeating-linear-gradient(180deg, var(--green) 0 4px, transparent 4px 8px); --lines-match: repeating-linear-gradient(180deg, var(--match) 0 4px, transparent 4px 8px); --spring: cubic-bezier(.34, 1.56, .64, 1); --ease: cubic-bezier(.2, .8, .2, 1); }
-:root[data-look="light"] { --ground: #f8f9fa; --deep: #edf0f1; --panel: #ffffff; --lift: #e6eaec; --edge: #bcc6c2; --text: #11181c; --soft: #49564f; --say: #0b7447; --match: #11181c; color-scheme: light; }
+:root[data-look="light"] { --ground: #f8f9fa; --deep: #edf0f1; --panel: #ffffff; --lift: #e6eaec; --edge: #b8c8c7; --text: #0b1a1c; --soft: #45595a; --say: #0a6f6a; --match: #0b1a1c; color-scheme: light; }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 1rem; -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--ground); color: var(--text); font: 400 1.0625rem/1.65 "ST Text", "ST Arabic", system-ui, sans-serif; }
@@ -38,7 +38,7 @@ a:hover { text-decoration-thickness: 2px; } code { font: .92em ui-monospace, "Ca
 
 /* Buttons */
 button, .button { font: inherit; font-weight: 700; cursor: pointer; display: inline-block; text-decoration: none; border-radius: 10px; padding: .72rem 1.25rem; border: 1px solid transparent; transition: transform .2s var(--ease), background .2s, border-color .2s; }
-.main { background: var(--fill); color: var(--on); } .main:hover { background: #6fdcaa; } .line { background: none; color: var(--text); border-color: var(--edge); } .line:hover { border-color: var(--text); } button:active, .button:active { transform: translateY(1px) scale(.99); }
+.main { background: var(--fill); color: var(--on); } .main:hover { background: #5ed6ce; } .line { background: none; color: var(--text); border-color: var(--edge); } .line:hover { border-color: var(--text); } button:active, .button:active { transform: translateY(1px) scale(.99); }
 button:disabled { opacity: .55; cursor: progress; } .small { padding: .45rem .85rem; font-size: .95rem; } .acts { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin-block: 1.4rem; } .plain { background: none; border: 0; color: var(--say); padding: .3rem 0; text-decoration: underline; text-underline-offset: .2em; font-weight: 500; }
 
 /* Forms */
@@ -113,7 +113,7 @@ footer { background: var(--deep); padding-bottom: 3rem; } .trust { display: flex
 .part { margin-top: 2.2rem; } .part ol { list-style: none; margin: 0; padding: 0; } .part ol ol { padding-inline-start: 1.5rem; margin-inline-start: .3rem; border-inline-start: 2px solid var(--edge); } .part p { margin: .45rem 0; } .part small, .looksat small { color: var(--soft); white-space: nowrap; margin-inline-start: .35rem; } .part h3 { margin-bottom: .5rem; scroll-margin-top: 1rem; } .looksat { padding-inline-start: 1.1rem; } .looksat li { margin-block: .55rem; }
 @media (max-width: 500px) { .part ol ol { padding-inline-start: .8rem; } }
 /* Brand */
-.plate { background: #11181c; --match: #fff; border: 1px solid var(--edge); border-radius: 16px; padding: 2.5rem; margin: 2.4rem 0 1.4rem; display: grid; place-items: center; } .plate .mark { width: min(24rem, 100%); height: auto; }
+.plate { background: #0b1a1c; --match: #fff; border: 1px solid var(--edge); border-radius: 16px; padding: 2.5rem; margin: 2.4rem 0 1.4rem; display: grid; place-items: center; } .plate .mark { width: min(24rem, 100%); height: auto; }
 .inks { display: grid; grid-template-columns: 2fr 1.4fr 1fr; margin-top: 1.4rem; border: 1px solid var(--edge); border-radius: 16px; overflow: hidden; } .inks div { padding: 5rem 1.3rem 1.3rem; display: flex; flex-direction: column; } .inks b { font-size: 1.3rem; } .inks span[dir] { align-self: flex-start; } .plain-list { padding-inline-start: 1.1rem; max-width: 62ch; } .plain-list li { margin-block: .6rem; }
 @media (max-width: 700px) { .inks { grid-template-columns: 1fr; } .inks div { padding-top: 2.4rem; } }
 .film { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 14px; background: var(--deep); margin-top: 1.6rem; } .script { margin-top: 1.1rem; } .script summary { cursor: pointer; color: var(--soft); }
