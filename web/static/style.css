@@ -123,3 +123,7 @@ footer { background: var(--deep); padding-block: 3.2rem 2.2rem; } .foot { displa
 .ask form { display: flex; gap: .5rem; padding: .75rem; border-top: 1px solid var(--edge); } .ask form input { flex: 1; min-width: 0; margin: 0; }
 @media (max-width: 500px) { .ask { inset: 0; width: 100%; height: 100dvh; border: 0; border-radius: 0; } } @media print { .ask, .ask-open { display: none !important; } }
 .works { list-style: none; padding: 0; margin: 2rem 0; max-width: 46rem; } .works li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .9rem 0; border-top: 1px solid var(--edge); } .works p { margin: .25rem 0 0; } .works .acts { margin: 0; }
+
+.try { font-size: 1.3rem; margin: 2rem 0 .8rem; } .examples { display: grid; gap: .9rem; margin-bottom: .4rem; } .examples > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: .4rem 1rem; align-items: baseline; } .examples p { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; } .examples button[aria-pressed="true"] { border-color: var(--coral); background: var(--panel); }
+#more { margin: 1rem 0; } #more fieldset { border: 0; padding: 0; margin: 1rem 0; } #also { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-top: .4rem; } .rules li.group { font-weight: 800; font-size: 1.25rem; border: 0; background: none; padding: 1.4rem 0 0; }
+@media (max-width: 760px) { .examples > div { grid-template-columns: minmax(0, 1fr); } }

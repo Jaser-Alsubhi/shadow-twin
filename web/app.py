@@ -23,6 +23,7 @@ from shadowtwin.explain import rule_lines, rule_texts, rules_used
 from shadowtwin.runner import ROOT, Parcel, run
 from shadowtwin.sandbox import load
 from shadowtwin.switchover import audit, rollout
+from web.samples import CATALOG
 from web import answers, brand, visitor, warm
 from web.guard import Guard
 from web.squeeze import Squeeze
@@ -204,7 +205,7 @@ def page(path: str, arabic: bool, code: int = 200) -> HTMLResponse:
     template, title, title_ar, say, say_ar = PAGES.get(path, ("missing", "That page is not here", "الصفحة غير موجودة", "", ""))
     html = env.get_template(f"{template}.html").render(
         ar=arabic, base="/ar" if arabic else "", path=path, title=title_ar if arabic else title, say=say_ar if arabic else say, pages=PAGES, names=json.dumps({p: PAGES[p][2 if arabic else 1] for p in TOOLS}, ensure_ascii=False), tools=TOOLS, play=PLAY, v=stamp(),
-        f=facts(), rules=texts(), twin=source(), cobol=parts(), line_of=rule_lines(source()) if source() else {}, spoken=(STATIC / "demo.txt").read_text(encoding="utf-8").strip(), picture=f"share/{template}{'-ar' if arabic else ''}.png")
+        f=facts(), catalog=CATALOG, rules=texts(), twin=source(), cobol=parts(), line_of=rule_lines(source()) if source() else {}, spoken=(STATIC / "demo.txt").read_text(encoding="utf-8").strip(), picture=f"share/{template}{'-ar' if arabic else ''}.png")
     if code == 200:
         _pages[key] = html
     return HTMLResponse(html, code)

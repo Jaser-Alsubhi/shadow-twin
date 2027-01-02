@@ -119,6 +119,16 @@ def test_the_rules_are_found_and_the_python_agrees(tmp_path, name, least):
 
 
 @needs_node
+@pytest.mark.parametrize("item", [item for _, _, items in samples.CATALOG for item in items], ids=lambda item: item[0])
+def test_every_example_on_the_rules_page_is_worked_out(tmp_path, item):
+    name, answers, by, order = item[0], *(list(item[3:]) + ["", "", ""])[:3]
+    (tmp_path / "a.csv").write_text(samples.MADE[name]())
+    share = node(f'''const d=read("{tmp_path}/a.csv"),at=(n)=>n?d.columns.indexOf(n):null,t="{answers}"?"{answers}".split(",").map(at):[d.columns.length-1];
+        const m=R.learnAll(d,t,{{by:at("{by}"),order:at("{order}")}});return m.matched/m.held''')
+    assert share >= 0.98
+
+
+@needs_node
 def test_noise_is_not_turned_into_rules():
     share = node('let s=5;const r=()=>(s=s*48271%2147483647)%1000;const rows=Array.from({length:800},()=>[r(),r(),r()].map(String)),m=R.learn({columns:["a","b","out"],rows},2);return m.matched/m.held')
     assert share < 0.05

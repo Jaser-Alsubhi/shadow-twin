@@ -43,6 +43,22 @@ const Paper = (() => {
     return [...parts, ...index, new Uint8Array(end.buffer)];
   }
 
+  // A real Excel file: one sheet for each list of rows, with the first row in bold.
+  function xlsx(sheets) {
+    const name = (i) => (i < 26 ? "" : String.fromCharCode(64 + Math.floor(i / 26))) + String.fromCharCode(65 + (i % 26));
+    const cell = (x, ref, bold) => (typeof x === "number" && Number.isFinite(x) ? `<c r="${ref}"><v>${x}</v></c>` : `<c r="${ref}" t="inlineStr"${bold ? ' s="1"' : ""}><is><t xml:space="preserve">${xml(String(x))}</t></is></c>`);
+    const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main", rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", type = "application/vnd.openxmlformats-officedocument.spreadsheetml";
+    const page = (rows) => `${head}<worksheet xmlns="${main}"><sheetViews><sheetView workbookViewId="0"${arabic ? ' rightToLeft="1"' : ""}><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="${Math.max(1, ...rows.map((r) => r.length))}" width="28" customWidth="1"/></cols><sheetData>${rows.map((r, n) => `<row r="${n + 1}">${r.map((x, i) => cell(x, name(i) + (n + 1), !n)).join("")}</row>`).join("")}</sheetData></worksheet>`;
+    return new Blob(zip([
+      ["[Content_Types].xml", `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${type}.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${type}.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="${type}.worksheet+xml"/>`).join("")}</Types>`],
+      ["_rels/.rels", `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+      ["xl/workbook.xml", `${head}<workbook xmlns="${main}" xmlns:r="${rel}"><sheets>${sheets.map(([title], i) => `<sheet name="${xml(title.slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>`],
+      ["xl/_rels/workbook.xml.rels", `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${rel}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length + 1}" Type="${rel}/styles" Target="styles.xml"/></Relationships>`],
+      ["xl/styles.xml", `${head}<styleSheet xmlns="${main}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+      ...sheets.map(([, rows], i) => [`xl/worksheets/sheet${i + 1}.xml`, page(rows)]),
+    ]), { type: `${type}.sheet` });
+  }
+
   const LOOK = { h1: [36, 1, 160], h2: [26, 1, 80], p: [22, 0, 140], small: [17, 0, 140] };  // half points, bold, space after
   let mark = 0;
   function paragraph(block, dir) {
@@ -227,6 +243,6 @@ const Paper = (() => {
     slot.replaceWith(box);
     return box;
   }
-  return { menu, plain, docx, pdf, give, asText };
+  return { menu, plain, docx, pdf, xlsx, give, asText };
 })();
 if (typeof module !== "undefined") module.exports = Paper;
