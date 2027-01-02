@@ -8,8 +8,8 @@ AI reverse engineering for legacy software: rebuild it from its answers, and che
 
 [![CI](https://github.com/Jaser-Alsubhi/shadow-twin/actions/workflows/ci.yml/badge.svg)](https://github.com/Jaser-Alsubhi/shadow-twin/actions/workflows/ci.yml)
 [![Security](https://github.com/Jaser-Alsubhi/shadow-twin/actions/workflows/security.yml/badge.svg)](https://github.com/Jaser-Alsubhi/shadow-twin/actions/workflows/security.yml)
-![Python 3.12](https://img.shields.io/badge/Python-3.12-FF4F40)
-![COBOL](https://img.shields.io/badge/COBOL-GnuCOBOL-FF4F40)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3ECF8E)
+![COBOL](https://img.shields.io/badge/COBOL-GnuCOBOL-3ECF8E)
 
 **[Open the website](https://shadow-twin-jcz4.onrender.com)** (English and Arabic) · **[Try it on your own table](https://shadow-twin-jcz4.onrender.com/find-the-rules)**
 

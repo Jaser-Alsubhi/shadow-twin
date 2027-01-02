@@ -3,7 +3,7 @@
 The solid circle is the old program. The lined circle is its twin. Where they agree, the lines turn white."""
 from pathlib import Path
 
-GROUND, CORAL, MATCH = "#091723", "#ff4f40", "#ffffff"
+GROUND, GREEN, MATCH = "#11181c", "#3ecf8e", "#ffffff"
 STATIC = Path(__file__).parent / "static"
 LEFT, RIGHT, Y, R = 36, 64, 50, 31
 
@@ -22,7 +22,7 @@ def mark(thick: float = 4.4, gap: float = 4.1, key: str = "m") -> str:
     old, twin = f'<circle cx="{LEFT}" cy="{Y}" r="{R}"', f'<circle cx="{RIGHT}" cy="{Y}" r="{R}"'
     return (f'<defs><clipPath id="{key}t">{twin}/></clipPath><clipPath id="{key}o">{old}/></clipPath>'
             f'<mask id="{key}c"><rect width="100" height="100" fill="#fff"/>{twin} fill="#000"/></mask></defs>'
-            f'<g class="l">{old} fill="{CORAL}" mask="url(#{key}c)"/></g><g class="r"><g clip-path="url(#{key}t)">{lines(CORAL, thick, gap)}'
+            f'<g class="l">{old} fill="{GREEN}" mask="url(#{key}c)"/></g><g class="r"><g clip-path="url(#{key}t)">{lines(GREEN, thick, gap)}'
             f'<g clip-path="url(#{key}o)">{lines(MATCH, thick, gap)}</g></g></g>')
 
 
@@ -34,7 +34,7 @@ def moving(key: str = "a", apart: float = 33) -> str:
     one = lambda side, more="": f'<circle class="c{side}" cx="50" cy="{Y}" r="{R}"{more}/>'  # noqa: E731
     return (f'<svg class="mark" viewBox="-16 16 132 68" data-apart="{apart}" aria-hidden="true"><defs><clipPath id="{key}T">{one("r")}</clipPath><clipPath id="{key}O">{one("l")}</clipPath>'
             f'<mask id="{key}M" maskUnits="userSpaceOnUse" x="-30" y="0" width="160" height="100"><rect x="-30" width="160" height="100" fill="#fff"/>{one("r", ' fill="#000"')}</mask></defs>'
-            f'{one("l", f' fill="{CORAL}" mask="url(#{key}M)"')}<g clip-path="url(#{key}T)">{bars(CORAL)}<g clip-path="url(#{key}O)">{bars("var(--match)")}</g></g></svg>')
+            f'{one("l", f' fill="{GREEN}" mask="url(#{key}M)"')}<g clip-path="url(#{key}T)">{bars(GREEN)}<g clip-path="url(#{key}O)">{bars("var(--match)")}</g></g></svg>')
 
 
 def logo() -> str:
