@@ -1,15 +1,17 @@
 <p align="center"><a href="https://shadow-twin-jcz4.onrender.com/demo"><img src="docs/demo.webp" alt="Shadow Twin questions an old program, rebuilds it and finds the rule the copy missed" width="100%"></a><br><a href="https://shadow-twin-jcz4.onrender.com/demo"><b>Watch Shadow Twin in a nutshell</b></a></p>
 
-# Shadow Twin | AI Reverse Engineering of Legacy Systems
+# Shadow Twin
+
+### Know your old system
+
+AI reverse engineering for legacy software: rebuild it from its answers, and check the copy before it takes over.
 
 [![CI](https://github.com/Jaser-Alsubhi/shadow-twin/actions/workflows/ci.yml/badge.svg)](https://github.com/Jaser-Alsubhi/shadow-twin/actions/workflows/ci.yml)
 [![Security](https://github.com/Jaser-Alsubhi/shadow-twin/actions/workflows/security.yml/badge.svg)](https://github.com/Jaser-Alsubhi/shadow-twin/actions/workflows/security.yml)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-FF4F40)
 ![COBOL](https://img.shields.io/badge/COBOL-GnuCOBOL-FF4F40)
 
-**Know your old system.** Shadow Twin rebuilds old software from its answers, and checks the copy before it takes over.
-
-**Website:** https://shadow-twin-jcz4.onrender.com (in English and Arabic)
+**[Open the website](https://shadow-twin-jcz4.onrender.com)** (English and Arabic) · **[Try it on your own table](https://shadow-twin-jcz4.onrender.com/find-the-rules)**
 
 An old COBOL program prices parcels. The agent never reads its code. It asks the program questions, writes down
 the rules, rewrites them in Python, tests the rewrite against the original, and only then moves traffic across,
@@ -33,14 +35,30 @@ With no experiments, on the same 4 programs, it falls from 99.99% to 89.23%.
 High scores can hide a missed rule. One run matched 9,997 of 10,000 parcels and still missed the minimum
 insurance charge: [what happened](docs/RULE_RECOVERY.md).
 
+## Find the rules in your own table
+
+Give it past inputs and the answers your system gave, as CSV or Excel. It works out the rules, tests them on rows it
+kept aside, and hands them back as Word, PDF, Excel, text or Python. It uses no AI and runs in your browser.
+
+| Area | Calculations it has worked out from examples |
+|---|---|
+| Lending | Instalments, murabaha payments, approval by debt ratio, early settlement, fees with a cap |
+| Accounts | Running balance, savings interest by dates, compounding deposits, monthly fees |
+| Cards | Cashback with a cap, foreign spend, cash withdrawal, late fees |
+| Fintech | Merchant fees by network, buy now pay later decisions, wallet limits, transfer fees |
+| Insurance and payroll | Premiums, claim decisions, net pay, end of service |
+
+These are made-up systems written for testing, each scored on unseen rows in the test suite. A real system can have
+rules it cannot express, and the score on your own unseen rows tells you when that happens.
+
 ## What you can do on the site
 
 | Page | What it does |
 |---|---|
 | [Watch it work](https://shadow-twin-jcz4.onrender.com/watch) | A finished run replayed round by round |
 | [Old and new code](https://shadow-twin-jcz4.onrender.com/code) | The COBOL beside the Python, each rule linked to its lines |
-| [Plant a bug](https://shadow-twin-jcz4.onrender.com/plant-a-bug) | Break the twin and see at which step the switch-over stops |
-| [Beat it](https://shadow-twin-jcz4.onrender.com/beat-it) | Find a parcel where the two programs disagree |
+| [Plant a bug](https://shadow-twin-jcz4.onrender.com/plant-a-bug) | Break the rebuilt program and see at which step the switch-over stops |
+| [Beat the machine](https://shadow-twin-jcz4.onrender.com/beat-it) | Find a parcel where the two programs disagree |
 | [Find the rules](https://shadow-twin-jcz4.onrender.com/find-the-rules) | Your own table of inputs and answers in, the rules behind it out |
 | [Read old COBOL](https://shadow-twin-jcz4.onrender.com/read-cobol) | A COBOL program in plain sentences, and the lines that deserve a second look |
 | [Compare two systems](https://shadow-twin-jcz4.onrender.com/compare) | Every answer that differs, and what the wrong ones have in common |
