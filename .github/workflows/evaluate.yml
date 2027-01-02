@@ -40,7 +40,10 @@ jobs:
             code=0
             python3 -m shadowtwin.experiments || code=$?
             [ $code = 3 ] && { done=1; break; }  # everything is done
-            [ $code = 4 ] && break  # out of quota: the next scheduled run continues
+            if [ $code = 4 ]; then  # out of quota: keep the answers so far, the next scheduled run continues
+              git add artifacts/pending 2>/dev/null && python3 .github/commit.py "Keep the answers of an unfinished run"
+              break
+            fi
             [ $code = 0 ] || exit $code
             git add artifacts docs/RESULTS.md
             python3 .github/commit.py "Add an evaluation run"
@@ -51,7 +54,10 @@ jobs:
             code=0
             python3 -m shadowtwin.queue || code=$?
             [ $code = 3 ] && break
-            [ $code = 4 ] && break
+            if [ $code = 4 ]; then
+              git add artifacts/pending 2>/dev/null && python3 .github/commit.py "Keep the answers of an unfinished run"
+              break
+            fi
             [ $code = 0 ] || exit $code
             python3 -m shadowtwin.assess
             git add artifacts
