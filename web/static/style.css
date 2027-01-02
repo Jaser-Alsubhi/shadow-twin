@@ -93,7 +93,7 @@ footer { background: var(--deep); padding-block: 3.2rem 2.2rem; } .foot { displa
   ::view-transition-old(root), ::view-transition-new(root), ::view-transition-group(*) { animation-duration: .3s; animation-timing-function: var(--ease); }
   a, summary, label, input, textarea, select { transition: color .18s, background-color .32s var(--ease), border-color .32s, box-shadow .32s var(--ease), transform .32s var(--ease), opacity .18s; }
   button, .button { transition: transform .32s var(--spring), box-shadow .32s var(--ease), background-color .32s var(--ease), border-color .32s, color .18s, opacity .18s; }
-  button:not(.plain), .button { position: relative; overflow: hidden; isolation: isolate; }
+  :where(button:not(.plain), .button) { position: relative; overflow: hidden; isolation: isolate; }
   .ripple { position: absolute; z-index: -1; width: var(--size); height: var(--size); margin: calc(var(--size) / -2); border-radius: 50%; background: currentColor; opacity: .28; pointer-events: none; animation: ripple .55s var(--ease) forwards; } @keyframes ripple { from { transform: scale(0); } to { transform: scale(1); opacity: 0; } }
   @media (hover: hover) { button:not(.plain):hover:not(:disabled), .button:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -10px rgb(0 0 0 / .55); } .doors a > * { transition: transform .32s var(--ease), color .18s; } .doors a:hover > * { transform: translateX(6px); } [dir="rtl"] .doors a:hover > * { transform: translateX(-6px); } footer a:hover { transform: translateX(3px); } [dir="rtl"] footer a:hover { transform: translateX(-3px); } }
   footer a { display: block; width: fit-content; }
