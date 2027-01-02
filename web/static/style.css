@@ -2,7 +2,7 @@
 @font-face { font-family: "ST Text"; src: url(fonts/schibsted.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
 @font-face { font-family: "ST Arabic"; src: url(fonts/alexandria.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
 :root { --ground: #091723; --deep: #050e16; --panel: #10222f; --lift: #193040; --edge: #2c4658; --text: #f4f7f9; --soft: #b4c2cc; --coral: #ff4f40; --say: #ff8b80; --match: #ffffff; --on: #1a0502; --fill: #ff6a5d; color-scheme: dark;
-  --lines: repeating-linear-gradient(180deg, var(--coral) 0 4px, transparent 4px 8px); --lines-match: repeating-linear-gradient(180deg, var(--match) 0 4px, transparent 4px 8px); --ease: cubic-bezier(.2, .8, .2, 1); }
+  --lines: repeating-linear-gradient(180deg, var(--coral) 0 4px, transparent 4px 8px); --lines-match: repeating-linear-gradient(180deg, var(--match) 0 4px, transparent 4px 8px); --spring: cubic-bezier(.34, 1.56, .64, 1); --ease: cubic-bezier(.2, .8, .2, 1); }
 :root[data-look="light"] { --ground: #f5f8fa; --deep: #e6edf1; --panel: #ffffff; --lift: #dfe8ed; --edge: #b3c2cc; --text: #091723; --soft: #465a67; --say: #b3261a; --match: #091723; color-scheme: light; }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 1rem; -webkit-text-size-adjust: 100%; }
@@ -32,6 +32,7 @@ a:hover { text-decoration-thickness: 2px; } code { font: .92em ui-monospace, "Ca
 .links details a { display: block; padding: .65rem .8rem; border-radius: 9px; color: var(--text); text-decoration: none; font-weight: 650; line-height: 1.35; } .links details a small { display: block; font-weight: 400; } .links details a:is(:hover, :focus-visible) { background: var(--lift); }
 .tongue { display: inline-flex; border: 1px solid var(--edge); border-radius: 99px; padding: 3px; } .tongue a { padding: .25rem .7rem; border-radius: 99px; color: var(--soft); text-decoration: none; font-size: .92rem; } .tongue a[aria-current] { background: var(--match); color: var(--ground); font-weight: 700; }
 .burger { display: none; }
+.top { position: relative; z-index: 20; } a, button, summary, label { -webkit-tap-highlight-color: transparent; }
 .theme { display: inline-grid; place-items: center; width: 2.3rem; height: 2.3rem; padding: 0; flex: none; background: none; border: 1px solid var(--edge); border-radius: 99px; color: var(--text); cursor: pointer; } .theme:hover { border-color: var(--soft); }
 .theme svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .theme .moon, :root[data-look="light"] .theme .sun { display: none; } :root[data-look="light"] .theme .moon { display: block; }
 
@@ -76,7 +77,7 @@ pre { margin: 0; overflow-x: auto; font: .9rem/1.6 ui-monospace, "Cascadia Mono"
 .get { position: relative; display: inline-block; } .get summary { list-style: none; cursor: pointer; font-weight: 700; border-radius: 10px; padding: .72rem 1.25rem; background: var(--fill); color: var(--on); } .get summary::-webkit-details-marker { display: none; } .get > div { position: absolute; z-index: 6; inset-inline-start: 0; top: calc(100% + .45rem); min-width: 12rem; background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; padding: .4rem; box-shadow: 0 14px 40px rgba(0, 0, 0, .45); } .get > div.flip { inset-inline: auto 0; } .get > div button { display: block; width: 100%; background: none; border: 0; color: var(--text); font-weight: 400; text-align: start; padding: .55rem .8rem; } .get > div button:hover { background: var(--lift); } #printout { display: none; }
 
 /* The bottom */
-footer { background: var(--deep); padding-block: 3.2rem 2.2rem; } .foot { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1fr; gap: 2rem; } .foot h2 { font-size: 1rem; margin: 0 0 .6rem; letter-spacing: 0; } .foot a:not(.social a) { display: block; color: var(--soft); text-decoration: none; padding: .3rem 0; } .foot a:not(.social a):hover { color: var(--text); } .foot a.name.name { display: flex; align-items: center; gap: .7rem; font-weight: 800; color: var(--text) !important; }
+footer { background: var(--deep); padding-block: 3.2rem 2.2rem; } .foot { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; } .foot h2 { font-size: 1rem; margin: 0 0 .6rem; letter-spacing: 0; } .foot a:not(.social a) { display: block; color: var(--soft); text-decoration: none; padding: .3rem 0; } .foot a:not(.social a):hover { color: var(--text); } .foot a.name.name { display: flex; align-items: center; gap: .7rem; font-weight: 800; color: var(--text) !important; }
 
 @media (max-width: 820px) {
   main { padding-block: 2rem 4rem; } .hero, .desk, .both-code { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; } .hero .mark { max-height: 13rem; order: -1; } .big { grid-template-columns: 1fr; gap: 1.6rem; } .foot { grid-template-columns: 1fr 1fr; } .foot > div:first-child { grid-column: 1 / -1; } .doors a { grid-template-columns: 1fr; gap: .2rem; } .prog { padding: 1.1rem 1.1rem 1.3rem; min-height: 8.5rem; }
@@ -85,7 +86,22 @@ footer { background: var(--deep); padding-block: 3.2rem 2.2rem; } .foot { displa
 @media (max-width: 400px) { .tongue a[aria-current] { display: none; } .top { gap: .35rem; } .top .name { font-size: .95rem; gap: .35rem; } .top .theme { width: 2.1rem; height: 2.1rem; } .top .burger { padding-inline: .55rem; } }
 @media (max-width: 345px) { .top .name { font-size: 0; } }
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; } .ghost i { animation: breathe 1.3s ease-in-out infinite alternate; } @keyframes breathe { to { opacity: .35; } }
+  @view-transition { navigation: auto; } html { scroll-behavior: smooth; interpolate-size: allow-keywords; }
+  .top { view-transition-name: top; } .tongue a[aria-current] { view-transition-name: tongue; } main { view-transition-name: main; }
+  ::view-transition-old(main) { animation: leave .16s ease-in both; } ::view-transition-new(main) { animation: arrive .42s var(--ease) .06s both; }
+  ::view-transition-old(root), ::view-transition-new(root), ::view-transition-group(*) { animation-duration: .3s; animation-timing-function: var(--ease); }
+  a, summary, label, input, textarea, select { transition: color .18s, background-color .32s var(--ease), border-color .32s, box-shadow .32s var(--ease), transform .32s var(--ease), opacity .18s; }
+  button, .button { transition: transform .32s var(--spring), box-shadow .32s var(--ease), background-color .32s var(--ease), border-color .32s, color .18s, opacity .18s; }
+  button:not(.plain), .button { position: relative; overflow: hidden; isolation: isolate; }
+  .ripple { position: absolute; z-index: -1; width: var(--size); height: var(--size); margin: calc(var(--size) / -2); border-radius: 50%; background: currentColor; opacity: .28; pointer-events: none; animation: ripple .55s var(--ease) forwards; } @keyframes ripple { from { transform: scale(0); } to { transform: scale(1); opacity: 0; } }
+  @media (hover: hover) { button:not(.plain):hover:not(:disabled), .button:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -10px rgb(0 0 0 / .55); } .doors a > * { transition: transform .32s var(--ease), color .18s; } .doors a:hover > * { transform: translateX(6px); } [dir="rtl"] .doors a:hover > * { transform: translateX(-6px); } footer a:hover { transform: translateX(3px); } [dir="rtl"] footer a:hover { transform: translateX(-3px); } }
+  footer a { display: block; width: fit-content; }
+  @supports not (view-transition-name: none) { main { animation: arrive .42s var(--ease) both; } }
+  button:active:not(:disabled), .button:active, .tongue a:active, .links a:active, .links summary:active, .doors a:active { transform: scale(.96); transition-duration: .08s; }
+  details::details-content { block-size: 0; opacity: 0; overflow: clip; transition: block-size .32s var(--ease), opacity .18s, content-visibility .32s allow-discrete; } details[open]::details-content { block-size: auto; opacity: 1; }
+  .links details::details-content { block-size: auto; transition: none; } .links details[open] > div, .links.open, .get[open] > div { animation: drop .26s var(--ease) both; }
+  .ghost i { animation: breathe 1.3s ease-in-out infinite alternate; } @keyframes breathe { to { opacity: .35; } }
+  @keyframes leave { to { opacity: 0; transform: translateY(-6px); } } @keyframes arrive { from { opacity: 0; transform: translateY(16px); } } @keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
   .appear { animation: appear .5s var(--ease) both; } @keyframes appear { from { opacity: 0; transform: translateY(10px); } }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
