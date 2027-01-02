@@ -65,7 +65,6 @@ PAGES = {
     "mistakes": ("mistakes", "Its mistakes", "أخطاؤه", "What the twin gets wrong, and why.", "ما يخطئ فيه التوأم، ولماذا."),
     "how": ("how", "How it works", "كيف يعمل", "Five steps, and what each one cannot do.", "خمس خطوات، وحدود كل واحدة."),
     "case": ("case", "Case study", "دراسة حالة", "A parcel pricing program nobody was allowed to read.", "برنامج تسعير طرود لم يُسمح لأحد بقراءته."),
-    "brand": ("brand", "Brand", "الهوية", "The mark, the colours and how to use them.", "الشعار والألوان وكيفية استخدامها."),
     "about": ("about", "About", "عن Shadow Twin", "Why it exists and where it stops.", "لماذا وُجد وأين يتوقف."),
     "privacy": ("privacy", "Privacy", "الخصوصية", "What happens to what you put in.", "ماذا يحدث لما تُدخله."),
     "terms": ("terms", "Terms", "الشروط", "What you can expect from it.", "ما يمكنك توقعه منه."),
@@ -175,7 +174,7 @@ async def headers(request: Request, call_next):
         faults.append(time.time())
         raise
     reply.headers.update({"Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "strict-origin-when-cross-origin",
-                          "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()", "Cross-Origin-Opener-Policy": "same-origin"})
+                          "Speculation-Rules": '"/ahead"', "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()", "Cross-Origin-Opener-Policy": "same-origin"})
     if SITE.startswith("https"):
         reply.headers["Strict-Transport-Security"] = "max-age=31536000"
     if request.url.path.startswith("/static/") and reply.status_code < 400:  # a missing file is never remembered
@@ -259,6 +258,13 @@ class ParcelIn(BaseModel):
     member: bool = False
     value: int = Field(ge=0, le=9_999_999)
     day: int = Field(ge=0, le=9)
+
+
+@app.get("/ahead", include_in_schema=False)
+def ahead():
+    """Tells the browser to fetch a page when the pointer rests on its link, so the click feels instant."""
+    links = {"and": [{"href_matches": "/*"}, {"not": {"href_matches": ["/api/*", "/static/*"]}}]}
+    return Response(json.dumps({"prefetch": [{"where": links, "eagerness": "moderate"}]}), media_type="application/speculationrules+json", headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/health", include_in_schema=False)
