@@ -31,6 +31,7 @@ def main() -> None:
         sys.exit(3)
     step, path = todo[0]
     print(f"queued step {step} ({len(todo)} left)", flush=True)
+    llm.remember(experiments.PENDING / f"queue-{path.parent.name}-{path.name}")
     try:
         if step == "repair":
             repair.main()
@@ -38,6 +39,7 @@ def main() -> None:
             save(path, run_target(step))
         else:
             save(path, experiments.one(*step, llm.complete))
+        llm.forget()
     except SystemExit as stop:
         if stop.code == 4 or "no model answered" in str(stop):
             sys.exit(4)
