@@ -248,3 +248,16 @@ def test_the_assistant_finds_the_right_answer(client):
     # Each question, asked as it is written, leads to its own answer.
     script = f"""const Ask = require("{STATIC}/ask.calc.js"), list = {json.dumps(known)}; process.stdout.write(JSON.stringify(["en", "ar"].flatMap((s) => list.map((x, i) => Ask.find(x[s].q, list.map((y) => y[s]))[0]?.i === i ? null : x[s].q)).filter(Boolean)))"""
     assert json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout) == []
+
+
+def test_the_model_answers_when_it_can_and_says_so_when_it_cannot(client, monkeypatch):
+    from web import chat
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    assert client.post("/api/ask", json={"text": "hello"}).status_code == 503
+    monkeypatch.setenv("LLM_API_KEY", "test")
+    monkeypatch.setattr(chat, "stream", lambda system, turns: iter(["It asks ", "questions."]) if "Shadow Twin" in system else iter([]))
+    reply = client.post("/api/ask", json={"text": "how?", "before": [{"me": True, "text": "hi"}]})
+    assert (reply.status_code, reply.text) == (200, "It asks questions.")
+    monkeypatch.setattr(chat, "stream", lambda system, turns: iter([]))
+    assert client.post("/api/ask", json={"text": "how?"}).status_code == 503
+    assert client.post("/api/ask", json={"text": "x" * 501}).status_code == 422
