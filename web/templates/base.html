@@ -22,7 +22,7 @@
 <button type="button" class="line small burger" id="burger" aria-expanded="false" aria-controls="links">{{ t("Menu", "القائمة") }}</button></header>
 <main id="main" class="wrap">{% block main %}{% endblock %}</main>
 <footer><div class="wrap"><div class="foot">
-<div><a class="name" href="{{ base or '/' }}"><svg viewBox="4 18 92 64" aria-hidden="true">{{ mark }}</svg>Shadow Twin</a><p class="quiet">{{ t("Old software, rebuilt from its answers and checked before it takes over.", "برامج قديمة يُعاد بناؤها من إجاباتها، وتُفحص قبل أن تحل محلها.") }}</p></div>
+<div><a class="name" href="{{ base or '/' }}"><svg viewBox="4 18 92 64" aria-hidden="true">{{ mark }}</svg>Shadow Twin</a><p class="quiet">{{ t("Know your old system.", "اعرف نظامك القديم.") }}</p></div>
 <div><h2>{{ t("Product", "المنتج") }}</h2>{% for p in ("watch", "find-the-rules", "read-cobol", "compare") %}<a href="{{ base }}/{{ p }}">{{ pages[p][2 if ar else 1] }}</a>{% endfor %}</div>
 <div><h2>{{ t("About", "عن المشروع") }}</h2>{% for p in ("about", "privacy", "terms") %}<a href="{{ base }}/{{ p }}">{{ pages[p][2 if ar else 1] }}</a>{% endfor %}<a href="mailto:JaserAlsubhi0@gmail.com">{{ t("Contact", "تواصل") }}</a></div>
 </div></div></footer>

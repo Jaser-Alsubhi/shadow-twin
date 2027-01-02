@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% import "macros.html" as m %}
 {% block main %}
 <h1>{{ t("Your work, on your device", "أعمالك على جهازك") }}</h1><p class="lead">{{ t("Press Keep on this device in any tool and it waits for you here. It needs no account, because nothing leaves your browser.", "اضغط «احفظه على هذا الجهاز» في أي أداة وستجده هنا. لا حاجة إلى حساب، فلا شيء يغادر متصفحك.") }}</p>
-<p id="none">{{ t("Nothing is kept yet.", "لا شيء محفوظ بعد.") }} <a href="{{ base }}/compare">{{ t("Start with a comparison", "ابدأ بمقارنة") }}</a></p>
+<p id="none">{{ t("Nothing is kept yet.", "لا شيء محفوظ بعد.") }}</p><p class="acts"><a class="button line" href="{{ base }}/compare">{{ t("Start with a comparison", "ابدأ بمقارنة") }}</a></p>
 <ul class="works" id="works" data-names='{{ names }}'></ul>
 <div class="acts"><span id="some" class="acts" hidden><button type="button" class="line" id="out">{{ t("Take a copy", "خذ نسخة") }}</button><button type="button" class="line" id="all">{{ t("Delete everything", "احذف كل شيء") }}</button></span><label class="file button line"><input type="file" id="in" accept=".json"><span>{{ t("Bring a copy from another device", "أحضر نسخة من جهاز آخر") }}</span></label></div>
 <p class="quiet">{{ t("Anyone who uses this browser can open what is kept here. Clearing the browser's data removes it too.", "يستطيع كل من يستخدم هذا المتصفح فتح المحفوظ هنا، ويزيله أيضاً مسح بيانات المتصفح.") }}</p>
